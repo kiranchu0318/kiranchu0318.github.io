@@ -212,6 +212,11 @@
         #addEmployeeModalPanel .tab-add-content select option { color: #1F2937; background-color: #FFFFFF; }
         /* 下拉箭頭改為藍色（原深色底的白色箭頭不再適用） */
         #addEmployeeModalPanel .tab-add-content .fa-caret-down { color: #4A90E2 !important; }
+            /* iframe 內嵌模式（網址帶 embed=1）：只留員工詳細資料本身 */
+        body.is-embed > div.mx-auto { display: none; }                 /* 清單頁本體 */
+        body.is-embed #editModal > div:first-child { display: none; }  /* 彈窗遮罩 */
+        body.is-embed #editModal > div:last-child { padding: 0; }      /* 置中容器留白 */
+        body.is-embed { background: #fff; }
     </style>
 </head>
 <body class="ui-page text-text-main antialiased">
@@ -3715,16 +3720,28 @@
             setTimeout(() => fillEmployeeForm(data), 60);
         });
 
-        /* 由單據頁面（電子表單簽核 / 我的申請 ▸ 人員帳號異動明細「檢視人員當前帳號」）帶工號進來：
-           直接開啟該員工的「員工詳細資料」並切到「人員帳號」頁籤 */
+
+        /* 由單據頁面以 iframe 內嵌（電子表單簽核 / 我的申請 ▸「檢視人員當前帳號」）：
+           網址帶 ?empId=&empName=&tab=&embed=1 時，只顯示該員工的「員工詳細資料」並定位到指定頁籤。
+           embed=1 會隱藏清單頁本體與彈窗遮罩，讓 iframe 內僅呈現詳情本身 */
         window.addEventListener('load', function () {
-            let req = null;
-            try { req = JSON.parse(localStorage.getItem('hroa_open_employee_account') || 'null'); } catch (e) { req = null; }
-            if (!req || !req.empId) return;
-            localStorage.removeItem('hroa_open_employee_account');
-            openEditModal(req.empId, req.empName || '');
-            // openEditModal 預設切到第一個頁籤，故於其後再切至人員帳號
-            setTimeout(() => switchTab('tab-account'), 60);
+            const q = new URLSearchParams(window.location.search);
+            const empId = q.get('empId');
+            if (!empId) return;
+            const embed = q.get('embed') === '1';
+            if (embed) {
+                document.body.classList.add('is-embed');
+                // 詳情直接鋪滿 iframe，不再做置中留白與圓角陰影
+                const panel = document.getElementById('editModalPanel');
+                if (panel) {
+                    panel.classList.remove('w-[95vw]', 'max-w-[1560px]', 'h-[90vh]', 'rounded-xl', 'shadow-modal');
+                    panel.classList.add('w-full', 'h-full');
+                }
+            }
+            openEditModal(empId, q.get('empName') || '');
+            const tab = q.get('tab');
+            // openEditModal 內固定切到第一個頁籤，故於其後再切至指定頁籤
+            if (tab) setTimeout(() => switchTab(tab.startsWith('tab-') ? tab : 'tab-' + tab), 60);
         });
 
         /* -----------------------

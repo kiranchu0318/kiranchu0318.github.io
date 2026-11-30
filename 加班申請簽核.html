@@ -46,7 +46,6 @@
         <header class="ui-page-header">
             <div class="flex items-center gap-3">
                 <h1 class="ui-page-title">加班申請簽核</h1>
-                <span id="manager-label" class="text-sm text-text-muted"></span>
             </div>
         </header>
 
@@ -845,7 +844,6 @@
         }
 
         /* ===== 初始化 ===== */
-        document.getElementById('manager-label').innerText = `簽核人：${managerLabel()}・${MANAGER.title}`;
         // 點擊頁面其他位置關閉篩選下拉
         document.addEventListener('click', () => {
             if (openDropdown !== null) { openDropdown = null; renderFilterBar(); }

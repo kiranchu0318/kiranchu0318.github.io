@@ -222,6 +222,8 @@
       const [viewItem, setViewItem] = useState(null); // { kind: 'leave' | 'timesheet', data: row }
       // 電子表單簽核：點擊編號開啟詳情彈窗時，記住該列資料以帶入彈窗內容
       const [modalRow, setModalRow] = useState(null);
+      // 檢視人員當前帳號：疊加於單據彈窗之上，關閉後回到原單據
+      const [accountViewer, setAccountViewer] = useState(null);
       const [showOpinions, setShowOpinions] = useState(false);
       // 加簽：於自己關卡下方新增審批人（以工號查詢審批人）
       const [countersigns, setCountersigns] = useState([]);
@@ -822,11 +824,10 @@
         if (lbl.includes('員工帳號申請')) return ACCT_APPLY_DEMO;
         return null;
       };
-      // 檢視人員當前帳號：導向 員工管理.html，開啟該員工的「員工詳細資料 ▸ 人員帳號」
-      const openEmployeeAccount = (empId, empName) => {
-        try { localStorage.setItem('hroa_open_employee_account', JSON.stringify({ empId, empName })); } catch (e) {}
-        window.location.href = '員工管理.html';
-      };
+      // 檢視人員當前帳號：以疊加彈窗內嵌 員工管理.html 的「員工詳細資料」，關閉後仍停留在原單據彈窗
+      const openEmployeeAccount = (empId, empName) => setAccountViewer({ empId, empName });
+      const employeeDetailUrl = (v) =>
+        `員工管理.html?embed=1&empId=${encodeURIComponent(v.empId)}&empName=${encodeURIComponent(v.empName || '')}&tab=tab-account`;
       const acctFlowBadge = (st) => st === '已駁回' ? 'ui-badge-danger'
         : st === '抄送' ? 'ui-badge-info'
         : st === '審批中' ? 'ui-badge-info'
@@ -2398,6 +2399,20 @@
 
                 </div>
 
+              </div>
+            </div>
+          )}
+
+          {/* ========== 員工詳細資料彈窗（疊加於單據彈窗之上，預設定位「人員帳號」頁籤）========== */}
+          {accountViewer && (
+            <div className="fixed inset-0 bg-black bg-opacity-45 z-[60] flex items-center justify-center p-4" onClick={() => setAccountViewer(null)}>
+              <div className="relative bg-white rounded-xl shadow-2xl w-[95vw] max-w-[1560px] h-[90vh] overflow-hidden text-left" onClick={e => e.stopPropagation()}>
+                {/* 內嵌 員工管理.html 的員工詳細資料（embed=1：僅詳情本身），預設定位人員帳號頁籤 */}
+                <iframe src={employeeDetailUrl(accountViewer)} title="員工詳細資料" className="w-full h-full border-0" />
+                {/* 關閉：僅收起本層，回到原單據彈窗 */}
+                <button onClick={() => setAccountViewer(null)} title="關閉" className="absolute top-4 right-5 z-10 w-8 h-8 flex items-center justify-center rounded-lg bg-white/90 text-gray-400 hover:text-gray-700 hover:bg-gray-100 border border-gray-200 shadow-sm transition-colors">
+                  <X size={18} />
+                </button>
               </div>
             </div>
           )}
