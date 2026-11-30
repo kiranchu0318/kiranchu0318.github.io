@@ -3715,6 +3715,18 @@
             setTimeout(() => fillEmployeeForm(data), 60);
         });
 
+        /* 由單據頁面（電子表單簽核 / 我的申請 ▸ 人員帳號異動明細「檢視人員當前帳號」）帶工號進來：
+           直接開啟該員工的「員工詳細資料」並切到「人員帳號」頁籤 */
+        window.addEventListener('load', function () {
+            let req = null;
+            try { req = JSON.parse(localStorage.getItem('hroa_open_employee_account') || 'null'); } catch (e) { req = null; }
+            if (!req || !req.empId) return;
+            localStorage.removeItem('hroa_open_employee_account');
+            openEditModal(req.empId, req.empName || '');
+            // openEditModal 預設切到第一個頁籤，故於其後再切至人員帳號
+            setTimeout(() => switchTab('tab-account'), 60);
+        });
+
         /* -----------------------
            工號申請：問題流程（題庫比照「工號創建管理」，回答是/否自動核發工號）
            ----------------------- */

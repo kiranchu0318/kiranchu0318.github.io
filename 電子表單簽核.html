@@ -744,8 +744,94 @@
         { oa: '財務', location: 'THQ', type: 'C',  docNo: 'C-THQ-000001',  label: 'C-THQ-000001_辦公室用品費用報銷(有B單)', applicant: 'Oliver', signature: 'Oliver', amounts: ['TWD 2,000', 'CNY 451.47'],          date: '2026-04-26 19:00:45', approver: 'James', refNo: '-', status: '待我簽核', isGreen: false, workStatus: '未派工' },
         { oa: '財務', location: 'THQ', type: 'C',  docNo: 'C-THQ-000002',  applicant: 'Dev', signature: 'Dev', amounts: ['TWD 3,500', 'CNY 789.25'],          date: '2026-05-18 10:22:30', approver: 'James', refNo: '-', status: '待我簽核', isGreen: false, workStatus: '處理中' },
         { oa: '行政', location: 'THQ', type: 'PU', docNo: 'PU-THQ-000001', applicant: 'Oliver', signature: 'Oliver', amounts: ['TWD 2,000', 'CNY 451.47'],          date: '2026-04-25 19:00:45', approver: 'James', refNo: '-', status: '簽核完成', isGreen: true, workStatus: '已完成' },
+        { oa: '行政', location: 'THQ', type: 'HR', docNo: 'HR_THQ-000008', label: 'HR_THQ-000008_人員帳號異動申請_Young D', applicant: 'Young D', signature: 'Young D', project: 'GT', dept: 'RD', amounts: ['-'], date: '2026-11-30 09:30:00', approver: 'Robin L', refNo: '-', status: '駁回', isGreen: false, workStatus: '未派工' },
         { oa: '行政', location: 'THQ', type: 'CV', docNo: 'CV-THQ-000001', label: 'CV-THQ-000001_CCTV調閱', applicant: 'Nick', signature: 'Nick', project: 'GT', dept: 'RD', amounts: ['-'], date: '2026-06-16 11:05:00', approver: 'James', refNo: '-', status: '待我簽核', isGreen: false, workStatus: '未派工' },
       ];
+
+      // 人員帳號異動類單據內容（欄位比照 eam1 / eam2 圖檔）
+      const ACCT_CHANGE_DEMO = {
+        empNo: '100455',
+        name: 'Young D',
+        acctTypes: 'Email, OA, AppleID',
+        reason: 'Test',
+        applyDate: '2026-11-30',
+        // 人員帳號異動明細
+        details: [
+          { type: 'Email',   apply: '新增帳號', cur: '—', issued: '—', domain: '@8v.com',     deliver: '—', block: '—', note: 'Test' },
+          { type: 'OA',      apply: '新增帳號', cur: '—', issued: '—', domain: '—',           deliver: '—', block: '—', note: 'Test' },
+          { type: 'AppleID', apply: '新增帳號', cur: '—', issued: '—', domain: '@cyst432.com', deliver: '—', block: '—', note: 'Test' }
+        ],
+        // 審批線詳情（同序號多人以 rowSpan 合併）
+        flow: [
+          { seq: '2', cond: '', rows: [
+              { st: '已駁回', group: '-', role: '單位負責人', sign: 'Robin L', id: '100344', at: '2026-11-30 10:12' } ] },
+          { seq: '3', cond: '擇一', rows: [
+              { st: '已取消', group: '地區', role: 'T 郵箱系統管理人', sign: 'Young D', id: '100455' },
+              { st: '已取消', group: '地區', role: 'T 郵箱系統管理人', sign: 'Simon L', id: '100483' } ] },
+          { seq: '4', cond: '擇一', rows: [
+              { st: '已取消', group: '-', role: 'Apple ID系統管理人', sign: 'Frank C', id: '100255' },
+              { st: '已取消', group: '-', role: 'Apple ID系統管理人', sign: 'Michael C', id: '100256' },
+              { st: '已取消', group: '-', role: 'Apple ID系統管理人', sign: 'Randy C', id: '101009' } ] },
+          { seq: '5', cond: '擇一', rows: [
+              { st: '已取消', group: '-', role: '系統管理人', sign: 'Young D', id: '100455' },
+              { st: '已取消', group: '-', role: '系統管理人', sign: 'Simon L', id: '100483' } ] },
+          { seq: '抄送', cond: '抄送', rows: [
+              { st: '抄送', group: '-', role: '內審負責人', sign: 'Katy L', id: 'PW0045' },
+              { st: '抄送', group: '-', role: 'ADC HR小組', sign: 'Lily L', id: '101363' } ] }
+        ]
+      };
+      // 員工帳號申請/換發/刪除（HR_THQ-000001）：欄位比照上方，流程為進行中
+      const ACCT_APPLY_DEMO = {
+        empNo: '100258',
+        name: 'Gibson Yang',
+        acctTypes: 'Mobile / WhatsApp, E-mail, Apple ID, Jira, 門禁卡, 指紋',
+        reason: '職務調整並配合辦公室搬遷，一併申請帳號新增、換發與刪除。',
+        applyDate: '2026-06-01',
+        details: [
+          { type: 'Mobile / WhatsApp', apply: '修改帳號', cur: '601114372701', issued: '601114372888', domain: '—', deliver: '區域：T2', block: '—', note: '門號更換' },
+          { type: 'Mobile / WhatsApp', apply: '新增帳號', cur: '—', issued: '—', domain: '—', deliver: '區域：T1', block: '—', note: '外派新增門號' },
+          { type: 'E-mail', apply: '刪除帳號', cur: 'gibsonyang@roycetechnology.com', issued: '—', domain: '@roycetechnology.com', deliver: '—', block: '立即刪除', note: '轉調前先停用' },
+          { type: 'E-mail', apply: '新增帳號', cur: '—', issued: '—', domain: '@ez2attain.com', deliver: '—', block: '—', note: '新增公務信箱' },
+          { type: 'Apple ID', apply: '新增帳號', cur: '—', issued: '—', domain: '@ez2attain.com', deliver: '—', block: '—', note: '公務設備綁定' },
+          { type: 'Jira', apply: '新增帳號', cur: '—', issued: '—', domain: '—', deliver: '—', block: '—', note: '專案協作需求' },
+          { type: '門禁卡', apply: '修改帳號', cur: 'THQ-3F', issued: 'THQ-5F', domain: '—', deliver: '—', block: '—', note: '辦公室搬遷' },
+          { type: '指紋', apply: '修改帳號', cur: 'THQ-3F', issued: 'THQ-5F', domain: '—', deliver: '—', block: '—', note: '辦公室搬遷' }
+        ],
+        flow: [
+          { seq: '2', cond: '', rows: [
+              { st: '審批中', group: '-', role: '單位負責人', sign: 'James', id: '100423' } ] },
+          { seq: '3', cond: '擇一', rows: [
+              { st: '待審批', group: '地區', role: 'T 郵箱系統管理人', sign: 'Young D', id: '100455' },
+              { st: '待審批', group: '地區', role: 'T 郵箱系統管理人', sign: 'Simon L', id: '100483' } ] },
+          { seq: '4', cond: '擇一', rows: [
+              { st: '待審批', group: '-', role: 'Apple ID系統管理人', sign: 'Frank C', id: '100255' },
+              { st: '待審批', group: '-', role: 'Apple ID系統管理人', sign: 'Michael C', id: '100256' },
+              { st: '待審批', group: '-', role: 'Apple ID系統管理人', sign: 'Randy C', id: '101009' } ] },
+          { seq: '5', cond: '擇一', rows: [
+              { st: '待審批', group: '-', role: '系統管理人', sign: 'Young D', id: '100455' },
+              { st: '待審批', group: '-', role: '系統管理人', sign: 'Simon L', id: '100483' } ] },
+          { seq: '抄送', cond: '抄送', rows: [
+              { st: '抄送', group: '-', role: '內審負責人', sign: 'Katy L', id: 'PW0045' },
+              { st: '抄送', group: '-', role: 'ADC HR小組', sign: 'Lily L', id: '101363' } ] }
+        ]
+      };
+      // 依單據名稱取對應內容；兩張單共用同一組欄位與版型
+      const acctChangeDetail = (row) => {
+        const lbl = (row && row.label) || '';
+        if (lbl.includes('人員帳號異動申請_')) return ACCT_CHANGE_DEMO;
+        if (lbl.includes('員工帳號申請')) return ACCT_APPLY_DEMO;
+        return null;
+      };
+      // 檢視人員當前帳號：導向 員工管理.html，開啟該員工的「員工詳細資料 ▸ 人員帳號」
+      const openEmployeeAccount = (empId, empName) => {
+        try { localStorage.setItem('hroa_open_employee_account', JSON.stringify({ empId, empName })); } catch (e) {}
+        window.location.href = '員工管理.html';
+      };
+      const acctFlowBadge = (st) => st === '已駁回' ? 'ui-badge-danger'
+        : st === '抄送' ? 'ui-badge-info'
+        : st === '審批中' ? 'ui-badge-info'
+        : st === '待審批' ? 'ui-badge-gray'
+        : 'ui-badge-warning';
 
       // CCTV調閱(CV) 內容 demo（比照 申請.html CCTV調閱 (CV) 彈窗欄位：主旨 / 使用人 / 區域 / 事業部中心 / 部門 / 組別 / 備註 / 附件）
       const CV_DETAIL = {
@@ -1505,9 +1591,12 @@
                       })()}
 
                       {/* 人員帳號異動明細（HR 專用；由員工管理「提交異動申請」帶入）*/}
-                      {modalRow?.type === 'HR' && !(modalRow?.label || '').includes('招聘需求單') && !(modalRow?.label || '').includes('錄用審批單') && (
+                      {modalRow?.type === 'HR' && !(modalRow?.label || '').includes('招聘需求單') && !(modalRow?.label || '').includes('錄用審批單') && !acctChangeDetail(modalRow) && (
                       <div className="bg-white p-6 rounded-lg border border-gray-200 shadow-sm space-y-5">
-                        <div className="text-[#2b3b84] font-bold text-[15px] border-b border-gray-100 pb-2">人員帳號異動明細</div>
+                        <div className="flex items-center justify-between border-b border-gray-100 pb-2">
+                          <span className="text-[#2b3b84] font-bold text-[15px]">人員帳號異動明細</span>
+                          <button onClick={() => openEmployeeAccount('100258', 'Gibson Yang')} className="ui-btn ui-btn-secondary ui-btn-sm">檢視人員當前帳號</button>
+                        </div>
                         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-5 gap-y-4">
                           <div>
                             <label className="block text-gray-700 text-[13px] mb-1.5">異動對象</label>
@@ -1564,6 +1653,112 @@
                         </div>
                       </div>
                       )}
+
+                      {/* 人員帳號異動 / 員工帳號申請（欄位比照 eam1 / eam2 圖檔）*/}
+                      {acctChangeDetail(modalRow) && (() => {
+                        const a = acctChangeDetail(modalRow);
+                        const roInp = "w-full bg-[#EAECEF] border border-gray-300 rounded px-3 py-1.5 text-sm text-gray-700 cursor-not-allowed";
+                        return (
+                          <>
+                          <div className="bg-white p-6 rounded-lg border border-gray-200 shadow-sm space-y-5">
+                            <div className="text-[#2b3b84] font-bold text-[15px] border-b border-gray-100 pb-2">{(modalRow?.label || '').includes('員工帳號申請') ? '員工帳號申請／換發／刪除' : '人員帳號異動申請'}</div>
+                            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-4">
+                              <div>
+                                <label className="block text-gray-700 text-xs mb-1.5 font-medium">工號</label>
+                                <input type="text" disabled value={a.empNo} className={roInp + ' font-mono'} />
+                              </div>
+                              <div>
+                                <label className="block text-gray-700 text-xs mb-1.5 font-medium">姓名</label>
+                                <input type="text" disabled value={a.name} className={roInp} />
+                              </div>
+                              <div className="lg:col-span-2">
+                                <label className="block text-gray-700 text-xs mb-1.5 font-medium">帳號類型</label>
+                                <input type="text" disabled value={a.acctTypes} className={roInp} />
+                              </div>
+                              <div className="lg:col-span-4">
+                                <label className="block text-gray-700 text-xs mb-1.5 font-medium">申請原因</label>
+                                <input type="text" disabled value={a.reason} className={roInp} />
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="bg-white p-6 rounded-lg border border-gray-200 shadow-sm space-y-5">
+                            <div className="flex items-center justify-between border-b border-gray-100 pb-2">
+                              <span className="text-[#2b3b84] font-bold text-[15px]">人員帳號異動明細</span>
+                              <button onClick={() => openEmployeeAccount(a.empNo, a.name)} className="ui-btn ui-btn-secondary ui-btn-sm">檢視人員當前帳號</button>
+                            </div>
+                            <div className="overflow-x-auto border border-gray-100 rounded-lg">
+                              <table className="w-full text-left text-sm border-collapse whitespace-nowrap">
+                                <thead>
+                                  <tr className="border-b border-gray-200 bg-gray-50 text-gray-700 font-bold text-xs">
+                                    <th className="px-3 py-2">帳號類型</th>
+                                    <th className="px-3 py-2">申請類型</th>
+                                    <th className="px-3 py-2">目前值</th>
+                                    <th className="px-3 py-2">核發帳號</th>
+                                    <th className="px-3 py-2">網域</th>
+                                    <th className="px-3 py-2">交付說明</th>
+                                    <th className="px-3 py-2">封鎖類型</th>
+                                    <th className="px-3 py-2">備註</th>
+                                  </tr>
+                                </thead>
+                                <tbody className="divide-y divide-gray-100">
+                                  {a.details.map((d, i) => (
+                                    <tr key={i}>
+                                      <td className="px-3 py-2 text-gray-800 font-medium">{d.type}</td>
+                                      <td className="px-3 py-2 text-gray-700">{d.apply}</td>
+                                      <td className="px-3 py-2 text-gray-500">{d.cur}</td>
+                                      <td className="px-3 py-2 text-gray-500">{d.issued}</td>
+                                      <td className="px-3 py-2 text-gray-700 font-mono">{d.domain}</td>
+                                      <td className="px-3 py-2 text-gray-500">{d.deliver}</td>
+                                      <td className="px-3 py-2 text-gray-500">{d.block}</td>
+                                      <td className="px-3 py-2 text-gray-700">{d.note}</td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+                            </div>
+                          </div>
+
+                          <div className="bg-white p-6 rounded-lg border border-gray-200 shadow-sm space-y-5">
+                            <div className="text-[#2b3b84] font-bold text-[15px] border-b border-gray-100 pb-2">審批線詳情</div>
+                            <div className="overflow-x-auto border border-gray-100 rounded-lg">
+                              <table className="w-full text-left text-sm border-collapse whitespace-nowrap">
+                                <thead>
+                                  <tr className="border-b border-gray-200 bg-gray-50 text-gray-700 font-bold text-xs">
+                                    <th className="px-3 py-2 text-center w-16">序號</th>
+                                    <th className="px-3 py-2 text-center w-24">審批狀態</th>
+                                    <th className="px-3 py-2 text-center w-20">條件</th>
+                                    <th className="px-3 py-2 text-center w-20">分組</th>
+                                    <th className="px-3 py-2">角色</th>
+                                    <th className="px-3 py-2">簽名</th>
+                                    <th className="px-3 py-2 text-center">工號</th>
+                                    <th className="px-3 py-2">審批意見</th>
+                                    <th className="px-3 py-2">附件</th>
+                                    <th className="px-3 py-2 w-40">審批時間</th>
+                                  </tr>
+                                </thead>
+                                <tbody className="divide-y divide-gray-100">
+                                  {a.flow.flatMap((g, gi) => g.rows.map((r, ri) => (
+                                    <tr key={`${gi}-${ri}`}>
+                                      {ri === 0 && <td className="px-3 py-2 text-center text-gray-800 font-semibold align-middle border-r border-gray-100" rowSpan={g.rows.length}>{g.seq}</td>}
+                                      <td className="px-3 py-2 text-center"><span className={`ui-badge ${acctFlowBadge(r.st)}`}>{r.st}</span></td>
+                                      {ri === 0 && <td className="px-3 py-2 text-center text-gray-600 align-middle border-r border-gray-100" rowSpan={g.rows.length}>{g.cond || ''}</td>}
+                                      <td className="px-3 py-2 text-center text-gray-600">{r.group}</td>
+                                      <td className="px-3 py-2 text-gray-800">{r.role}</td>
+                                      <td className="px-3 py-2 text-gray-800">{r.sign}</td>
+                                      <td className="px-3 py-2 text-center text-gray-600 font-mono">{r.id}</td>
+                                      <td className="px-3 py-2 text-gray-400">-</td>
+                                      <td className="px-3 py-2 text-gray-400">-</td>
+                                      <td className="px-3 py-2 text-gray-500">{r.at || '-'}</td>
+                                    </tr>
+                                  )))}
+                                </tbody>
+                              </table>
+                            </div>
+                          </div>
+                          </>
+                        );
+                      })()}
 
                       {/* 招聘需求單明細（HR「招聘需求單」專用；內容參照 申請.html 招聘需求單）*/}
                       {modalRow?.type === 'HR' && (modalRow?.label || '').includes('招聘需求單') && (
