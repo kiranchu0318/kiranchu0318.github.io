@@ -47,6 +47,16 @@
 
         <!-- 右側：功能圖示 -->
         <div class="flex items-center space-x-1.5 text-gray-500 shrink-0">
+            <!-- 時區選擇（影響全站時間顯示；預設 Europe/London） -->
+            <div id="tz-container" class="relative mr-1">
+                <button id="tz-btn" type="button" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md hover:bg-gray-100 transition-colors text-gray-600">
+                    <i data-lucide="clock" class="w-[16px] h-[16px]"></i>
+                    <span id="tz-label" class="text-[13px] font-medium whitespace-nowrap">Europe/London</span>
+                    <span id="tz-time" class="text-[13px] text-gray-400 font-mono whitespace-nowrap"></span>
+                    <i data-lucide="chevron-down" class="w-[14px] h-[14px] text-gray-400"></i>
+                </button>
+                <div id="tz-dropdown" class="hidden absolute top-full right-0 mt-2 w-52 bg-white border border-gray-200 shadow-lg rounded-md py-1 z-50 cursor-default"></div>
+            </div>
             <div class="p-1.5 hover:bg-gray-100 rounded-full cursor-pointer transition-colors"><i data-lucide="moon" class="w-[18px] h-[18px]"></i></div>
             <div class="p-1.5 hover:bg-gray-100 rounded-full cursor-pointer transition-colors"><i data-lucide="languages" class="w-[18px] h-[18px]"></i></div>
             <div class="p-1.5 hover:bg-gray-100 rounded-full cursor-pointer transition-colors"><i data-lucide="globe" class="w-[18px] h-[18px]"></i></div>
@@ -512,7 +522,67 @@
         function closeNotifyModal() { document.getElementById('notify-modal').classList.add('hidden'); }
         function saveNotify() { document.getElementById('notify-modal').classList.add('hidden'); }
 
-        // 5. 全螢幕切換
+        // 5. 時區選擇（預設 Europe/London，選取結果保存於 localStorage 供各頁沿用）
+        const TIMEZONES = [
+            { id: 'Asia/Taipei', label: 'Asia/Taipei' },
+            { id: 'Europe/London', label: 'Europe/London' },
+            { id: 'Asia/Tokyo', label: 'Asia/Japan' }   // 顯示名稱依需求為 Asia/Japan；實際時區為 Asia/Tokyo
+        ];
+        const TZ_KEY = 'hroa_timezone';
+        const DEFAULT_TZ = 'Europe/London';
+        let currentTz = DEFAULT_TZ;
+        try {
+            const saved = localStorage.getItem(TZ_KEY);
+            if (saved && TIMEZONES.some(t => t.id === saved)) currentTz = saved;
+        } catch (e) {}
+
+        const tzBtn = document.getElementById('tz-btn');
+        const tzDropdown = document.getElementById('tz-dropdown');
+        const tzLabel = document.getElementById('tz-label');
+        const tzTimeEl = document.getElementById('tz-time');
+
+        function tzNow(id) {
+            try {
+                return new Intl.DateTimeFormat('en-GB', {
+                    timeZone: id, hour: '2-digit', minute: '2-digit', hour12: false
+                }).format(new Date());
+            } catch (e) { return ''; }
+        }
+        function renderTzMenu() {
+            if (!tzDropdown) return;
+            tzDropdown.innerHTML = TIMEZONES.map(t => `
+                <div data-tz="${t.id}" class="px-4 py-2 text-[13px] cursor-pointer flex items-center justify-between gap-3 transition-colors ${t.id === currentTz ? 'bg-blue-50 text-blue-600 font-semibold' : 'text-gray-700 hover:bg-gray-50'}">
+                    <span class="whitespace-nowrap">${t.label}</span>
+                    <span class="font-mono text-xs ${t.id === currentTz ? 'text-blue-500' : 'text-gray-400'}">${tzNow(t.id)}</span>
+                </div>`).join('');
+            tzDropdown.querySelectorAll('[data-tz]').forEach(el => {
+                el.addEventListener('click', () => {
+                    currentTz = el.getAttribute('data-tz');
+                    try { localStorage.setItem(TZ_KEY, currentTz); } catch (e) {}
+                    tzDropdown.classList.add('hidden');
+                    renderTz();
+                });
+            });
+        }
+        function renderTz() {
+            const t = TIMEZONES.find(x => x.id === currentTz) || TIMEZONES[0];
+            if (tzLabel) tzLabel.innerText = t.label;
+            if (tzTimeEl) tzTimeEl.innerText = tzNow(t.id);
+            renderTzMenu();
+        }
+        if (tzBtn && tzDropdown) {
+            tzBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                tzDropdown.classList.toggle('hidden');
+            });
+            document.addEventListener('click', (e) => {
+                if (!document.getElementById('tz-container').contains(e.target)) tzDropdown.classList.add('hidden');
+            });
+            renderTz();
+            setInterval(renderTz, 30000);   // 每 30 秒更新顯示時間
+        }
+
+        // 6. 全螢幕切換
         const fullscreenBtn = document.getElementById('fullscreen-btn');
         if (fullscreenBtn) {
             fullscreenBtn.addEventListener('click', () => {
