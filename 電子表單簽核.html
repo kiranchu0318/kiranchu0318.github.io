@@ -370,6 +370,16 @@
           }
         }
         setApproveActionOpen(false);
+        // 作廢申請單（VOID）：審批通過 → 作廢單簽核完成、原單改為「已作廢」；駁回 → 作廢單駁回，原單不變
+        if (modalRow?.type === 'VOID') {
+          const dn = modalRow.docNo;
+          const orig = modalRow.voidInfo?.origDocNo;
+          if (approveDecision === '審批') {
+            setDocOverrides(prev => ({ ...prev, [dn]: { status: '簽核完成' }, ...(orig ? { [orig]: { status: '已作廢' } } : {}) }));
+          } else if (approveDecision === '駁回') {
+            setDocOverrides(prev => ({ ...prev, [dn]: { status: '駁回' } }));
+          }
+        }
         // C-THQ-000002 審批通過 → 開啟「指派工作單」彈窗
         if (modalRow?.docNo === 'C-THQ-000002' && approveDecision === '審批') {
           setAssignee('');
@@ -732,6 +742,9 @@
 
       const mockData = [
         ...storedApps,
+        // 作廢申請單 demo（參照 已申請.html 的 T-VOID-Nick-261203-01，作廢 PU-THQ-000001）
+        { oa: '行政', location: 'THQ', type: 'VOID', docNo: 'T-VOID-Nick-261203-01', label: 'T-VOID-Nick-261203-01(作廢PU-THQ-000001)', applicant: 'Nick', signature: 'Nick', project: 'GT', dept: 'RD', amounts: ['TWD 2,000', 'CNY 451.47'], date: '2026-12-03 09:30:00', approver: 'James', refNo: '-', status: '待我簽核', isGreen: false, workStatus: '未派工',
+          voidInfo: { origDocNo: 'PU-THQ-000001', origLabel: 'PU-THQ-000001_請購', origType: '請購申請單(PU)', origDate: '2026-04-25', origAmount: 'TWD 2,000', origAmountCny: 'CNY 451.47', origApplicant: 'Nick', reason: '供應商無法如期交貨，改由其他請購單重新申請。', files: [{ name: '供應商延遲交貨通知.pdf', size: '150 KB' }] } },
         { oa: '行政', location: 'THQ', type: 'HR', docNo: 'HR_THQ-000001', label: 'HR_THQ-000001_員工帳號申請/換發/刪除', applicant: 'Oliver', signature: 'Oliver', amounts: ['-'], date: '2026-06-01 09:15:00', approver: 'James', refNo: '-', status: '待我簽核', isGreen: false, workStatus: '未派工' },
         { oa: '行政', location: 'THQ', type: 'HR', docNo: 'HR_THQ-000001', label: 'HR_THQ-000001_招聘需求單', applicant: 'Oliver', signature: 'Oliver', amounts: ['-'], date: '2026-06-02 10:30:00', approver: 'James', refNo: '-', status: '待我簽核', isGreen: false, workStatus: '未派工' },
         { oa: '行政', location: 'THQ', type: 'HR', docNo: 'HR_THQ-000001', label: 'HR_THQ-000001_錄用審批單', applicant: 'Oliver', signature: 'Oliver', amounts: ['-'], date: '2026-06-03 11:00:00', approver: 'James', refNo: '-', status: '簽核完成', isGreen: true, workStatus: '已完成' },
@@ -871,6 +884,7 @@
         'PU-THQ-000002': 'IC-THQ-000002', 'IC-THQ-000002': 'PU-THQ-000002',
         'PU-THQ-000003': 'B-THQ-000003',  'B-THQ-000003': 'PU-THQ-000003',
         'C-THQ-000002': 'PU-THQ-000002',
+        'T-VOID-Nick-261203-01': 'PU-THQ-000001',   // 作廢申請單 → 原單
       };
 
       // 關聯單號可能不止一張，模擬部分單據關聯多張
@@ -1486,7 +1500,7 @@
 
                 {/* 彈窗標題與關閉按鈕 */}
                 <div className="bg-[#EEF2F6] px-6 py-3.5 flex items-center justify-between border-b border-gray-200 flex-shrink-0">
-                  <span className="font-bold text-gray-800 text-base">{`${({ B: '費用申請單', C: '費用報銷單', IC: '內部合同審批單', PU: '請購申請單', HR: '員工帳號異動申請單', CV: 'CCTV調閱' })[modalRow?.type] || '費用申請單'}(${modalRow?.type || 'B'})`}</span>
+                  <span className="font-bold text-gray-800 text-base">{`${({ B: '費用申請單', C: '費用報銷單', IC: '內部合同審批單', PU: '請購申請單', HR: '員工帳號異動申請單', CV: 'CCTV調閱', VOID: '作廢申請單' })[modalRow?.type] || '費用申請單'}(${modalRow?.type || 'B'})`}</span>
                   <button
                     onClick={closeOrBackModal}
                     className="bg-[#3F51B5] hover:bg-blue-800 text-white p-1 rounded transition-colors"
@@ -1522,34 +1536,101 @@
                             <input type="text" disabled value={modalRow?.docNo || ''} className="w-full bg-[#EAECEF] border border-gray-300 rounded px-3 py-1.5 text-sm text-gray-700 cursor-not-allowed font-mono" />
                           </div>
                           <div>
-                            <label className="block text-gray-700 text-xs mb-1.5 font-medium">申請日期</label>
+                            <label className="block text-gray-700 text-xs mb-1.5 font-medium">{modalRow?.type === 'VOID' ? '作廢申請日期' : '申請日期'}</label>
                             <div className="flex items-center bg-[#EAECEF] border border-gray-300 rounded px-3 py-1.5 text-sm text-gray-700">
                               <Calendar size={14} className="mr-2 text-gray-500" />
                               <span>{(modalRow?.date || '').slice(0, 10) || '—'}</span>
                             </div>
                           </div>
-                          <div>
+                          <div className={modalRow?.type === 'VOID' ? 'lg:col-span-2' : ''}>
                             <label className="block text-gray-700 text-xs mb-1.5 font-medium">{['C-THQ-000001', 'C-THQ-000002'].includes(modalRow?.docNo) ? '目的' : '主旨'}</label>
-                            <input type="text" disabled value={modalRow ? (['C-THQ-000001', 'C-THQ-000002'].includes(modalRow.docNo) ? '辦公室用品費用報銷' : modalRow.type === 'AUTH' ? '系統權限異動申請' : modalRow.type === 'CV' ? (CV_DETAIL[modalRow.docNo]?.subject || 'CCTV調閱') : modalRow.type === 'IC' ? (IC_DETAIL[modalRow.docNo]?.subject || '合同審批單') : `${modalRow.oa || ''}申請單`) : ''} className="w-full bg-white border border-gray-200 rounded px-3 py-1.5 text-sm text-gray-800 font-medium" />
+                            <input type="text" disabled value={modalRow ? (['C-THQ-000001', 'C-THQ-000002'].includes(modalRow.docNo) ? '辦公室用品費用報銷' : modalRow.type === 'VOID' ? `${modalRow.voidInfo?.origLabel || ''}_作廢` : modalRow.type === 'AUTH' ? '系統權限異動申請' : modalRow.type === 'CV' ? (CV_DETAIL[modalRow.docNo]?.subject || 'CCTV調閱') : modalRow.type === 'IC' ? (IC_DETAIL[modalRow.docNo]?.subject || '合同審批單') : `${modalRow.oa || ''}申請單`) : ''} className={modalRow?.type === 'VOID' ? "w-full bg-[#EAECEF] border border-gray-300 rounded px-3 py-1.5 text-sm text-gray-700 cursor-not-allowed" : "w-full bg-white border border-gray-200 rounded px-3 py-1.5 text-sm text-gray-800 font-medium"} />
                           </div>
                           <div className="lg:col-start-1">
                             <label className="block text-gray-700 text-xs mb-1.5 font-medium">申請人</label>
-                            <input type="text" disabled value={modalRow?.applicant || ''} className="w-full bg-white border border-gray-200 rounded px-3 py-1.5 text-sm text-gray-800" />
+                            <input type="text" disabled value={modalRow?.applicant || ''} className={modalRow?.type === 'VOID' ? "w-full bg-[#EAECEF] border border-gray-300 rounded px-3 py-1.5 text-sm text-gray-700 cursor-not-allowed" : "w-full bg-white border border-gray-200 rounded px-3 py-1.5 text-sm text-gray-800"} />
                           </div>
                           <div>
                             <label className="block text-gray-700 text-xs mb-1.5 font-medium">{['C-THQ-000001', 'C-THQ-000002'].includes(modalRow?.docNo) ? '地區' : '區域'}</label>
                             <input type="text" disabled value={modalRow?.location || ''} className="w-full bg-[#EAECEF] border border-gray-300 rounded px-3 py-1.5 text-sm text-gray-700 cursor-not-allowed" />
                           </div>
                           <div>
-                            <label className="block text-gray-700 text-xs mb-1.5 font-medium">項目</label>
+                            <label className="block text-gray-700 text-xs mb-1.5 font-medium">{modalRow?.type === 'VOID' ? '部門' : '項目'}</label>
                             <input type="text" disabled value={modalRow?.project || 'GT'} className="w-full bg-[#EAECEF] border border-gray-300 rounded px-3 py-1.5 text-sm text-gray-700 cursor-not-allowed" />
                           </div>
                           <div>
-                            <label className="block text-gray-700 text-xs mb-1.5 font-medium">部門</label>
+                            <label className="block text-gray-700 text-xs mb-1.5 font-medium">{modalRow?.type === 'VOID' ? '組別' : '部門'}</label>
                             <input type="text" disabled value={modalRow?.dept || 'RD'} className="w-full bg-[#EAECEF] border border-gray-300 rounded px-3 py-1.5 text-sm text-gray-700 cursor-not-allowed" />
                           </div>
                         </div>
                       </div>
+
+                      {/* ===== 作廢申請單（VOID）：比照 已申請.html 作廢申請單 ===== */}
+                      {modalRow?.type === 'VOID' && modalRow.voidInfo && (() => {
+                        const v = modalRow.voidInfo;
+                        const ro = "w-full bg-[#EAECEF] border border-gray-300 rounded px-3 py-1.5 text-sm text-gray-700 cursor-not-allowed";
+                        const origRow = mockData.find(r => r.docNo === v.origDocNo && r.type !== 'VOID');
+                        return (
+                          <>
+                            {/* 作廢單據資訊 */}
+                            <div className="bg-white p-6 rounded-lg border border-gray-200 shadow-sm space-y-5">
+                              <div className="text-[#1A237E] font-bold text-[15px] border-b border-gray-100 pb-2">作廢單據資訊</div>
+                              <div className="grid grid-cols-2 sm:grid-cols-5 gap-x-5 gap-y-4">
+                                <div className="sm:col-span-2">
+                                  <label className="block text-gray-700 text-xs mb-1.5 font-medium">原單據</label>
+                                  <button
+                                    type="button"
+                                    onClick={() => { if (origRow) openRelatedDoc(origRow); }}
+                                    className="w-full text-left bg-[#EAECEF] border border-gray-300 rounded px-3 py-1.5 text-sm text-[#4A90E2] hover:underline font-medium"
+                                  >
+                                    {v.origLabel}
+                                  </button>
+                                </div>
+                                <div>
+                                  <label className="block text-gray-700 text-xs mb-1.5 font-medium">單據類型</label>
+                                  <input type="text" disabled value={v.origType} className={ro} />
+                                </div>
+                                <div>
+                                  <label className="block text-gray-700 text-xs mb-1.5 font-medium">原單申請日期</label>
+                                  <input type="text" disabled value={v.origDate} className={ro} />
+                                </div>
+                                <div className="sm:col-start-1">
+                                  <label className="block text-gray-700 text-xs mb-1.5 font-medium">原單總金額（原單幣別）</label>
+                                  <input type="text" disabled value={v.origAmount || '-'} className={ro} />
+                                </div>
+                                <div>
+                                  <label className="block text-gray-700 text-xs mb-1.5 font-medium">原單總金額（人民幣）</label>
+                                  <input type="text" disabled value={v.origAmountCny || '-'} className={ro} />
+                                </div>
+                                <div>
+                                  <label className="block text-gray-700 text-xs mb-1.5 font-medium">原單申請人</label>
+                                  <input type="text" disabled value={v.origApplicant || '-'} className={ro} />
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* 作廢事由 + 附件 */}
+                            <div className="bg-white p-6 rounded-lg border border-gray-200 shadow-sm space-y-5">
+                              <div className="text-[#1A237E] font-bold text-[15px] border-b border-gray-100 pb-2">作廢事由</div>
+                              <textarea disabled rows={4} value={v.reason || ''} className="w-full bg-white border border-gray-200 rounded px-3 py-2 text-sm text-gray-800 resize-none cursor-not-allowed" />
+                              <div>
+                                <div className="text-xs font-semibold text-gray-500 mb-2">附件</div>
+                                {(v.files || []).length > 0 ? (
+                                  <ul className="space-y-1">
+                                    {v.files.map((f, i) => (
+                                      <li key={i} className="flex items-center gap-2 bg-gray-50 border border-gray-100 rounded px-3 py-1.5 text-xs text-gray-700">
+                                        <span className="text-gray-400">📎</span>
+                                        <span className="truncate">{f.name}</span>
+                                        <span className="text-gray-400 flex-shrink-0">{f.size}</span>
+                                      </li>
+                                    ))}
+                                  </ul>
+                                ) : <p className="text-sm text-gray-400 italic">無附件</p>}
+                              </div>
+                            </div>
+                          </>
+                        );
+                      })()}
 
                       {/* 合同審批單(IC)：比照 申請.html 合同審批單 (IC) 彈窗內容 */}
                       {modalRow?.type === 'IC' && (() => {
@@ -2039,7 +2120,7 @@
                       )}
 
                       {/* 費用申請明細 / 費用報銷明細卡片（HR / AUTH / IC / CV 不顯示）*/}
-                      {modalRow?.type !== 'HR' && modalRow?.type !== 'AUTH' && modalRow?.type !== 'IC' && modalRow?.type !== 'CV' && (
+                      {modalRow?.type !== 'HR' && modalRow?.type !== 'AUTH' && modalRow?.type !== 'IC' && modalRow?.type !== 'CV' && modalRow?.type !== 'VOID' && (
                       <div className="bg-white p-6 rounded-lg border border-gray-200 shadow-sm space-y-5">
                         <div className="text-[#1A237E] font-bold text-[15px] border-b border-gray-100 pb-2">{['C-THQ-000001', 'C-THQ-000002'].includes(modalRow?.docNo) ? '費用報銷明細' : '費用申請明細'}</div>
                         {['C-THQ-000001', 'C-THQ-000002'].includes(modalRow?.docNo) ? (
@@ -2321,7 +2402,7 @@
                     </div>
 
                     {/* 懸浮總計金額（參考申請.html 請購單 PU 浮動區塊；HR / AUTH / IC / CV 不涉及金額明細，故不顯示）*/}
-                    {modalRow?.type !== 'HR' && modalRow?.type !== 'AUTH' && modalRow?.type !== 'IC' && modalRow?.type !== 'CV' && modalRow?.amounts && (
+                    {modalRow?.type !== 'HR' && modalRow?.type !== 'AUTH' && modalRow?.type !== 'IC' && modalRow?.type !== 'CV' && modalRow?.type !== 'VOID' && modalRow?.amounts && (
                       <div className="absolute right-6 bottom-[88px] z-30 bg-white border border-gray-200 rounded-xl shadow-xl px-5 py-3 min-w-[210px]">
                         <div className="text-[11px] text-gray-400 font-medium">總計金額</div>
                         <div className="flex items-baseline gap-1.5">

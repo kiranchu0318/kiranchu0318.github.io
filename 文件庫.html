@@ -37,14 +37,14 @@
                     <i class="fa-solid fa-user-shield text-primary mt-0.5"></i>
                     <div>
                         <span class="text-gray-700">您具備地區權限：</span><span id="my-regions" class="font-bold text-primary"></span>
-                        <span class="text-gray-400 text-xs ml-1">（僅顯示您有權限檢視的文件）</span>
+                        <span class="text-gray-700 ml-3">所屬組別：</span><span id="my-teams" class="font-bold text-primary"></span>
                     </div>
                 </div>
 
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
                     <div class="ui-search w-full sm:w-80">
                         <i class="fa-solid fa-magnifying-glass"></i>
-                        <input type="text" id="company-search" oninput="renderCompany()" placeholder="搜尋公司文件 / 資料夾..." class="ui-input ui-search-input">
+                        <input type="text" id="company-search" oninput="renderCompany()" placeholder="搜尋文件名稱" class="ui-input ui-search-input">
                     </div>
                 </div>
 
@@ -55,6 +55,7 @@
                                 <th class="text-left">文件名稱</th>
                                 <th class="text-center w-40">所屬資料夾</th>
                                 <th class="text-center w-24">地區</th>
+                                <th class="text-center w-24">組別</th>
                                 <th class="text-center w-24">大小</th>
                                 <th class="text-center w-32">更新日期</th>
                                 <th class="text-center w-32">操作</th>
@@ -131,6 +132,9 @@
     <script>
         // 登入人員具備的地區（可多地區；特例：一人具多地區屬性）
         const MY_REGIONS = ['T1', 'T2'];
+        // 登入人員所屬的組別（資料夾指定組別時，須同時符合地區與組別才可檢視）
+        const MY_TEAMS = ['MIS'];
+        const ALL_TEAMS = '全部組別';
 
         // 與「文件庫管理」共用的預設資料夾（管理員未設定時的後備）
         const DEFAULT_FOLDERS = [
@@ -148,6 +152,12 @@
             ] },
             { id: 4, name: 'T2 區營運文件', region: 'T2', files: [
                 { id: 1, name: 'T2 區報銷指引.pdf', size: '180 KB', date: '2026-04-22' }
+            ] },
+            { id: 5, name: 'API 組技術文件', region: '全區', team: 'API', files: [
+                { id: 1, name: 'API 串接規範 v3.pdf', size: '1.3 MB', date: '2026-08-12' }
+            ] },
+            { id: 6, name: 'T1 區 MIS 組作業手冊', region: 'T1', team: 'MIS', files: [
+                { id: 1, name: '帳號開通 SOP.pdf', size: '520 KB', date: '2026-07-01' }
             ] }
         ];
 
@@ -223,18 +233,26 @@
             return DEFAULT_FOLDERS;
         }
 
-        // 是否可檢視該地區（全區或符合本人任一地區屬性）
-        function canAccess(region) {
-            return region === '全區' || MY_REGIONS.includes(region);
+        // 是否可檢視該資料夾：地區（全區或符合本人任一地區）且 組別（全部組別或符合本人任一組別）
+        function canAccess(folder) {
+            const regionOk = folder.region === '全區' || MY_REGIONS.includes(folder.region);
+            const teamOk = !folder.team || folder.team === ALL_TEAMS || MY_TEAMS.includes(folder.team);
+            return regionOk && teamOk;
         }
 
-        // 攤平本人可檢視的所有文件（含所屬資料夾與地區）
+        // 攤平本人可檢視的所有文件（含所屬資料夾、地區、組別）
         function accessibleDocs() {
             const out = [];
-            loadFolders().filter(f => canAccess(f.region)).forEach(f => {
-                (f.files || []).forEach(file => out.push({ name: file.name, size: file.size, date: file.date, folder: f.name, region: f.region }));
+            loadFolders().filter(canAccess).forEach(f => {
+                (f.files || []).forEach(file => out.push({ name: file.name, size: file.size, date: file.date, folder: f.name, region: f.region, team: f.team || ALL_TEAMS }));
             });
             return out;
+        }
+
+        function teamBadge(team) {
+            return (!team || team === ALL_TEAMS)
+                ? '<span class="ui-badge ui-badge-success">全部組別</span>'
+                : '<span class="ui-badge ui-badge-purple">' + team + '</span>';
         }
 
         function regionBadge(region) {
@@ -259,6 +277,7 @@
                 '<td class="text-left font-medium text-gray-800"><i class="fa-regular fa-file-lines text-primary mr-2"></i>' + d.name + '</td>' +
                 '<td class="text-center text-gray-600"><i class="fa-solid fa-folder text-amber-400 mr-1"></i>' + d.folder + '</td>' +
                 '<td class="text-center">' + regionBadge(d.region) + '</td>' +
+                '<td class="text-center">' + teamBadge(d.team) + '</td>' +
                 '<td class="text-center text-gray-500">' + (d.size || '—') + '</td>' +
                 '<td class="text-center text-gray-500">' + (d.date || '') + '</td>' +
                 '<td class="text-center">' + actionsHtml(d.name) + '</td>' +
@@ -317,6 +336,7 @@
 
         document.getElementById('upload-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeUpload(); });
         document.getElementById('my-regions').innerText = MY_REGIONS.join('、');
+        document.getElementById('my-teams').innerText = MY_TEAMS.join('、');
         renderCompany();
         renderPersonal();
     </script>
