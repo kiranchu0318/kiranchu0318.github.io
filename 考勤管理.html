@@ -898,51 +898,6 @@
     </div>
 
     <!-- ========================================== -->
-    <!-- 彈出視窗：出勤異動（人資修正上下班打卡時間）-->
-    <!-- ========================================== -->
-    <div id="att-edit-modal" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true">
-        <div class="absolute inset-0 bg-black/40" onclick="closeAttEditModal()"></div>
-        <div class="relative h-full flex items-center justify-center p-4">
-            <div class="bg-white rounded-lg shadow-modal w-full max-w-lg overflow-hidden">
-                <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-                    <h3 class="text-base font-bold text-gray-900">出勤異動</h3>
-                    <button onclick="closeAttEditModal()" class="text-gray-400 hover:text-gray-600 w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors"><i class="fa-solid fa-xmark"></i></button>
-                </div>
-                <div class="px-6 py-5 space-y-4 max-h-[75vh] overflow-y-auto custom-scrollbar">
-                    <div class="rounded-lg bg-gray-50 border border-gray-100 px-4 py-3 space-y-1.5 text-sm">
-                        <div class="flex gap-2"><span class="text-text-muted w-16 shrink-0">員工</span><span id="ae-emp" class="font-semibold text-gray-800"></span></div>
-                        <div class="flex gap-2"><span class="text-text-muted w-16 shrink-0">出勤日期</span><span id="ae-date" class="font-semibold text-gray-800"></span></div>
-                        <div class="flex gap-2 items-start"><span class="text-text-muted w-16 shrink-0 pt-0.5">目前狀態</span><span id="ae-labels" class="flex flex-wrap gap-1"></span></div>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-text-muted mb-1.5">上下班時間 <span class="font-normal text-gray-400">（清空表示未打卡）</span></label>
-                        <div id="ae-shifts" class="space-y-2"></div>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-text-muted mb-1.5">異動人員</label>
-                        <div class="flex items-center gap-2 border border-gray-200 bg-gray-50 rounded-md px-3 py-2">
-                            <i class="fa-solid fa-user-pen text-gray-400 text-xs"></i>
-                            <span id="ae-editor" class="text-sm font-medium text-gray-700"></span>
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-text-muted mb-1.5">異動原因 <span class="text-rose-500">*</span></label>
-                        <textarea id="ae-reason" rows="3" placeholder="請說明異動打卡時間的原因（必填）" class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm outline-none focus:border-primary resize-y"></textarea>
-                    </div>
-                    <div id="ae-history-wrap" class="hidden">
-                        <label class="block text-xs font-semibold text-text-muted mb-1.5">異動紀錄</label>
-                        <div id="ae-history" class="space-y-1.5"></div>
-                    </div>
-                </div>
-                <div class="flex justify-end gap-2.5 px-6 py-4 bg-gray-50 border-t border-gray-100">
-                    <button onclick="closeAttEditModal()" class="ui-btn ui-btn-secondary">取消</button>
-                    <button onclick="saveAttEdit()" class="ui-btn ui-btn-primary"><i class="fa-solid fa-floppy-disk"></i> 確認異動</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ========================================== -->
     <!-- 彈出視窗：補卡（人資針對缺卡節點代為補卡）-->
     <!-- ========================================== -->
     <div id="att-makeup-modal" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true">
@@ -962,11 +917,12 @@
                     <div class="grid grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-semibold text-text-muted mb-1.5">補卡時段 <span class="text-rose-500">*</span></label>
-                            <select id="am-slot" class="ui-select w-full"></select>
+                            <select id="am-slot" onchange="amSlotChanged()" class="ui-select w-full"></select>
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-text-muted mb-1.5">補卡時間 <span class="text-rose-500">*</span></label>
                             <input type="time" id="am-punch" class="ui-input w-full">
+                            <p id="am-punch-hint" class="hidden text-xs text-amber-600 mt-1.5"></p>
                         </div>
                         <div class="col-span-2">
                             <label class="block text-xs font-semibold text-text-muted mb-1.5">補卡原因 <span class="text-rose-500">*</span></label>
@@ -976,8 +932,8 @@
                         </div>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-text-muted mb-1.5">補卡說明</label>
-                        <textarea id="am-desc" rows="3" placeholder="請說明補卡原因細節" class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm outline-none focus:border-primary resize-y"></textarea>
+                        <label class="block text-xs font-semibold text-text-muted mb-1.5">補卡說明 <span class="text-rose-500">*</span></label>
+                        <textarea id="am-desc" rows="3" placeholder="請說明補卡原因細節（必填）" class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm outline-none focus:border-primary resize-y"></textarea>
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-text-muted mb-1.5">附件</label>
@@ -2033,7 +1989,7 @@
             showToast('success', `已完成查核：${name} ${r.date} 轉為「查核後正常」`);
         }
 
-        /* ===== 出勤紀錄「操作」欄：異動（全部）／補卡（有缺卡者） ===== */
+        /* ===== 出勤紀錄「操作」欄：每筆皆可補卡 ===== */
         const nowStamp = () => {
             const d = new Date(), p = (n) => String(n).padStart(2, '0');
             return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
@@ -2042,15 +1998,19 @@
         function shiftTarget(r, i) {
             return (Array.isArray(r.shifts) && r.shifts.length) ? r.shifts[i] : r;
         }
-        // 缺卡節點清單（{ i, leg:'ci'|'co', label }）
-        function missingPunches(r) {
+        // 可補卡的打卡節點（{ i, leg:'ci'|'co', label, missing }）：每班的上班 / 下班皆列出，缺卡者排在最前
+        function punchSlots(r) {
             const shifts = getShifts(r), multi = shifts.length > 1, out = [];
             shifts.forEach((s, i) => {
                 const sfx = multi ? `（第 ${i + 1} 班）` : '';
-                if (s.ciState === '未打卡') out.push({ i, leg: 'ci', label: `上班打卡${sfx}` });
-                if (s.coState === '未打卡') out.push({ i, leg: 'co', label: `下班打卡${sfx}` });
+                [['ci', '上班打卡'], ['co', '下班打卡']].forEach(([leg, name]) => {
+                    const t = s[leg], st = s[leg + 'State'];
+                    const missing = st === '未打卡' || st === '失敗' || !t || t === '--:--';
+                    const cur = missing ? (st === '失敗' ? '打卡失敗' : '未打卡') : `目前 ${t}`;
+                    out.push({ i, leg, missing, label: `${name}${sfx}（${cur}）`, name: `${name}${sfx}` });
+                });
             });
-            return out;
+            return out.sort((a, b) => b.missing - a.missing);
         }
         // 依原型工時基準（09:00 上班／18:00 下班）判定單一班別節點狀態
         const WORK_START = '09:00', WORK_END = '18:00';
@@ -2064,73 +2024,7 @@
 
         function attActionCell(r) {
             const key = `'${r.id}','${r.date}'`;
-            const last = (r.edits || [])[0];
-            const tip = last ? `最近異動：${last.at}（${last.by}）\n原因：${last.reason}` : '異動上下班打卡時間';
-            let html = `<button type="button" onclick="openAttEditModal(${key})" title="${escAttr(tip)}" class="ui-btn ui-btn-secondary ui-btn-sm"><i class="fa-solid fa-pen-to-square"></i> 異動</button>`;
-            if (!isReviewed(r) && missingPunches(r).length) {
-                html += `<button type="button" onclick="openAttMakeupModal(${key})" class="ui-btn ui-btn-primary ui-btn-sm"><i class="fa-solid fa-fingerprint"></i> 補卡</button>`;
-            }
-            return `<div class="flex items-center justify-center gap-1.5">${html}</div>`;
-        }
-
-        // ---- 異動 ----
-        let attEditTarget = null;
-        function openAttEditModal(id, date) {
-            const r = findAttRecord(id, date);
-            if (!r) return;
-            attEditTarget = { id, date };
-            const shifts = getShifts(r), multi = shifts.length > 1;
-            document.getElementById('ae-emp').innerText = `${r.name}（${r.id}）`;
-            document.getElementById('ae-date').innerText = r.date;
-            document.getElementById('ae-labels').innerHTML = statusBadgeHtml(r, false);
-            document.getElementById('ae-editor').innerText = currentUserLabel();
-            const v = (t) => (t && t !== '--:--') ? t : '';
-            document.getElementById('ae-shifts').innerHTML = shifts.map((s, i) => `
-                <div class="grid grid-cols-[64px_1fr_16px_1fr] items-center gap-2">
-                    <span class="text-xs text-gray-500">${multi ? `第 ${i + 1} 班` : '班別'}</span>
-                    <input type="time" data-i="${i}" data-leg="ci" value="${v(s.ci)}" class="ui-input w-full" title="上班時間">
-                    <span class="text-gray-400 text-center">-</span>
-                    <input type="time" data-i="${i}" data-leg="co" value="${v(s.co)}" class="ui-input w-full" title="下班時間">
-                </div>`).join('');
-            document.getElementById('ae-reason').value = '';
-            const hist = r.edits || [];
-            document.getElementById('ae-history-wrap').classList.toggle('hidden', !hist.length);
-            document.getElementById('ae-history').innerHTML = hist.map(e => `
-                <div class="text-xs bg-gray-50 border border-gray-100 rounded px-3 py-2 leading-relaxed">
-                    <div class="text-gray-500">${e.at}・${escAttr(e.by)}</div>
-                    <div class="text-gray-700">${escAttr(e.before)} <i class="fa-solid fa-arrow-right text-[10px] text-gray-400 mx-1"></i> ${escAttr(e.after)}</div>
-                    <div class="text-gray-600">原因：${escAttr(e.reason)}</div>
-                </div>`).join('');
-            document.getElementById('att-edit-modal').classList.remove('hidden');
-        }
-        function closeAttEditModal() {
-            document.getElementById('att-edit-modal').classList.add('hidden');
-            attEditTarget = null;
-        }
-        function saveAttEdit() {
-            if (!attEditTarget) return;
-            const r = findAttRecord(attEditTarget.id, attEditTarget.date);
-            if (!r) return;
-            const reason = document.getElementById('ae-reason').value.trim();
-            const fmt = () => getShifts(r).map(s => `${s.ci} - ${s.co}`).join(' / ');
-            const before = fmt();
-            let changed = false;
-            document.querySelectorAll('#ae-shifts input[type="time"]').forEach(inp => {
-                const i = +inp.dataset.i, leg = inp.dataset.leg;
-                const t = shiftTarget(r, i);
-                const nv = inp.value || '--:--';
-                if (t[leg] === nv) return;
-                changed = true;
-                t[leg] = nv;
-                t[leg + 'State'] = judgeState(r, leg, nv);
-                t[leg + 'Makeup'] = false;   // 人工異動後不再標示為補卡
-            });
-            if (!changed) { showToast('info', '上下班時間未變更'); return; }
-            if (!reason) { showToast('error', '請填寫異動原因'); document.getElementById('ae-reason').focus(); return; }
-            (r.edits = r.edits || []).unshift({ at: nowStamp(), by: currentUserLabel(), before, after: fmt(), reason });
-            closeAttEditModal();
-            applyAttendanceFilters();
-            showToast('success', `已異動：${r.name} ${r.date} 上下班時間`);
+            return `<div class="flex items-center justify-center"><button type="button" onclick="openAttMakeupModal(${key})" class="ui-btn ui-btn-primary ui-btn-sm"><i class="fa-solid fa-fingerprint"></i> 補卡</button></div>`;
         }
 
         // ---- 補卡 ----
@@ -2138,14 +2032,15 @@
         function openAttMakeupModal(id, date) {
             const r = findAttRecord(id, date);
             if (!r) return;
-            const slots = missingPunches(r);
+            const slots = punchSlots(r);
             if (!slots.length) return;
             attMakeupTarget = { id, date };
             document.getElementById('am-emp').innerText = `${r.name}（${r.id}）`;
             document.getElementById('am-date').innerText = r.date;
             document.getElementById('am-time').innerText = getShifts(r).map(s => `${s.ci} - ${s.co}`).join('　/　');
-            document.getElementById('am-slot').innerHTML = slots.map(s => `<option value="${s.i}|${s.leg}">${s.label}</option>`).join('');
+            document.getElementById('am-slot').innerHTML = slots.map(s => `<option value="${s.i}|${s.leg}" data-name="${s.name}">${s.label}</option>`).join('');
             document.getElementById('am-punch').value = '';
+            amSlotChanged();
             document.getElementById('am-reason').value = '';
             document.getElementById('am-desc').value = '';
             amFiles = []; amRenderFiles();
@@ -2176,6 +2071,28 @@
             document.getElementById('att-makeup-modal').classList.add('hidden');
             attMakeupTarget = null;
         }
+        // 所選時段若已有打卡時間：上班補卡須早於原上班時間、下班補卡須晚於原下班時間（回傳 { leg, orig } 或 null）
+        function amSlotLimit() {
+            if (!attMakeupTarget) return null;
+            const r = findAttRecord(attMakeupTarget.id, attMakeupTarget.date);
+            const v = document.getElementById('am-slot').value;
+            if (!r || !v) return null;
+            const [i, leg] = v.split('|');
+            const s = getShifts(r)[+i];
+            const orig = s && s[leg];
+            if (!orig || orig === '--:--' || toMin(orig) === null) return null;
+            return { leg, orig };
+        }
+        function amSlotChanged() {
+            const lim = amSlotLimit();
+            const inp = document.getElementById('am-punch');
+            const hint = document.getElementById('am-punch-hint');
+            inp.removeAttribute('min'); inp.removeAttribute('max');
+            if (!lim) { hint.classList.add('hidden'); return; }
+            if (lim.leg === 'ci') { hint.innerText = `須早於原上班時間 ${lim.orig}`; inp.max = lim.orig; }
+            else { hint.innerText = `須晚於原下班時間 ${lim.orig}`; inp.min = lim.orig; }
+            hint.classList.remove('hidden');
+        }
         function saveAttMakeup() {
             if (!attMakeupTarget) return;
             const r = findAttRecord(attMakeupTarget.id, attMakeupTarget.date);
@@ -2185,13 +2102,17 @@
             const reason = document.getElementById('am-reason').value;
             const desc = document.getElementById('am-desc').value.trim();
             if (!time) { showToast('error', '請填寫補卡時間'); return; }
+            const lim = amSlotLimit();
+            if (lim && lim.leg === 'ci' && toMin(time) >= toMin(lim.orig)) { showToast('error', `補卡時間須早於原上班時間 ${lim.orig}`); document.getElementById('am-punch').focus(); return; }
+            if (lim && lim.leg === 'co' && toMin(time) <= toMin(lim.orig)) { showToast('error', `補卡時間須晚於原下班時間 ${lim.orig}`); document.getElementById('am-punch').focus(); return; }
             if (!reason) { showToast('error', '請選擇補卡原因'); return; }
+            if (!desc) { showToast('error', '請填寫補卡說明'); document.getElementById('am-desc').focus(); return; }
             const [i, leg] = slotSel.value.split('|');
             const t = shiftTarget(r, +i);
             t[leg] = time;
             t[leg + 'Makeup'] = true;
             t[leg + 'State'] = judgeState(r, leg, time);
-            const label = slotSel.options[slotSel.selectedIndex].text;
+            const label = slotSel.options[slotSel.selectedIndex].dataset.name;
             makeupDb.unshift({
                 id: r.id, name: r.name, dept: r.dept, region: r.region, bu: r.bu, item: r.item,
                 appDate: todayStr(), makeupDate: r.date, period: leg === 'ci' ? '上班打卡' : '下班打卡',

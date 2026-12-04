@@ -30,6 +30,37 @@
         .org-tree ul ul::before { content: ''; position: absolute; top: 0; left: 50%; border-left: 2px solid #cbd5e1; width: 0; height: 24px; }
         /* 最上層節點不畫上方連接線 */
         .org-tree > ul > li::before, .org-tree > ul > li::after { display: none; }
+
+        /* ===== 直式堆疊（節省寬度）：最後一層單位、下屬人員改為由上而下排列，左側一條主幹線連接 =====
+           卡片寬固定 210px；主幹線位於清單左側 12px，並對齊上層卡片中心 */
+        .org-tree ul.vstack { flex-direction: column; align-items: flex-start; justify-content: flex-start; }
+        .org-tree ul.vstack > li { padding: 12px 0 0 24px; align-items: flex-start; }
+        .org-tree ul.vstack > li::before { content: ''; display: block; position: absolute; left: 12px; right: auto; top: 0; width: 0; height: 100%; border: 0; border-left: 2px solid #cbd5e1; border-radius: 0; }
+        .org-tree ul.vstack > li:last-child::before { height: 36px; border-radius: 0 0 0 8px; }
+        .org-tree ul.vstack > li::after { content: ''; display: block; position: absolute; left: 12px; right: auto; top: 36px; width: 12px; height: 0; border: 0; border-top: 2px solid #cbd5e1; border-radius: 0; }
+        .org-tree ul.vstack > li:last-child::after { display: none; }
+        .org-tree ul.vstack > li:last-child::before { border-bottom: 2px solid #cbd5e1; width: 12px; height: 37px; }
+        /* 主幹線位於卡片左側內縮 12px（縮排樹狀），清單不需額外左邊距 → 每欄寬度最小 */
+        .org-tree ul.vstack { margin-left: 0; }
+        .org-tree ul.vstack::before { left: 12px !important; }
+        /* 帶直式清單的單位：卡片靠左，橫向連接線改落在卡片中心（li 左內距 14px + 卡片半寬 105px = 119px） */
+        .org-tree li.has-vstack { align-items: flex-start; }
+        .org-tree li.has-vstack::before { left: 0; right: auto; width: 119px; }
+        .org-tree li.has-vstack::after { left: 119px; right: 0; width: auto; }
+        /* 堆疊群組本身無卡片：連接線落在主幹線位置（14px + 12px） */
+        .org-tree li.stack-group { align-items: flex-start; }
+        .org-tree li.stack-group::before { left: 0; right: auto; width: 26px; }
+        .org-tree li.stack-group::after { left: 26px; right: 0; width: auto; }
+        /* 混合清單中的「堆疊群組」：本身無卡片，直接由上方連接線接入主幹線 */
+        .org-tree li.stack-group > ul.vstack { padding-top: 0; }
+        .org-tree li.stack-group > ul.vstack::before { display: none; }
+        .org-tree li.stack-group > ul.vstack > li:first-child { padding-top: 0; }
+        .org-tree li.stack-group > ul.vstack > li:first-child::after { top: 24px; }
+        .org-tree li.stack-group > ul.vstack > li:first-child:last-child::before { height: 25px; }
+        .org-tree li.stack-group > ul.vstack > li:first-child::before { top: -2px; }
+
+        /* 縮放 */
+        #org-tree { transform-origin: top left; }
     </style>
 </head>
 <body class="ui-page text-text-main antialiased relative">
@@ -48,10 +79,17 @@
                 <div class="flex flex-wrap items-center gap-2">
                     <div class="ui-search w-full sm:w-72">
                         <i class="fa-solid fa-magnifying-glass"></i>
-                        <input type="text" id="search" oninput="render()" placeholder="搜尋單位名稱 / 主管..." class="ui-input ui-search-input">
+                        <input type="text" id="search" oninput="render()" placeholder="搜尋單位名稱 / 人員姓名 / 工號" class="ui-input ui-search-input">
                     </div>
                     <button onclick="expandAll(true)" class="ui-btn ui-btn-secondary ui-btn-sm"><i class="fa-solid fa-angles-down"></i> 全部展開</button>
                     <button onclick="expandAll(false)" class="ui-btn ui-btn-secondary ui-btn-sm"><i class="fa-solid fa-angles-up"></i> 全部收合</button>
+                    <!-- 縮放 -->
+                    <div class="flex items-center border border-gray-200 rounded-md bg-white overflow-hidden">
+                        <button onclick="zoomBy(-0.1)" class="w-8 h-8 flex items-center justify-center text-gray-500 hover:bg-gray-100" title="縮小"><i class="fa-solid fa-minus text-xs"></i></button>
+                        <button onclick="setZoom(1)" id="zoom-label" class="min-w-[52px] h-8 px-1 text-xs font-semibold text-gray-600 border-x border-gray-200 hover:bg-gray-100" title="還原 100%">100%</button>
+                        <button onclick="zoomBy(0.1)" class="w-8 h-8 flex items-center justify-center text-gray-500 hover:bg-gray-100" title="放大"><i class="fa-solid fa-plus text-xs"></i></button>
+                    </div>
+                    <button onclick="fitWidth()" class="ui-btn ui-btn-secondary ui-btn-sm" title="縮放至完整顯示整張組織圖"><i class="fa-solid fa-expand"></i> 符合寬度</button>
                 </div>
                 <button onclick="openAddTopUnit()" class="ui-btn ui-btn-primary w-full sm:w-auto"><i class="fa-solid fa-plus"></i> 新增頂層單位</button>
             </div>
@@ -263,13 +301,35 @@
 
         // 員工清單（供 單位主管 / 下屬 搜尋選擇）
         const EMPLOYEES = [
-            { name: 'Oliver', id: '100962' }, { name: 'James', id: '101517' }, { name: 'Nick', id: '100064' },
-            { name: 'Dev', id: '101366' }, { name: 'Stella', id: '100120' }, { name: 'Cora', id: '101081' },
-            { name: 'Henry', id: '100016' }, { name: 'Lucas', id: '100324' }, { name: 'Arthur', id: '101023' },
-            { name: 'Daniel', id: '100052' }, { name: 'William', id: '101372' }, { name: 'Thomas', id: '100344' },
-            { name: 'Logan', id: '100211' }, { name: 'Mia', id: '100455' }, { name: 'Luna', id: '100788' }
+            { name: 'Oliver', id: '100962', title: '事業部總經理' }, { name: 'James', id: '101517', title: '營運總監' }, { name: 'Nick', id: '100064', title: '部門經理' },
+            { name: 'Dev', id: '101366', title: '資深工程師' }, { name: 'Stella', id: '100120', title: '人資經理' }, { name: 'Cora', id: '101081', title: '財務主管' },
+            { name: 'Henry', id: '100016', title: '研發經理' }, { name: 'Lucas', id: '100324', title: '後端工程師' }, { name: 'Arthur', id: '101023', title: '內審經理' },
+            { name: 'Daniel', id: '100052', title: '專案經理' }, { name: 'William', id: '101372', title: '行政專員' }, { name: 'Thomas', id: '100344', title: '組長' },
+            { name: 'Logan', id: '100211', title: '運維工程師' }, { name: 'Mia', id: '100455', title: '前端工程師' }, { name: 'Luna', id: '100788', title: '美術設計師' },
+            { name: 'Emma', id: '101002', title: '副總監' }, { name: 'Noah', id: '101456', title: '業務專員' }, { name: 'Ava', id: '100533', title: '測試工程師' },
+            { name: 'Ethan', id: '101507', title: '門市主任' }, { name: 'Sophia', id: '101504', title: '行銷專員' }, { name: 'Liam', id: '101503', title: 'HR 專員' },
+            { name: 'Olivia', id: '101502', title: '企劃專員' }, { name: 'Elijah', id: '101501', title: '前端工程師' }, { name: 'Amelia', id: '100617', title: '客服專員' },
+            { name: 'Mason', id: '100702', title: 'DBA' }, { name: 'Harper', id: '100819', title: '資安工程師' }, { name: 'Jacob', id: '100905', title: 'SRE 工程師' },
+            { name: 'Evelyn', id: '101144', title: '會計' }, { name: 'Samuel', id: '101312', title: '內部稽核' }, { name: 'Abigail', id: '101208', title: '法務專員' },
+            { name: 'Matthew', id: '101383', title: '企劃專員' }, { name: 'Ella', id: '100388', title: '客服主管' }, { name: 'Alexander', id: '101334', title: '資深工程師' },
+            { name: 'Grace', id: '100476', title: '行政主管' }, { name: 'Benjamin', id: '100561', title: '系統管理員' }, { name: 'Chloe', id: '100648', title: '出納' }
         ];
+        // Demo：補足示範人員，讓每個單位都有主管、最後一層單位都有下屬（工號 102001 起）
+        (function addDemoEmployees() {
+            const FIRST = ['Ryan', 'Zoe', 'Leo', 'Ivy', 'Owen', 'Nora', 'Jack', 'Ruby', 'Adam', 'Lily', 'Eric', 'Hana', 'Kai', 'Iris', 'Sean', 'Mila', 'Evan', 'Rosa', 'Alan', 'Tina', 'Ian', 'Vera', 'Max', 'Gina', 'Paul', 'Dora', 'Tony', 'Nina', 'Ray', 'Elsa'];
+            const TITLES = ['專員', '資深專員', '工程師', '資深工程師', '組長', '主任', '副理', '經理', '設計師', '分析師'];
+            for (let i = 0; i < 160; i++) {
+                EMPLOYEES.push({ name: `${FIRST[i % FIRST.length]} ${String.fromCharCode(65 + Math.floor(i / FIRST.length) * 5 + (i % 5))}.`, id: String(102001 + i), title: TITLES[(i * 7) % TITLES.length] });
+            }
+        })();
         const empLabel = e => `${e.name}（${e.id}）`;
+        const empById = id => EMPLOYEES.find(e => e.id === id);
+        // 單位主管欄位存「姓名（工號）」：解析出員工資料（查無則以字串本身顯示）
+        const headPerson = head => {
+            if (!head) return null;
+            const m = head.match(/[（(](\d+)[）)]/);
+            return (m && empById(m[1])) || { name: head.replace(/[（(].*$/, ''), id: m ? m[1] : '', title: '' };
+        };
         let orgSubs = []; // 下屬（工號陣列）
 
         // 層級計算：帶 start 標記者（BU1/BU2/BU4/GT/CO）為第 1 層，往下最多第 4 層；最後一層（葉節點）可設定下屬
@@ -323,38 +383,76 @@
             for (const n of nodes) { if (removeNode(id, n.children)) return true; }
             return false;
         }
+        const personMatch = (p, kw) => !!p && (p.name.toLowerCase().includes(kw) || (p.id || '').includes(kw));
         function subtreeMatch(n, kw) {
             if (!kw) return true;
             if (n.name.toLowerCase().includes(kw) || (n.head || '').toLowerCase().includes(kw)) return true;
+            if ((n.subs || []).some(id => personMatch(empById(id), kw))) return true;
             return n.children.some(c => subtreeMatch(c, kw));
+        }
+
+        /* ============ 人員資訊卡片 ============ */
+
+        // 單位卡片內的主管列
+        function headRow(n, kw) {
+            const p = headPerson(n.head);
+            if (!p) return isStructural(n) ? '' : `
+                <div class="mt-2.5 flex items-center gap-2 rounded-lg border border-dashed border-gray-300 bg-white/60 px-2.5 py-2 text-xs text-gray-400">
+                    <i class="fa-solid fa-user-slash"></i>未設定主管</div>`;
+            const hit = kw && personMatch(p, kw) ? 'ring-2 ring-amber-300' : '';
+            return `
+                <div class="relative mt-2.5 flex items-center gap-2.5 rounded-lg bg-white border border-gray-200 overflow-hidden px-2.5 py-2 text-left ${hit}">
+                    <span class="absolute top-0 right-0 inline-flex items-center gap-1 bg-primary text-white text-[10px] font-bold leading-none px-2 py-1 rounded-bl-lg rounded-tr-lg"><i class="fa-solid fa-crown text-[9px]"></i>主管</span>
+                    <div class="min-w-0">
+                        <div class="font-bold text-sm text-gray-800 truncate pr-10">${esc(p.name)}</div>
+                        <div class="text-[11px] text-gray-500 truncate">${esc(p.title || '—')}<span class="text-gray-300 mx-1">·</span><span class="font-mono">${esc(p.id)}</span></div>
+                    </div>
+                </div>`;
+        }
+
+        // 下屬：每人一張獨立資訊卡片（掛在所屬單位之下）
+        function personCard(p, unit, kw) {
+            const hit = kw && personMatch(p, kw) ? 'ring-2 ring-amber-300 border-amber-300' : 'border-gray-200';
+            return `
+                <div class="person-card inline-block bg-white border ${hit} rounded-xl shadow-sm px-3 py-2.5 w-[210px] text-left hover:border-primary/60 hover:shadow-md transition-all">
+                    <div class="flex items-center gap-2.5">
+                        <div class="min-w-0">
+                            <div class="font-bold text-sm text-gray-800 truncate">${esc(p.name)}</div>
+                            <div class="text-[11px] text-gray-400 font-mono">${esc(p.id)}</div>
+                        </div>
+                    </div>
+                    <div class="mt-2 pt-2 border-t border-gray-100 space-y-1 text-[11px] text-gray-500">
+                        <div class="flex items-center gap-1.5 truncate"><i class="fa-solid fa-briefcase w-3 text-gray-300"></i>${esc(p.title || '—')}</div>
+                        <div class="flex items-center gap-1.5 truncate"><i class="fa-solid fa-sitemap w-3 text-gray-300"></i>${esc(unit.name)}</div>
+                    </div>
+                </div>`;
         }
         function allIds(nodes = orgTree, acc = []) { nodes.forEach(n => { acc.push(n.id); allIds(n.children, acc); }); return acc; }
 
         function nodeBox(n, kw) {
             const meta = TYPE_META[n.type] || TYPE_META['組'];
-            const has = n.children.length > 0;
+            const subCount = (n.subs || []).length;
+            const has = n.children.length > 0 || subCount > 0;
             const open = kw ? true : expanded.has(n.id);
             const toggle = has
                 ? `<button onclick="toggle(${n.id})" class="w-5 h-5 flex items-center justify-center rounded text-gray-400 hover:text-primary hover:bg-primary-light shrink-0" title="${open ? '收合' : '展開'}"><i class="fa-solid ${open ? 'fa-chevron-down' : 'fa-chevron-right'} text-[10px]"></i></button>`
                 : '';
-            const badge = has ? `<span class="ml-1 text-[10px] text-gray-400">(${n.children.length})</span>` : '';
+            const badge = n.children.length ? `<span class="ml-1 text-[10px] text-gray-400">(${n.children.length})</span>` : '';
             return `
-                <div class="org-node group relative inline-block border ${levelStyle(n)} rounded-xl shadow-sm px-4 py-3 min-w-[171px] hover:border-primary/60 hover:shadow-md transition-all">
+                <div class="org-node group relative inline-block border ${levelStyle(n)} rounded-xl shadow-sm px-3 py-3 w-[210px] hover:border-primary/60 hover:shadow-md transition-all">
                     <div class="flex items-center justify-center gap-2">
                         ${toggle}
                         <i class="fa-solid ${n.icon || meta.icon} text-primary shrink-0"></i>
-                        <span class="font-bold text-gray-800 text-sm">${esc(n.name)}</span>${badge}
+                        <span class="font-bold text-gray-800 text-sm truncate">${esc(n.name)}</span>${badge}
                     </div>
                     ${(() => {
                         const lb = levelBadge(n);
                         const badgeHtml = lb ? `<span class="ui-badge ${BADGE_STYLE[lb] || 'ui-badge-gray'} text-[10px]">${lb}</span>` : '';
-                        const parts = [];
-                        if (n.head) parts.push(esc(n.head));
-                        if (isLastLevel(n)) parts.push('下屬 ' + ((n.subs && n.subs.length) || 0) + ' 人');
-                        const infoHtml = parts.length ? `<span class="text-xs text-gray-400">${parts.join(' · ')}</span>` : '';
+                        const infoHtml = isLastLevel(n) ? `<span class="text-xs text-gray-400"><i class="fa-solid fa-user-group text-[10px] mr-0.5"></i>下屬 ${subCount} 人</span>` : '';
                         return (badgeHtml || infoHtml) ? `<div class="flex items-center justify-center gap-1.5 mt-1.5">${badgeHtml}${infoHtml}</div>` : '';
                     })()}
-                    <div class="flex items-center justify-center gap-1 mt-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                    ${headRow(n, kw)}
+                    <div class="absolute -top-3.5 right-2 flex items-center gap-0.5 bg-white border border-gray-200 rounded-md shadow-sm px-0.5 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-opacity z-10">
                         ${canAddChild(n) ? `<button onclick="openAddChild(${n.id})" class="w-6 h-6 rounded flex items-center justify-center text-gray-400 hover:text-primary hover:bg-primary-light" title="新增子單位"><i class="fa-solid fa-plus text-xs"></i></button>` : ''}
                         <button onclick="openEdit(${n.id})" class="w-6 h-6 rounded flex items-center justify-center text-gray-400 hover:text-primary hover:bg-primary-light" title="編輯"><i class="fa-solid fa-pen text-xs"></i></button>
                         <button onclick="delNode(${n.id})" class="w-6 h-6 rounded flex items-center justify-center text-gray-400 hover:text-rose-600 hover:bg-rose-50" title="刪除"><i class="fa-solid fa-trash-can text-xs"></i></button>
@@ -367,9 +465,22 @@
             const kw = (document.getElementById('search').value || '').trim().toLowerCase();
             const li = (n) => {
                 if (kw && !subtreeMatch(n, kw)) return '';
-                const has = n.children.length > 0;
+                const subs = (n.subs || []).map(empById).filter(Boolean);
+                const has = n.children.length > 0 || subs.length > 0;
                 const open = kw ? true : expanded.has(n.id);
-                const childrenHtml = (has && open) ? '<ul>' + n.children.map(li).join('') + '</ul>' : '';
+                if (!has || !open) return `<li>${nodeBox(n, kw)}</li>`;
+                // 節省寬度：下屬（人員卡片）與「最後一層單位」改為直式堆疊；仍有子單位者維持橫向展開
+                const stackItems = subs.map(p => `<li>${personCard(p, n, kw)}</li>`).join('')
+                    + n.children.filter(c => c.children.length === 0).map(li).join('');
+                const branchItems = n.children.filter(c => c.children.length > 0).map(li).join('');
+                let childrenHtml = '';
+                if (!branchItems) {
+                    childrenHtml = stackItems ? `<ul class="vstack">${stackItems}</ul>` : '';
+                    if (stackItems) return `<li class="has-vstack">${nodeBox(n, kw)}${childrenHtml}</li>`;
+                } else {
+                    const group = stackItems ? `<li class="stack-group"><ul class="vstack">${stackItems}</ul></li>` : '';
+                    childrenHtml = `<ul>${branchItems}${group}</ul>`;
+                }
                 return `<li>${nodeBox(n, kw)}${childrenHtml}</li>`;
             };
             const inner = orgTree.map(li).join('');
@@ -377,6 +488,42 @@
             const empty = inner === '';
             document.getElementById('no-data').classList.toggle('hidden', !empty);
             document.getElementById('org-tree').parentElement.classList.toggle('hidden', empty);
+            applyZoom();
+        }
+
+        /* ============ 縮放 / 置中 ============ */
+        let zoom = 1;
+        const ZOOM_MIN = 0.3, ZOOM_MAX = 1.5;
+        function applyZoom() {
+            const tree = document.getElementById('org-tree');
+            tree.style.zoom = zoom;
+            const lbl = document.getElementById('zoom-label');
+            if (lbl) lbl.innerText = Math.round(zoom * 100) + '%';
+        }
+        function setZoom(z) {
+            const box = document.getElementById('org-tree').parentElement;
+            // 維持視窗中心點不跳動
+            const cx = (box.scrollLeft + box.clientWidth / 2) / zoom;
+            zoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(z * 100) / 100));
+            applyZoom();
+            box.scrollLeft = cx * zoom - box.clientWidth / 2;
+        }
+        function zoomBy(d) { setZoom(zoom + d); }
+        // 符合寬度：縮放至整張組織圖完整顯示於可視寬度內（不放大超過 100%）
+        function fitWidth() {
+            const box = document.getElementById('org-tree').parentElement;
+            const tree = document.getElementById('org-tree');
+            tree.style.zoom = 1;
+            const w = tree.querySelector(':scope > ul') ? tree.querySelector(':scope > ul').scrollWidth : tree.scrollWidth;
+            const avail = box.clientWidth - 48;
+            zoom = Math.min(1, Math.max(ZOOM_MIN, Math.floor(avail / w * 100) / 100));
+            applyZoom();
+            centerTree();
+        }
+        // 水平置中（讓最上層單位位於可視範圍中央）
+        function centerTree() {
+            const box = document.getElementById('org-tree').parentElement;
+            box.scrollLeft = (box.scrollWidth - box.clientWidth) / 2;
         }
 
         function toggle(id) { expanded.has(id) ? expanded.delete(id) : expanded.add(id); render(); }
@@ -384,6 +531,7 @@
             expanded.clear();
             if (open) allIds().forEach(id => expanded.add(id));
             render();
+            if (open) fitWidth(); else { setZoom(1); centerTree(); }
         }
 
         /* ============ 新增 / 編輯 ============ */
@@ -589,7 +737,27 @@
         })();
 
         document.getElementById('org-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeOrgModal(); });
+
+        // Demo：為尚未設定的單位帶入示範主管，最後一層單位帶入 1~3 位示範下屬（同一人不重複出現在多處）
+        (function seedDemoPeople() {
+            LEVELS = {}; computeLevels();
+            const pool = EMPLOYEES.slice();
+            let k = 0;
+            const take = () => pool[k++ % pool.length];
+            const walk = nodes => nodes.forEach(n => {
+                if (!isStructural(n) && !n.head && k < pool.length) n.head = empLabel(take());
+                if (isLastLevel(n) && !(n.subs || []).length) {
+                    const cnt = 1 + (n.id % 3);
+                    const subs = [];
+                    for (let i = 0; i < cnt && k < pool.length; i++) subs.push(take().id);
+                    n.subs = subs;
+                }
+                walk(n.children);
+            });
+            walk(orgTree);
+        })();
         render();
+        centerTree();   // 初次載入：水平置中顯示最上層單位
     </script>
 
 </body>
