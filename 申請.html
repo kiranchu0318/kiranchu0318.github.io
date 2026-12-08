@@ -194,6 +194,10 @@
                 <i data-lucide="pen" class="w-4 h-4 mr-3 text-gray-400 group-hover:text-blue-500 transition-colors"></i>
                 <span class="text-[14px] group-hover:text-blue-600 transition-colors">審批權限異動申請</span>
             </div>
+            <div class="app-item bg-white border border-gray-200 hover:border-blue-400 hover:shadow-md cursor-pointer rounded-md px-4 py-2.5 flex items-center text-gray-700 transition-all duration-200 group" data-form="SAP">
+                <i data-lucide="pen" class="w-4 h-4 mr-3 text-gray-400 group-hover:text-blue-500 transition-colors"></i>
+                <span class="text-[14px] group-hover:text-blue-600 transition-colors">系統帳號權限異動申請</span>
+            </div>
             <div class="app-item bg-white border border-gray-200 hover:border-blue-400 hover:shadow-md cursor-pointer rounded-md px-4 py-2.5 flex items-center text-gray-700 transition-all duration-200 group" data-form="PTAB">
                 <i data-lucide="pen" class="w-4 h-4 mr-3 text-gray-400 group-hover:text-blue-500 transition-colors"></i>
                 <span class="text-[14px] group-hover:text-blue-600 transition-colors">差旅費用申請單(PTAB)</span>
@@ -209,6 +213,10 @@
             <div class="app-item bg-white border border-gray-200 hover:border-blue-400 hover:shadow-md cursor-pointer rounded-md px-4 py-2.5 flex items-center text-gray-700 transition-all duration-200 group" data-form="AC">
                 <i data-lucide="pen" class="w-4 h-4 mr-3 text-gray-400 group-hover:text-blue-500 transition-colors"></i>
                 <span class="text-[14px] group-hover:text-blue-600 transition-colors">資產費用報銷單(AC)</span>
+            </div>
+            <div class="app-item bg-white border border-gray-200 hover:border-blue-400 hover:shadow-md cursor-pointer rounded-md px-4 py-2.5 flex items-center text-gray-700 transition-all duration-200 group" data-form="NPO">
+                <i data-lucide="pen" class="w-4 h-4 mr-3 text-gray-400 group-hover:text-blue-500 transition-colors"></i>
+                <span class="text-[14px] group-hover:text-blue-600 transition-colors">新項目OA流程設置申請單</span>
             </div>
             <div onclick="showSaveToast('Demo：其他表單尚未建置')" class="bg-white border border-dashed border-gray-300 hover:border-gray-400 hover:shadow-md cursor-pointer rounded-md px-4 py-2.5 flex items-center text-gray-700 transition-all duration-200 group">
                 <i data-lucide="file-plus" class="w-4 h-4 mr-3 text-gray-400 group-hover:text-gray-600 transition-colors"></i>
@@ -1442,7 +1450,7 @@
                                 <div><label class="block mb-1 text-[13px]">部門 *</label><select class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] focus:border-blue-500 outline-none"><option>請選擇</option></select></div>
                                 <div><label class="block mb-1 text-[13px]">組別 *</label><select class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] focus:border-blue-500 outline-none"><option>請選擇</option></select></div>
                                 <div><label class="block mb-1 text-[13px]">職稱</label><input type="text" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] focus:border-blue-500 outline-none"></div>
-                                <div><label class="block mb-1 text-[13px]">職級</label><select class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] focus:border-blue-500 outline-none"><option>請選擇</option><option>P1</option><option>P2</option><option>P3</option><option>P4</option><option>P5</option><option>P6</option><option>P7</option><option>P8</option><option>P9</option><option>P10</option><option>P11</option><option>P12</option><option>M1</option><option>M2</option><option>M3</option><option>M4</option><option>M5</option><option>M6</option><option>M7</option><option>M8</option><option>M9</option><option>BOSS</option></select></div>
+                                <div><label class="block mb-1 text-[13px]">職級</label><select class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] focus:border-blue-500 outline-none"><option>請選擇</option><option>員工</option><option>高管</option><option>商務</option><option>商務高管</option></select></div>
                                 <div class="col-start-1"><label class="block mb-1 text-[13px]">長駐區域 *</label><select class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] focus:border-blue-500 outline-none"><option>請選擇</option></select></div>
                             </div>
                         </div>
@@ -2928,6 +2936,440 @@
         </div>
     </div>
 </div>
+
+<!-- =========== 新項目OA流程設置申請單 (NPO) Modal =========== -->
+<div id="npo-modal" class="form-modal fixed inset-0 bg-black/40 z-50 flex justify-center items-center hidden">
+    <div class="bg-white w-[98vw] max-w-[1400px] h-[95vh] rounded-md shadow-2xl flex flex-col relative overflow-hidden">
+        <div class="bg-[#EAF2FC] flex justify-between items-center px-4 py-3 border-b border-blue-100">
+            <h2 class="text-[#2b3b84] font-bold text-[16px]">新項目OA流程設置申請單</h2>
+            <button class="form-modal-close bg-blue-500 hover:bg-blue-600 text-white rounded p-1 transition-colors"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div class="flex flex-1 overflow-hidden bg-[#f4f5f8]">
+            <div class="flex-1 flex flex-col overflow-hidden">
+                <div class="flex-1 overflow-y-auto p-5 pb-8">
+
+                    <!-- 基本信息 -->
+                    <div class="bg-white border border-gray-300 rounded-md shadow-sm mb-5">
+                        <div class="px-4 py-2.5 border-b border-gray-200"><h3 class="text-[#2b3b84] font-bold text-[15px]">基本信息</h3></div>
+                        <div class="px-4 pt-4 grid grid-cols-5 gap-x-5 gap-y-5 mb-4">
+                            <div class="col-span-2"><label class="block mb-1.5 text-[13px] text-gray-700">文件編號</label><input type="text" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none bg-[#e9ecef] text-gray-500 cursor-not-allowed" value="自動生成" disabled></div>
+                            <div><label class="block mb-1.5 text-[13px] text-gray-700">申請日期</label><div class="border border-gray-300 rounded px-3 py-1.5 bg-white flex items-center"><i data-lucide="calendar" class="w-4 h-4 text-gray-400"></i><input type="text" class="w-full ml-2 text-[13px] outline-none" disabled></div></div>
+                            <div class="col-span-2"><label class="block mb-1.5 text-[13px] text-gray-700">主旨 <span class="text-red-500">*</span></label><input type="text" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none focus:border-blue-500" placeholder="例如：XX 新項目 OA 流程設置"></div>
+                            <div class="col-start-1"><label class="block mb-1.5 text-[13px] text-gray-700">申請人</label><input type="text" value="Nick（100064）" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none bg-[#e9ecef] text-gray-500 cursor-not-allowed" disabled></div>
+                            <div><label class="block mb-1.5 text-[13px] text-gray-700">區域</label><input type="text" value="THQ" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none bg-[#e9ecef] text-gray-500 cursor-not-allowed" disabled></div>
+                            <div><label class="block mb-1.5 text-[13px] text-gray-700">部門</label><input type="text" value="GT" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none bg-[#e9ecef] text-gray-500 cursor-not-allowed" disabled></div>
+                        </div>
+                    </div>
+
+                    <!-- 新項目資訊 -->
+                    <div class="bg-white border border-gray-300 rounded-md shadow-sm mb-5">
+                        <div class="px-4 py-2.5 border-b border-gray-200"><h3 class="text-[#2b3b84] font-bold text-[15px]">新項目資訊</h3></div>
+                        <div class="px-4 pt-4 grid grid-cols-5 gap-x-5 gap-y-5 mb-4">
+                            <div><label class="block mb-1.5 text-[13px] text-gray-700">項目代碼 <span class="text-red-500">*</span></label><input type="text" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none focus:border-blue-500 uppercase" placeholder="例如：GT2"></div>
+                            <div><label class="block mb-1.5 text-[13px] text-gray-700">項目流程類別</label><input type="text" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none focus:border-blue-500" placeholder="請輸入項目流程類別"></div>
+                            <div><label class="block mb-1.5 text-[13px] text-gray-700">所屬事業部 <span class="text-red-500">*</span></label>
+                                <select class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none focus:border-blue-500 bg-white">
+                                    <option value="">請選擇</option><option>BU1</option><option>BU2</option><option>BU4</option><option>GT</option><option>RDC</option><option>NOC</option><option>CSC</option>
+                                </select>
+                            </div>
+                            <div><label class="block mb-1.5 text-[13px] text-gray-700">預計啟用日期 <span class="text-red-500">*</span></label><input type="date" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none focus:border-blue-500"></div>
+                            <div class="col-start-1"><label class="block mb-1.5 text-[13px] text-gray-700">項目負責人 <span class="text-red-500">*</span></label><input type="text" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none focus:border-blue-500" placeholder="姓名（工號）"></div>
+                        </div>
+                    </div>
+
+                    <!-- 審批線設置 -->
+                    <div class="bg-white border border-gray-300 rounded-md shadow-sm mb-5">
+                        <div class="px-4 py-2.5 border-b border-gray-200"><h3 class="text-[#2b3b84] font-bold text-[15px]">審批線設置</h3></div>
+                        <div class="px-4 pt-4 grid grid-cols-2 gap-x-5 gap-y-5 mb-4">
+                            <div><label class="block mb-1.5 text-[13px] text-gray-700">審批線流程</label><textarea class="w-full min-h-[90px] outline-none resize-y text-[13px] border border-gray-300 rounded px-3 py-2 focus:border-blue-500" placeholder="例如：部門主管 → 項目負責人 → 事業部主管"></textarea></div>
+                            <div><label class="block mb-1.5 text-[13px] text-gray-700">所需財務審批線<span class="text-[12px] text-gray-400 font-normal ml-1">（可複選）</span></label>
+                                <div class="flex flex-wrap gap-x-5 gap-y-2.5 border border-gray-300 rounded px-3 py-2.5 min-h-[90px] content-start text-[13px] text-gray-700">
+                                    <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="w-4 h-4" value="一般費用審批"> 一般費用審批</label>
+                                    <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="w-4 h-4" value="人力成本"> 人力成本</label>
+                                    <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="w-4 h-4" value="獵頭費"> 獵頭費</label>
+                                    <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="w-4 h-4" value="員工福利"> 員工福利</label>
+                                    <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="w-4 h-4" value="備用金"> 備用金</label>
+                                </div>
+                            </div>
+                            <div><label class="block mb-1.5 text-[13px] text-gray-700">所需帳號</label><textarea class="w-full min-h-[90px] outline-none resize-y text-[13px] border border-gray-300 rounded px-3 py-2 focus:border-blue-500" placeholder="請列出需開通的審批帳號，例如：姓名（工號）／角色"></textarea></div>
+                            <div><label class="block mb-1.5 text-[13px] text-gray-700">需求備註</label><textarea class="w-full min-h-[90px] outline-none resize-y text-[13px] border border-gray-300 rounded px-3 py-2 focus:border-blue-500" placeholder="其他審批線設置需求或注意事項"></textarea></div>
+                        </div>
+                    </div>
+
+                    <!-- 申請說明 -->
+                    <div class="bg-white border border-gray-300 rounded-md shadow-sm mb-5">
+                        <div class="px-4 py-2.5 border-b border-gray-200"><h3 class="text-[#2b3b84] font-bold text-[15px]">申請說明及其他需求</h3></div>
+                        <div class="p-4"><textarea class="w-full min-h-[120px] outline-none resize-y text-[13px] border border-gray-300 rounded p-3" placeholder="請說明新項目背景、OA 流程設置需求或其他注意事項…"></textarea></div>
+                    </div>
+
+                    <!-- 附件 -->
+                    <div class="bg-white border border-gray-300 rounded-md shadow-sm mb-5">
+                        <div class="px-4 py-2.5 border-b border-gray-200"><h3 class="text-[#2b3b84] font-bold text-[15px]">附件</h3></div>
+                        <div class="p-4 file-upload">
+                            <input type="file" class="hidden file-input" multiple>
+                            <div class="dropzone border-2 border-dashed border-gray-300 rounded-lg py-4 flex flex-col items-center justify-center gap-2 text-gray-400 cursor-pointer hover:border-blue-400 hover:text-blue-500 transition-colors">
+                                <i data-lucide="upload-cloud" class="w-7 h-7"></i>
+                                <div class="text-[13px]"><span class="text-blue-600 font-medium">點擊上傳</span> 或將檔案拖曳至此</div>
+                                <div class="text-[12px] text-gray-400">支援多檔上傳（如：項目立項核准文件、組織架構）</div>
+                            </div>
+                            <ul class="file-list mt-2 space-y-1"></ul>
+                        </div>
+                    </div>
+
+                    <!-- 區塊：審批進度追蹤（與右側「審批流程」連動；資訊不足時為空） -->
+                    <div class="bg-white border border-gray-300 rounded-md shadow-sm mb-5">
+                        <div class="px-4 py-2.5 border-b border-gray-200"><h3 class="text-[#2b3b84] font-bold text-[15px]">審批進度追蹤</h3></div>
+                        <div class="p-4">
+                            <div class="py-10 text-center text-gray-400 text-[13px] leading-relaxed">
+                                <i data-lucide="git-merge" class="w-7 h-7 mx-auto mb-2 text-gray-300"></i>
+                                尚未產生審批進度追蹤<br>填寫完整單據資訊後，將與「審批流程」一同自動帶出
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-[#f4f5f8] border-t border-gray-200 py-4 flex justify-center shadow-sm"><button type="button" onclick="showSaveToast('已儲存至臨時保存列表')" class="ui-btn px-6 bg-blue-50 text-blue-600 border border-blue-200 hover:bg-blue-100 mr-3">臨時保存</button><button type="button" onclick="showSaveToast('已儲存至模板保存列表')" class="ui-btn px-6 bg-blue-50 text-blue-600 border border-blue-200 hover:bg-blue-100 mr-3">模板保存</button><button type="button" onclick="submitApplication(this)" class="ui-btn ui-btn-primary px-12">提交</button></div>
+            </div>
+            <div class="w-[300px] border-l border-gray-300 bg-white hidden md:block overflow-y-auto">
+                <div class="bg-[#17a2b8] text-white px-4 py-2 text-[14px] font-bold sticky top-0">審批流程</div>
+                <div class="px-4 py-12 text-center text-gray-400 text-[12px] leading-relaxed"><i data-lucide="git-merge" class="w-7 h-7 mx-auto mb-2 text-gray-300"></i>尚未產生審批流程<br>填寫完整單據資訊後，<br>系統將自動判斷並帶出該單的審批流程</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- =========== 系統帳號權限異動申請 (SAP) Modal：比照 審批權限異動申請 欄位，內容參考 帳號權限.html（一帳號多角色、各角色負責區域／項目、頁面權限） =========== -->
+<div id="sap-modal" class="form-modal fixed inset-0 bg-black/40 z-50 flex justify-center items-center hidden">
+    <div class="bg-white w-[98vw] max-w-[1400px] h-[95vh] rounded-md shadow-2xl flex flex-col relative overflow-hidden">
+        <div class="bg-[#EAF2FC] flex justify-between items-center px-4 py-3 border-b border-blue-100">
+            <h2 class="text-[#2b3b84] font-bold text-[16px]">系統帳號權限異動申請</h2>
+            <button class="form-modal-close bg-blue-500 hover:bg-blue-600 text-white rounded p-1 transition-colors"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div class="flex flex-1 overflow-hidden bg-[#f4f5f8]">
+            <div class="flex-1 flex flex-col overflow-hidden">
+                <div class="flex-1 overflow-y-auto p-5 pb-8">
+
+                    <!-- 基本信息 -->
+                    <div class="bg-white border border-gray-300 rounded-md shadow-sm mb-5">
+                        <div class="px-4 py-2.5 border-b border-gray-200"><h3 class="text-[#2b3b84] font-bold text-[15px]">基本信息</h3></div>
+                        <div class="px-4 pt-4 grid grid-cols-5 gap-x-5 gap-y-5 mb-4">
+                            <div class="col-span-2"><label class="block mb-1.5 text-[13px] text-gray-700">文件編號</label><input type="text" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none bg-[#e9ecef] text-gray-500 cursor-not-allowed" value="自動生成" disabled></div>
+                            <div><label class="block mb-1.5 text-[13px] text-gray-700">申請日期</label><div class="border border-gray-300 rounded px-3 py-1.5 bg-white flex items-center"><i data-lucide="calendar" class="w-4 h-4 text-gray-400"></i><input type="text" class="w-full ml-2 text-[13px] outline-none" disabled></div></div>
+                            <div class="col-span-2"><label class="block mb-1.5 text-[13px] text-gray-700">主旨 <span class="text-red-500">*</span></label><input type="text" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none focus:border-blue-500" placeholder="例如：XX 系統帳號權限異動"></div>
+                            <div class="col-start-1"><label class="block mb-1.5 text-[13px] text-gray-700">申請人</label><input type="text" value="Nick（100064）" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none bg-[#e9ecef] text-gray-500 cursor-not-allowed" disabled></div>
+                            <div><label class="block mb-1.5 text-[13px] text-gray-700">區域</label><input type="text" value="THQ" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none bg-[#e9ecef] text-gray-500 cursor-not-allowed" disabled></div>
+                            <div><label class="block mb-1.5 text-[13px] text-gray-700">部門</label><input type="text" value="GT" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none bg-[#e9ecef] text-gray-500 cursor-not-allowed" disabled></div>
+                        </div>
+                    </div>
+
+                    <!-- 系統帳號權限異動明細 -->
+                    <div class="bg-white border border-gray-300 rounded-md shadow-sm mb-5">
+                        <div class="px-4 py-2.5 border-b border-gray-200"><h3 class="text-[#2b3b84] font-bold text-[15px]">系統帳號權限異動明細</h3></div>
+                        <div class="px-4 pt-4 grid grid-cols-5 gap-x-5 gap-y-5 mb-4">
+                            <div class="col-span-2"><label class="block mb-1.5 text-[13px] text-gray-700">異動帳號 <span class="text-red-500">*</span></label>
+                                <select id="sap-account" onchange="sapPickAccount(this.value)" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none focus:border-blue-500 bg-white"></select>
+                            </div>
+                            <div><label class="block mb-1.5 text-[13px] text-gray-700">事業部</label><input type="text" id="sap-bu" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none bg-[#e9ecef] text-gray-500 cursor-not-allowed" disabled></div>
+                            <div><label class="block mb-1.5 text-[13px] text-gray-700">項目</label><input type="text" id="sap-project" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none bg-[#e9ecef] text-gray-500 cursor-not-allowed" disabled></div>
+                            <div><label class="block mb-1.5 text-[13px] text-gray-700">部門</label><input type="text" id="sap-dept" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none bg-[#e9ecef] text-gray-500 cursor-not-allowed" disabled></div>
+                        </div>
+
+                        <!-- 目前套用的權限角色（來源：帳號權限，僅供檢視） -->
+                        <div class="px-4 pb-4">
+                            <label class="block mb-2 text-[13px] text-gray-700 font-medium">目前套用的權限角色 <span class="text-[12px] text-gray-400 font-normal ml-1">（來源：帳號權限 的「權限角色與負責範圍」，僅供檢視）</span></label>
+                            <div id="sap-current" class="space-y-3"></div>
+                        </div>
+
+                        <!-- 申請異動的角色 -->
+                        <div class="px-4 pb-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <label class="text-[13px] text-gray-700 font-medium">申請異動的角色 <span class="text-red-500">*</span><span class="text-[12px] text-gray-400 font-normal ml-1">（新增角色／調整角色的負責範圍與頁面權限／移除角色）</span></label>
+                                <button type="button" id="sap-add-btn" onclick="sapAddRow()" class="ui-btn ui-btn-sm bg-blue-50 text-blue-600 border border-blue-200 hover:bg-blue-100"><i data-lucide="plus" class="w-3.5 h-3.5"></i> 新增一列</button>
+                            </div>
+                            <div id="sap-rows" class="space-y-3"></div>
+                            <label class="mt-3 flex items-center gap-2 cursor-pointer select-none text-[13px] text-gray-700">
+                                <input type="checkbox" id="sap-norole" onchange="sapToggleNoRole()" class="w-4 h-4">
+                                角色清單中找不到合適角色，改以文字描述需求
+                            </label>
+                            <div id="sap-norole-wrap" class="hidden mt-2">
+                                <textarea id="sap-norole-desc" class="w-full min-h-[90px] outline-none resize-y text-[13px] border border-gray-300 rounded p-3 focus:border-blue-500" placeholder="請描述需要的頁面權限組合、負責區域與負責項目，例如：可檢視全公司薪資（唯讀）＋可編輯月初匯率；負責區域 U、S；負責項目 GP、GT"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 申請說明 -->
+                    <div class="bg-white border border-gray-300 rounded-md shadow-sm mb-5">
+                        <div class="px-4 py-2.5 border-b border-gray-200"><h3 class="text-[#2b3b84] font-bold text-[15px]">申請說明及其他異動需求</h3></div>
+                        <div class="p-4"><textarea class="w-full min-h-[120px] outline-none resize-y text-[13px] border border-gray-300 rounded p-3" placeholder="請說明申請此系統帳號權限異動的原因…"></textarea></div>
+                    </div>
+
+                    <!-- 附件 -->
+                    <div class="mb-5 file-upload">
+                        <label class="block mb-2 text-[14px] text-gray-700">附件</label>
+                        <input type="file" class="hidden file-input" multiple>
+                        <div class="dropzone border-2 border-dashed border-gray-300 rounded-lg py-4 flex flex-col items-center justify-center gap-2 text-gray-400 cursor-pointer hover:border-blue-400 hover:text-blue-500 transition-colors">
+                            <i data-lucide="upload-cloud" class="w-7 h-7"></i>
+                            <div class="text-[13px]"><span class="text-blue-600 font-medium">點擊上傳</span> 或將檔案拖曳至此</div>
+                            <div class="text-[12px] text-gray-400">支援多檔上傳</div>
+                        </div>
+                        <ul class="file-list mt-2 space-y-1"></ul>
+                    </div>
+
+                    <!-- 區塊：審批進度追蹤（與右側「審批流程」連動；資訊不足時為空） -->
+                    <div class="bg-white border border-gray-300 rounded-md shadow-sm mb-5">
+                        <div class="px-4 py-2.5 border-b border-gray-200"><h3 class="text-[#2b3b84] font-bold text-[15px]">審批進度追蹤</h3></div>
+                        <div class="p-4">
+                            <div class="py-10 text-center text-gray-400 text-[13px] leading-relaxed">
+                                <i data-lucide="git-merge" class="w-7 h-7 mx-auto mb-2 text-gray-300"></i>
+                                尚未產生審批進度追蹤<br>填寫完整單據資訊後，將與「審批流程」一同自動帶出
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-[#f4f5f8] border-t border-gray-200 py-4 flex justify-center shadow-sm"><button type="button" onclick="showSaveToast('已儲存至臨時保存列表')" class="ui-btn px-6 bg-blue-50 text-blue-600 border border-blue-200 hover:bg-blue-100 mr-3">臨時保存</button><button type="button" onclick="showSaveToast('已儲存至模板保存列表')" class="ui-btn px-6 bg-blue-50 text-blue-600 border border-blue-200 hover:bg-blue-100 mr-3">模板保存</button><button type="button" onclick="submitApplication(this)" class="ui-btn ui-btn-primary px-12">提交</button></div>
+            </div>
+            <div class="w-[300px] border-l border-gray-300 bg-white hidden md:block overflow-y-auto">
+                <div class="bg-[#17a2b8] text-white px-4 py-2 text-[14px] font-bold sticky top-0">審批流程</div>
+                <div class="px-4 py-12 text-center text-gray-400 text-[12px] leading-relaxed"><i data-lucide="git-merge" class="w-7 h-7 mx-auto mb-2 text-gray-300"></i>尚未產生審批流程<br>填寫完整單據資訊後，<br>系統將自動判斷並帶出該單的審批流程</div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+/* ===== 系統帳號權限異動申請（SAP）：資料比照 帳號權限.html（帳號 → 多個權限角色，各有負責區域／負責項目／頁面權限／可提交申請單） ===== */
+(function () {
+    const SAP_REGIONS = ['T1', 'T2', 'U', 'J', 'S', 'T1-T2'];
+    const SAP_PROJECTS = ['GT', 'GX', 'GS', 'GF', 'GP'];
+    const SAP_LEVELS = ['檢視', '編輯'];
+    // 頁面特殊操作（同 帳號權限.html 權限設置 的 ops；另含申請單常用的資料範圍操作）
+    const SAP_PAGE_OPS = {
+        '員工管理': ['檢視負責區域項目員工', '檢視下屬員工',
+            '添加新員工', '取消入職', '重置密碼', '離職', '刪除帳號', '檢視個人信息', '檢視職位信息-主要編制', '檢視職位信息-職位', '檢視職位信息-基本工資', '檢視職位信息-獎金', '檢視職位信息-其他福利', '檢視職位信息-職位信息(主要)', '檢視職位信息-職位信息(次要)', '檢視職位信息-事業部', '檢視職位信息-職級', '檢視職位信息-其他項目', '檢視人員帳號', '檢視考勤信息', '檢視假期信息', '檢視薪資單', '檢視資產',
+            '修改個人信息-基礎/個人信息', '修改個人信息-個人聯絡方式', '修改個人信息-緊急聯絡人', '修改職位信息-主要編制', '修改職位信息-職位', '修改職位信息-基本工資', '修改職位信息-獎金', '修改職位信息-其他福利', '修改職位信息-職位信息(主要)', '修改職位信息-職位信息(次要)', '修改職位信息-事業部', '修改職位信息-職級', '修改職位信息-其他項目', '提交人員帳號異動申請', '修改考勤信息', '修改假期信息']
+    };
+    // 特殊操作勾選面板：分「檢視／編輯／其他」三類（比照 帳號權限.html 顯示方式，項目文字去除開頭的「檢視」「修改」）
+    function opsPanel(e, i, j) {
+        const ops = SAP_PAGE_OPS[e.page];
+        if (!ops) return '';
+        const sel = new Set(e.ops || []);
+        const cats = [
+            ['檢視', ops.filter(o => o.startsWith('檢視')), 'text-sky-600', 'bg-sky-500', 'bg-sky-50/60', 'border-sky-200', o => o.replace(/^檢視/, '')],
+            ['編輯', ops.filter(o => o.startsWith('修改')), 'text-emerald-600', 'bg-emerald-500', 'bg-emerald-50/60', 'border-emerald-200', o => o.replace(/^修改/, '')],
+            ['其他', ops.filter(o => !o.startsWith('檢視') && !o.startsWith('修改')), 'text-gray-500', 'bg-gray-400', 'bg-gray-50', 'border-gray-200', o => o]
+        ].filter(c => c[1].length);
+        return `
+            <div class="ml-1 pl-3 border-l-2 border-blue-100 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-[12px] font-semibold text-gray-500">特殊操作 <span class="font-normal text-gray-400">（可複選，已選 <span class="sap-ops-count">${sel.size}</span> 項）</span></span>
+                    <span class="flex gap-3 text-[12px]"><button type="button" onclick="sapOpsAll(${i},${j},true)" class="text-blue-600 hover:underline">全選</button><button type="button" onclick="sapOpsAll(${i},${j},false)" class="text-gray-500 hover:underline">清除</button></span>
+                </div>
+                ${cats.map(([label, list, txt, dot, bg, bd, disp]) => `
+                <div class="rounded-md border ${bd} ${bg} px-3 py-2">
+                    <div class="text-[11px] font-bold ${txt} mb-1.5 flex items-center gap-1.5"><span class="inline-block w-1.5 h-1.5 rounded-full ${dot}"></span>${label}</div>
+                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-1">
+                        ${list.map(op => `<label class="flex items-center gap-1.5 text-[12px] text-gray-600 cursor-pointer"><input type="checkbox" class="w-3.5 h-3.5" ${sel.has(op) ? 'checked' : ''} onchange="sapOp(${i},${j},'${op}',this)">${disp(op)}</label>`).join('')}
+                    </div>
+                </div>`).join('')}
+            </div>`;
+    }
+    // 角色 → 頁面權限、可提交申請單（同 帳號權限.html 的 ROLE_PERMS / ROLE_FORMS）
+    const SAP_ROLES = {
+        '一般員工':   { perms: [['我的申請', '編輯'], ['考勤管理', '檢視'], ['假期管理', '檢視']], forms: ['行政'] },
+        '區域管理員': { perms: [['我的申請', '編輯'], ['員工管理', '編輯'], ['考勤管理', '編輯'], ['假期管理', '編輯'], ['員工假期查詢', '檢視']], forms: ['行政', '財務', 'HR'] },
+        '研發主管':   { perms: [['我的申請', '編輯'], ['員工管理', '檢視'], ['考勤管理', '編輯'], ['假期管理', '編輯'], ['資產清單', '檢視']], forms: ['行政', 'PMO'] },
+        '財務主管':   { perms: [['我的申請', '編輯'], ['月初匯率管理', '編輯'], ['薪資管理', '編輯'], ['財務設定', '編輯'], ['考勤管理', '檢視']], forms: ['財務', '行政'] },
+        '稽核人員':   { perms: [['員工管理', '檢視'], ['考勤管理', '檢視'], ['假期管理', '檢視'], ['系統日誌', '檢視']], forms: [] },
+        '稽核主管':   { perms: [['員工管理', '檢視'], ['考勤管理', '檢視'], ['假期管理', '檢視'], ['薪資管理', '檢視'], ['財務設定', '檢視'], ['系統日誌', '編輯']], forms: ['行政', '財務'] }
+    };
+    // 可申請的頁面（同 帳號權限.html 頁面清單，依選單分組）
+    const SAP_PAGES = {
+        '個人': ['首頁', '出勤紀錄', '補卡申請', '假期申請', '加班申請', '個人資訊', '文件庫'],
+        '電子表單': ['申請', '我的申請', '臨時保存', '模板保存'],
+        '簽核中心': ['請假簽核', '補卡簽核', '銷假簽核', '電子表單簽核'],
+        '人事管理': ['員工管理', '考勤管理', '考勤設置', '假期管理', '薪資管理', '員工假期查詢'],
+        '財務管理': ['月初匯率管理'],
+        '行政管理': ['公告管理', '文件庫管理', '資產數統計', '資產清單', '資產單統計', '資產盤點', '資產抽查', '資產類型設定', '工號創建管理'],
+        '系統設定': ['審批帳號', '審批角色權限', '審批流管理', '分組管理', '帳號權限', '權限設置', '組織圖設定', '組織架構管理', '財務設定', '行政設定', '薪資密碼設定', '系統日誌', '封鎖設定']
+    };
+    // 系統帳號（同 帳號權限.html 帳號清單：事業部 / 項目 / 部門 / 姓名 / 目前權限角色與負責範圍）
+    const SAP_ACCOUNTS = [
+        { empno: '50030', name: 'Ellie Nelson', bu: '海外事業部', project: 'GT', dept: 'HR',  scopes: [{ role: '一般員工', regions: ['T1'], projects: ['GT'] }] },
+        { empno: '50029', name: 'Logan Adams',  bu: '海外事業部', project: 'GT', dept: 'RD',  scopes: [{ role: '一般員工', regions: ['T2'], projects: ['GX', 'GS'] }] },
+        { empno: '50028', name: 'Poppy Baker',  bu: '國內事業部', project: 'GT', dept: 'FIN', scopes: [{ role: '一般員工', regions: ['U'], projects: ['GP'] }, { role: '稽核人員', regions: ['U'], projects: ['GP'] }] },
+        { empno: '50026', name: 'Grace Turner', bu: '國內事業部', project: 'GT', dept: 'IA1', scopes: [{ role: '稽核人員', regions: ['T1', 'T2'], projects: ['GT', 'GX'] }] },
+        { empno: '50031', name: 'Ryan Walker',  bu: '海外事業部', project: 'GT', dept: 'RD',  scopes: [{ role: '研發主管', regions: ['T1'], projects: ['GT'] }] },
+        { empno: '50027', name: 'Owen Clark',   bu: '國內事業部', project: 'GT', dept: 'FIN', scopes: [{ role: '一般員工', regions: ['U'], projects: ['GP'] }] }
+    ];
+    const TYPES = { add: '新增角色', edit: '調整角色', del: '移除角色' };
+    const SEL = 'border border-gray-300 rounded px-2 py-1.5 text-[13px] outline-none focus:border-blue-500 bg-white';
+    let acct = null;
+    let rows = [];   // { type, role, regions:[], projects:[], extra:[{ page, level }] }
+
+    const chip = (t, cls) => `<span class="inline-block px-2 py-0.5 rounded text-[12px] ${cls}">${t}</span>`;
+    const permChips = (perms) => perms.map(([p, l]) => chip(`${p}：${l}`, l === '編輯' ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-600')).join(' ');
+    const curScope = (role) => acct && acct.scopes.find(s => s.role === role);
+
+    // 帳號下拉
+    function fillAccounts() {
+        const sel = document.getElementById('sap-account');
+        sel.innerHTML = '<option value="">請選擇要異動的帳號</option>' + SAP_ACCOUNTS.map(a => `<option value="${a.empno}">${a.name}（${a.empno}）</option>`).join('');
+    }
+    window.sapPickAccount = function (empno) {
+        acct = SAP_ACCOUNTS.find(a => a.empno === empno) || null;
+        document.getElementById('sap-bu').value = acct ? acct.bu : '';
+        document.getElementById('sap-project').value = acct ? acct.project : '';
+        document.getElementById('sap-dept').value = acct ? acct.dept : '';
+        rows = [];
+        if (acct) sapAddRow(true); else renderRows();
+        renderCurrent();
+    };
+
+    // 目前套用的權限角色
+    function renderCurrent() {
+        const el = document.getElementById('sap-current');
+        if (!acct) { el.innerHTML = '<div class="border border-dashed border-gray-300 rounded-md py-6 text-center text-[13px] text-gray-400">請先選擇異動帳號</div>'; return; }
+        el.innerHTML = acct.scopes.map(s => {
+            const def = SAP_ROLES[s.role] || { perms: [], forms: [] };
+            return `
+            <div class="border border-gray-200 border-l-4 border-l-gray-300 rounded-md p-3 space-y-3 bg-gray-50/40">
+                <div class="flex items-center gap-2">
+                    <span class="inline-flex items-center h-[34px] px-3 bg-blue-50 text-[#4A90E2] border border-blue-100 rounded text-[13px] font-semibold">${s.role}</span>
+                    ${def.forms.length ? `<span class="text-[12px] text-gray-400 ml-2">可提交申請單：</span>${def.forms.map(f => chip(f, 'bg-sky-50 text-sky-600')).join(' ')}` : ''}
+                </div>
+                <div class="grid grid-cols-[84px_1fr] gap-x-3 gap-y-2 items-center text-[13px]">
+                    <span class="text-gray-500">負責區域</span><div class="flex flex-wrap gap-1.5">${s.regions.map(v => `<span class="px-2.5 py-1 rounded border text-[12px] bg-blue-50 border-blue-400 text-blue-600 font-semibold">${v}</span>`).join('')}</div>
+                    <span class="text-gray-500">負責項目</span><div class="flex flex-wrap gap-1.5">${s.projects.map(v => `<span class="px-2.5 py-1 rounded border text-[12px] bg-blue-50 border-blue-400 text-blue-600 font-semibold">${v}</span>`).join('')}</div>
+                    <span class="text-gray-500 self-start pt-1">角色頁面權限</span><div class="flex flex-wrap gap-1">${permChips(def.perms)}</div>
+                </div>
+            </div>`;
+        }).join('');
+    }
+
+    // 申請異動的角色
+    function toggleBtns(list, sel, kind, i, disabled) {
+        return list.map(v => {
+            const on = sel.includes(v);
+            return `<button type="button" ${disabled ? 'disabled' : ''} onclick="sapToggle(${i},'${kind}','${v}')" class="px-2.5 py-1 rounded border text-[12px] transition-colors ${on ? 'bg-blue-50 border-blue-400 text-blue-600 font-semibold' : 'bg-white border-gray-300 text-gray-500 hover:border-blue-300'} ${disabled ? 'opacity-50 cursor-not-allowed' : ''}">${v}</button>`;
+        }).join('');
+    }
+    function roleOptions(r) {
+        const held = acct ? acct.scopes.map(s => s.role) : [];
+        const used = rows.filter(x => x !== r).map(x => x.role);
+        const list = r.type === 'add' ? Object.keys(SAP_ROLES).filter(n => !held.includes(n)) : held;
+        return '<option value="">選擇角色</option>' + list.map(n => `<option ${n === r.role ? 'selected' : ''} ${used.includes(n) && n !== r.role ? 'disabled' : ''}>${n}</option>`).join('');
+    }
+    function pageOptions(cur) {
+        return '<option value="">選擇頁面</option>' + Object.entries(SAP_PAGES).map(([g, ps]) =>
+            `<optgroup label="${g}">${ps.map(p => `<option ${p === cur ? 'selected' : ''}>${p}</option>`).join('')}</optgroup>`).join('');
+    }
+    function renderRows() {
+        const wrap = document.getElementById('sap-rows');
+        const noRole = document.getElementById('sap-norole').checked;
+        document.getElementById('sap-add-btn').disabled = !acct || noRole;
+        if (!acct) { wrap.innerHTML = '<div class="border border-dashed border-gray-300 rounded-md py-6 text-center text-[13px] text-gray-400">請先選擇異動帳號</div>'; return; }
+        if (noRole) { wrap.innerHTML = '<div class="border border-dashed border-amber-200 bg-amber-50/40 rounded-md py-4 text-center text-[13px] text-amber-600">已改以文字描述需求，未指定申請角色</div>'; return; }
+        wrap.innerHTML = rows.map((r, i) => {
+            const def = SAP_ROLES[r.role];
+            const isDel = r.type === 'del';
+            const typeCls = { add: 'border-l-emerald-400', edit: 'border-l-blue-400', del: 'border-l-rose-400' }[r.type];
+            const permsHtml = !r.role ? '<span class="text-[12px] text-gray-400">選擇角色後顯示該角色的頁面權限</span>'
+                : `<div class="flex flex-wrap gap-1">${permChips(def.perms)}</div>`;
+            const extraHtml = r.extra.map((e, j) => `
+                <div class="space-y-2">
+                    <div class="flex items-center gap-2">
+                        <select class="${SEL} w-48" onchange="sapExtra(${i},${j},'page',this.value)">${pageOptions(e.page)}</select>
+                        <select class="${SEL} w-32" onchange="sapExtra(${i},${j},'level',this.value)">${SAP_LEVELS.map(l => `<option ${l === e.level ? 'selected' : ''}>${l}</option>`).join('')}</select>
+                        <button type="button" onclick="sapExtraDel(${i},${j})" class="text-gray-400 hover:text-red-500" aria-label="移除"><i data-lucide="x" class="w-4 h-4"></i></button>
+                    </div>
+                    ${opsPanel(e, i, j)}
+                </div>`).join('');
+            return `
+            <div class="border border-gray-200 border-l-4 ${typeCls} rounded-md p-3 space-y-3">
+                <div class="flex items-center gap-2">
+                    <select class="${SEL} w-32" onchange="sapSet(${i},'type',this.value)">${Object.entries(TYPES).map(([k, t]) => `<option value="${k}" ${k === r.type ? 'selected' : ''}>${t}</option>`).join('')}</select>
+                    <select class="${SEL} w-48" onchange="sapSet(${i},'role',this.value)">${roleOptions(r)}</select>
+                    ${def && def.forms.length ? `<span class="text-[12px] text-gray-400 ml-2">可提交申請單：</span>${def.forms.map(f => chip(f, 'bg-sky-50 text-sky-600')).join(' ')}` : ''}
+                    <button type="button" onclick="sapDelRow(${i})" class="ml-auto text-gray-400 hover:text-red-500" aria-label="刪除此列"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </div>
+                ${isDel ? `<div class="text-[12px] text-rose-500 flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>送出後將自該帳號移除此角色及其負責範圍${r.role ? `（目前：區域 ${curScope(r.role).regions.join('、')}／項目 ${curScope(r.role).projects.join('、')}）` : ''}</div>` : `
+                <div class="grid grid-cols-[84px_1fr] gap-x-3 gap-y-2 items-center text-[13px]">
+                    <span class="text-gray-500">負責區域 <span class="text-red-500">*</span></span><div class="flex flex-wrap gap-1.5">${toggleBtns(SAP_REGIONS, r.regions, 'regions', i)}</div>
+                    <span class="text-gray-500">負責項目 <span class="text-red-500">*</span></span><div class="flex flex-wrap gap-1.5">${toggleBtns(SAP_PROJECTS, r.projects, 'projects', i)}</div>
+                    <span class="text-gray-500 self-start pt-1">角色頁面權限</span><div>${permsHtml}</div>
+                    <span class="text-gray-500 self-start pt-1.5">追加／調整</span>
+                    <div class="space-y-2">
+                        ${extraHtml}
+                        <button type="button" onclick="sapExtraAdd(${i})" class="inline-flex items-center gap-1 text-[12px] text-blue-600 hover:underline"><i data-lucide="plus" class="w-3.5 h-3.5"></i>追加頁面權限</button>
+                        <div class="text-[11px] text-gray-400">角色既有頁面若在此重新指定，將以此處的權限層級為準</div>
+                    </div>
+                </div>`}
+            </div>`;
+        }).join('') || '<div class="border border-dashed border-gray-300 rounded-md py-6 text-center text-[13px] text-gray-400">尚未新增異動，請點「新增一列」</div>';
+        if (window.lucide) lucide.createIcons();
+    }
+    window.sapAddRow = function (silent) {
+        if (!acct) { if (!silent && window.showSaveToast) showSaveToast('請先選擇異動帳號'); return; }
+        rows.push({ type: 'add', role: '', regions: [], projects: [], extra: [] });
+        renderRows();
+    };
+    window.sapDelRow = function (i) { rows.splice(i, 1); renderRows(); };
+    window.sapSet = function (i, key, val) {
+        const r = rows[i];
+        r[key] = val;
+        if (key === 'type') { r.role = ''; r.regions = []; r.projects = []; r.extra = []; }
+        if (key === 'role' && r.type !== 'add') {   // 調整／移除：帶入目前的負責範圍
+            const c = curScope(val);
+            r.regions = c ? c.regions.slice() : []; r.projects = c ? c.projects.slice() : [];
+        }
+        renderRows();
+    };
+    window.sapToggle = function (i, kind, v) {
+        const arr = rows[i][kind], k = arr.indexOf(v);
+        if (k >= 0) arr.splice(k, 1); else arr.push(v);
+        renderRows();
+    };
+    window.sapExtraAdd = function (i) { rows[i].extra.push({ page: '', level: '檢視', ops: [] }); renderRows(); };
+    window.sapExtra = function (i, j, key, val) {
+        const e = rows[i].extra[j];
+        e[key] = val;
+        if (key === 'page') { e.ops = []; renderRows(); }   // 換頁面：重設特殊操作並顯示／隱藏勾選面板
+    };
+    // 勾選特殊操作（不重繪整列，避免捲動位置跳動）
+    window.sapOp = function (i, j, op, cb) {
+        const e = rows[i].extra[j];
+        e.ops = (e.ops || []).filter(o => o !== op);
+        if (cb.checked) e.ops.push(op);
+        const c = cb.closest('.border-l-2').querySelector('.sap-ops-count');
+        if (c) c.textContent = e.ops.length;
+    };
+    window.sapOpsAll = function (i, j, on) {
+        const e = rows[i].extra[j];
+        e.ops = on ? (SAP_PAGE_OPS[e.page] || []).slice() : [];
+        renderRows();
+    };
+    window.sapExtraDel = function (i, j) { rows[i].extra.splice(j, 1); renderRows(); };
+    window.sapToggleNoRole = function () {
+        const on = document.getElementById('sap-norole').checked;
+        document.getElementById('sap-norole-wrap').classList.toggle('hidden', !on);
+        renderRows();
+    };
+    // 供測試／後續串接：取得目前申請內容（比照 帳號權限.html 的 PERM_CHANGE_REQUESTS 結構）
+    window.sapGetRequest = function () {
+        if (!acct) return null;
+        const noRole = document.getElementById('sap-norole').checked;
+        return {
+            bu: acct.bu, project: acct.project, dept: acct.dept, empno: acct.empno, name: acct.name,
+            curScopes: acct.scopes,
+            changes: noRole ? [] : rows.filter(r => r.role).map(r => ({ type: TYPES[r.type], role: r.role, regions: r.regions, projects: r.projects, perms: Object.fromEntries(r.extra.filter(e => e.page).map(e => [e.page, e.level])), specialOps: r.extra.flatMap(e => e.ops || []) })),
+            note: noRole ? document.getElementById('sap-norole-desc').value.trim() : ''
+        };
+    };
+    function sapInit() {
+        if (!document.getElementById('sap-account')) return;
+        fillAccounts(); renderCurrent(); renderRows();
+    }
+    if (document.readyState !== 'loading') sapInit(); else document.addEventListener('DOMContentLoaded', sapInit);
+})();
+</script>
 
 <!-- =========== 系統權限異動申請 (SP) Modal =========== -->
 <div id="sp-modal" class="form-modal fixed inset-0 bg-black/40 z-50 flex justify-center items-center hidden">
@@ -5853,12 +6295,12 @@
         // Modal 開關：卡片 data-form 對應彈窗（涵蓋既有與新建表單）
         const formModalMap = {
             AA:'aa-modal', B:'b-modal', C:'c-modal', AB:'ab-modal', AC:'ac-modal', PTA:'pta-modal', PTAB:'ptab-modal', PTAC:'ptac-modal', TR:'tr-modal',
-            AM:'am-modal', AR:'ar-modal', SEYIN:'seyin-modal', SE:'sec-modal', VM:'vm-modal', CV:'cv-modal', NR:'nr-modal', ASSETS:'assets-modal', PU:'pu-modal', RPU:'rpu-modal', APU:'pu-modal', SA:'sa-modal', AP:'ap-modal', SP:'sp-modal',
+            AM:'am-modal', AR:'ar-modal', SEYIN:'seyin-modal', SE:'sec-modal', VM:'vm-modal', CV:'cv-modal', NR:'nr-modal', ASSETS:'assets-modal', PU:'pu-modal', RPU:'rpu-modal', APU:'pu-modal', SA:'sa-modal', AP:'ap-modal', SP:'sp-modal', NPO:'npo-modal', SAP:'sap-modal',
             BU:'bu-modal', IC:'ic-modal', PMO:'pmo-modal', PMOA:'pmoa-modal', PMOS:'pmos-modal',
             HRPC:'hr-pc-modal', HREA:'hr-ea-modal', HRRA:'hr-ra-modal', HRSP:'hr-sp-modal', HRTH:'hr-th-modal'
         };
         // ===== 送出申請 → 寫入共享儲存（localStorage），供「我的申請 / 簽核」讀取 =====
-        const OA_MAP = { PU:'行政', RPU:'行政', APU:'行政', AA:'行政', AM:'行政', AR:'行政', SEYIN:'行政', SE:'行政', VM:'行政', CV:'行政', ASSETS:'行政', SA:'行政', PTA:'行政', TR:'行政', AP:'行政', SP:'行政', PMO:'PMO', PMOA:'PMO', PMOS:'PMO', BU:'事業部', NR:'人事', B:'財務', PTAB:'財務', C:'財務', PTAC:'財務', AB:'財務', AC:'財務', IC:'合同', HRPC:'人事', HREA:'人事', HRRA:'人事', HRSP:'人事', HRTH:'人事' };
+        const OA_MAP = { PU:'行政', RPU:'行政', APU:'行政', AA:'行政', AM:'行政', AR:'行政', SEYIN:'行政', SE:'行政', VM:'行政', CV:'行政', ASSETS:'行政', SA:'行政', PTA:'行政', TR:'行政', AP:'行政', SP:'行政', NPO:'行政', SAP:'行政', PMO:'PMO', PMOA:'PMO', PMOS:'PMO', BU:'事業部', NR:'人事', B:'財務', PTAB:'財務', C:'財務', PTAC:'財務', AB:'財務', AC:'財務', IC:'合同', HRPC:'人事', HREA:'人事', HRRA:'人事', HRSP:'人事', HRTH:'人事' };
         function submitApplication(btn) {
             const modal = btn.closest('.form-modal');
             if (!modal) return;
@@ -7702,7 +8144,7 @@
             const h = String(empId).split('').reduce((a, c) => a + (parseInt(c, 10) || 0), 0);
             const pick = (arr) => arr[h % arr.length];
             const TITLES = ['專員', '資深專員', '主任', '副理', '經理'];
-            const GRADES = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8', 'P9', 'P10', 'P11', 'P12', 'M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'BOSS'];
+            const GRADES = ['員工', '高管', '商務', '商務高管'];
             const REGIONS = ['T1', 'T2', 'U', 'J', 'S'];
             const project = pick(PROJECTS);
             const depts = PROJECT_DEPT_MAP[project] || [];

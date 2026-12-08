@@ -745,6 +745,27 @@
         // 作廢申請單 demo（參照 已申請.html 的 T-VOID-Nick-261203-01，作廢 PU-THQ-000001）
         { oa: '行政', location: 'THQ', type: 'VOID', docNo: 'T-VOID-Nick-261203-01', label: 'T-VOID-Nick-261203-01(作廢PU-THQ-000001)', applicant: 'Nick', signature: 'Nick', project: 'GT', dept: 'RD', amounts: ['TWD 2,000', 'CNY 451.47'], date: '2026-12-03 09:30:00', approver: 'James', refNo: '-', status: '待我簽核', isGreen: false, workStatus: '未派工',
           voidInfo: { origDocNo: 'PU-THQ-000001', origLabel: 'PU-THQ-000001_請購', origType: '請購申請單(PU)', origDate: '2026-04-25', origAmount: 'TWD 2,000', origAmountCny: 'CNY 451.47', origApplicant: 'Nick', reason: '供應商無法如期交貨，改由其他請購單重新申請。', files: [{ name: '供應商延遲交貨通知.pdf', size: '150 KB' }] } },
+        // 審批權限異動申請 demo（參照 申請.html 審批權限異動申請：異動對象、目前已附加的審批角色、申請新增／刪除角色與分組維度）
+        { oa: '行政', location: 'THQ', type: 'AP', docNo: 'AP-THQ-000001', label: 'AP-THQ-000001_審批權限異動申請', applicant: 'Nick', signature: 'Nick', project: 'GT', dept: 'RD', amounts: ['-'], date: '2026-12-07 10:20:00', approver: 'James', refNo: '-', status: '待我簽核', isGreen: false, workStatus: '未派工',
+          apInfo: { subject: '兼任財務主管之審批權限異動', target: 'Nick（100064）', targetDept: 'RD',
+            currentRoles: [{ role: '財務人員', type: '公司', group: 'KX' }, { role: '人事專員', type: '地區', group: '台灣' }],
+            changes: [{ chg: '新增', role: '財務主管', type: '公司', group: 'KX' }, { chg: '新增', role: '部門主管', type: '部門', group: '財務部' }, { chg: '刪除', role: '人事專員', type: '地區', group: '台灣' }],
+            reason: '自 2026-12-15 起兼任 KX 公司財務主管，需審批 KX 公司財務類單據及財務部部門單據；\n原台灣地區人事專員職務已移交，申請移除該審批角色。',
+            files: [{ name: '職務調整公告_202612.pdf', size: '182 KB' }] } },
+        // 系統帳號權限異動申請 demo（參照 申請.html 系統帳號權限異動申請：異動帳號、目前套用角色、新增／調整角色＋追加頁面權限與特殊操作）
+        { oa: '行政', location: 'THQ', type: 'SAP', docNo: 'SAP-THQ-000001', label: 'SAP-THQ-000001_系統帳號權限異動申請', applicant: 'Nick', signature: 'Nick', project: 'GT', dept: 'RD', amounts: ['-'], date: '2026-12-08 09:45:00', approver: 'James', refNo: '-', status: '待我簽核', isGreen: false, workStatus: '未派工',
+          sapInfo: { subject: 'Ryan Walker 系統帳號權限異動', account: { name: 'Ryan Walker', empno: '50031', bu: '海外事業部', project: 'GT', dept: 'RD' },
+            curScopes: [{ role: '研發主管', regions: ['T1'], projects: ['GT'], forms: ['行政', 'PMO'], perms: [['我的申請', '編輯'], ['員工管理', '檢視'], ['考勤管理', '編輯'], ['假期管理', '編輯'], ['資產清單', '檢視']] }],
+            changes: [
+              { type: '調整角色', role: '研發主管', regions: ['T1', 'T2'], projects: ['GT', 'GX'], forms: ['行政', 'PMO'],
+                rolePerms: [['我的申請', '編輯'], ['員工管理', '檢視'], ['考勤管理', '編輯'], ['假期管理', '編輯'], ['資產清單', '檢視']],
+                extra: [{ page: '員工管理', level: '編輯', ops: ['檢視負責區域項目員工', '檢視職位信息-基本工資', '檢視薪資單', '修改考勤信息'] }, { page: '薪資管理', level: '檢視', ops: [] }] },
+              { type: '新增角色', role: '稽核人員', regions: ['T1'], projects: ['GT'], forms: [],
+                rolePerms: [['員工管理', '檢視'], ['考勤管理', '檢視'], ['假期管理', '檢視'], ['系統日誌', '檢視']], extra: [] }
+            ],
+            note: '',
+            reason: 'Ryan 自 12 月起兼管 T2 區 GX 項目研發團隊，需檢視並維護該區員工考勤與薪資資料；\n另配合年度內控稽核，暫時加入稽核人員角色（T1 / GT）。',
+            files: [{ name: '組織調整簽呈.pdf', size: '246 KB' }, { name: '稽核小組名單.xlsx', size: '38 KB' }] } },
         { oa: '行政', location: 'THQ', type: 'HR', docNo: 'HR_THQ-000001', label: 'HR_THQ-000001_員工帳號申請/換發/刪除', applicant: 'Oliver', signature: 'Oliver', amounts: ['-'], date: '2026-06-01 09:15:00', approver: 'James', refNo: '-', status: '待我簽核', isGreen: false, workStatus: '未派工' },
         { oa: '行政', location: 'THQ', type: 'HR', docNo: 'HR_THQ-000001', label: 'HR_THQ-000001_招聘需求單', applicant: 'Oliver', signature: 'Oliver', amounts: ['-'], date: '2026-06-02 10:30:00', approver: 'James', refNo: '-', status: '待我簽核', isGreen: false, workStatus: '未派工' },
         { oa: '行政', location: 'THQ', type: 'HR', docNo: 'HR_THQ-000001', label: 'HR_THQ-000001_錄用審批單', applicant: 'Oliver', signature: 'Oliver', amounts: ['-'], date: '2026-06-03 11:00:00', approver: 'James', refNo: '-', status: '簽核完成', isGreen: true, workStatus: '已完成' },
@@ -1500,7 +1521,7 @@
 
                 {/* 彈窗標題與關閉按鈕 */}
                 <div className="bg-[#EEF2F6] px-6 py-3.5 flex items-center justify-between border-b border-gray-200 flex-shrink-0">
-                  <span className="font-bold text-gray-800 text-base">{`${({ B: '費用申請單', C: '費用報銷單', IC: '內部合同審批單', PU: '請購申請單', HR: '員工帳號異動申請單', CV: 'CCTV調閱', VOID: '作廢申請單' })[modalRow?.type] || '費用申請單'}(${modalRow?.type || 'B'})`}</span>
+                  <span className="font-bold text-gray-800 text-base">{`${({ B: '費用申請單', C: '費用報銷單', IC: '內部合同審批單', PU: '請購申請單', HR: '員工帳號異動申請單', CV: 'CCTV調閱', VOID: '作廢申請單', AP: '審批權限異動申請', SAP: '系統帳號權限異動申請' })[modalRow?.type] || '費用申請單'}(${modalRow?.type || 'B'})`}</span>
                   <button
                     onClick={closeOrBackModal}
                     className="bg-[#3F51B5] hover:bg-blue-800 text-white p-1 rounded transition-colors"
@@ -1544,7 +1565,7 @@
                           </div>
                           <div className={modalRow?.type === 'VOID' ? 'lg:col-span-2' : ''}>
                             <label className="block text-gray-700 text-xs mb-1.5 font-medium">{['C-THQ-000001', 'C-THQ-000002'].includes(modalRow?.docNo) ? '目的' : '主旨'}</label>
-                            <input type="text" disabled value={modalRow ? (['C-THQ-000001', 'C-THQ-000002'].includes(modalRow.docNo) ? '辦公室用品費用報銷' : modalRow.type === 'VOID' ? `${modalRow.voidInfo?.origLabel || ''}_作廢` : modalRow.type === 'AUTH' ? '系統權限異動申請' : modalRow.type === 'CV' ? (CV_DETAIL[modalRow.docNo]?.subject || 'CCTV調閱') : modalRow.type === 'IC' ? (IC_DETAIL[modalRow.docNo]?.subject || '合同審批單') : `${modalRow.oa || ''}申請單`) : ''} className={modalRow?.type === 'VOID' ? "w-full bg-[#EAECEF] border border-gray-300 rounded px-3 py-1.5 text-sm text-gray-700 cursor-not-allowed" : "w-full bg-white border border-gray-200 rounded px-3 py-1.5 text-sm text-gray-800 font-medium"} />
+                            <input type="text" disabled value={modalRow ? (['C-THQ-000001', 'C-THQ-000002'].includes(modalRow.docNo) ? '辦公室用品費用報銷' : modalRow.type === 'VOID' ? `${modalRow.voidInfo?.origLabel || ''}_作廢` : modalRow.type === 'AUTH' ? '系統權限異動申請' : modalRow.type === 'AP' ? (modalRow.apInfo?.subject || '審批權限異動申請') : modalRow.type === 'SAP' ? (modalRow.sapInfo?.subject || '系統帳號權限異動申請') : modalRow.type === 'CV' ? (CV_DETAIL[modalRow.docNo]?.subject || 'CCTV調閱') : modalRow.type === 'IC' ? (IC_DETAIL[modalRow.docNo]?.subject || '合同審批單') : `${modalRow.oa || ''}申請單`) : ''} className={modalRow?.type === 'VOID' ? "w-full bg-[#EAECEF] border border-gray-300 rounded px-3 py-1.5 text-sm text-gray-700 cursor-not-allowed" : "w-full bg-white border border-gray-200 rounded px-3 py-1.5 text-sm text-gray-800 font-medium"} />
                           </div>
                           <div className="lg:col-start-1">
                             <label className="block text-gray-700 text-xs mb-1.5 font-medium">申請人</label>
@@ -1996,6 +2017,186 @@
                       </>
                       )}
 
+                      {/* 審批權限異動申請（AP）：比照 申請.html 審批權限異動申請 彈窗內容 */}
+                      {modalRow?.type === 'AP' && modalRow.apInfo && (() => {
+                        const a = modalRow.apInfo;
+                        const roInp = "w-full bg-[#EAECEF] border border-gray-300 rounded px-3 py-1.5 text-sm text-gray-700 cursor-not-allowed";
+                        return (
+                          <>
+                          <div className="bg-white p-6 rounded-lg border border-gray-200 shadow-sm space-y-5">
+                            <div className="text-[#2b3b84] font-bold text-[15px] border-b border-gray-100 pb-2">審批權限異動明細</div>
+                            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-5 gap-y-4">
+                              <div><label className="block text-gray-700 text-xs mb-1.5 font-medium">異動對象</label><input type="text" disabled value={a.target} className={roInp} /></div>
+                              <div><label className="block text-gray-700 text-xs mb-1.5 font-medium">所屬部門</label><input type="text" disabled value={a.targetDept} className={roInp} /></div>
+                            </div>
+                            <div>
+                              <div className="text-xs font-semibold text-gray-600 mb-2">目前已附加的審批角色 <span className="font-normal text-gray-400 ml-1">（來源：審批帳號 的「審批角色」）</span></div>
+                              <div className="border border-gray-200 rounded-md p-3 flex flex-col gap-2">
+                                {a.currentRoles.map((r, i) => (
+                                  <div key={i} className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                                    <span className="inline-block px-3 py-1 bg-blue-50 text-[#4A90E2] border border-blue-100 rounded text-[13px]">{r.role}</span>
+                                    <span className="inline-flex items-center gap-1.5 text-[13px] text-gray-700"><span className="text-gray-400">維度</span><span className="px-2 py-0.5 bg-gray-100 rounded">{r.type}：{r.group}</span></span>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                            <div>
+                              <div className="text-xs font-semibold text-gray-600 mb-2">申請異動的角色</div>
+                              <div className="overflow-x-auto border border-gray-100 rounded-lg">
+                                <table className="w-full text-left text-sm border-collapse whitespace-nowrap">
+                                  <thead>
+                                    <tr className="border-b border-gray-200 bg-gray-50 text-gray-700 font-bold text-xs">
+                                      <th className="px-3 py-2 w-24 text-center">異動類型</th>
+                                      <th className="px-3 py-2">角色</th>
+                                      <th className="px-3 py-2">分組類型</th>
+                                      <th className="px-3 py-2">指定分組（維度）</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody className="divide-y divide-gray-100 font-medium">
+                                    {a.changes.map((c, i) => (
+                                      <tr key={i} className={c.chg === '刪除' ? 'opacity-70' : ''}>
+                                        <td className="px-3 py-2 text-center"><span className={`ui-badge ${c.chg === '新增' ? 'ui-badge-success' : 'ui-badge-danger'}`}>{c.chg}</span></td>
+                                        <td className="px-3 py-2"><span className={`px-2 py-0.5 bg-blue-50 text-[#4A90E2] border border-blue-100 rounded text-xs ${c.chg === '刪除' ? 'line-through' : ''}`}>{c.role}</span></td>
+                                        <td className="px-3 py-2 text-gray-700">{c.type}</td>
+                                        <td className="px-3 py-2"><span className="px-2 py-0.5 bg-gray-100 rounded text-xs text-gray-700">{c.group}</span></td>
+                                      </tr>
+                                    ))}
+                                  </tbody>
+                                </table>
+                              </div>
+                            </div>
+                          </div>
+                          <div className="bg-white p-6 rounded-lg border border-gray-200 shadow-sm space-y-4">
+                            <div className="text-[#2b3b84] font-bold text-[15px] border-b border-gray-100 pb-2">申請說明及其他異動需求</div>
+                            <div className="text-sm text-gray-700 bg-gray-50 border border-gray-200 rounded-lg p-3 leading-relaxed whitespace-pre-line min-h-[80px]">{a.reason || '—'}</div>
+                            <div>
+                              <div className="text-xs font-semibold text-gray-500 mb-2">附件</div>
+                              {(a.files || []).length > 0 ? (
+                                <ul className="space-y-1">
+                                  {a.files.map((f, i) => (
+                                    <li key={i} className="flex items-center gap-2 bg-gray-50 border border-gray-100 rounded px-3 py-1.5 text-xs text-gray-700"><span className="text-gray-400">📎</span><span className="truncate">{f.name}</span><span className="text-gray-400 shrink-0">{f.size}</span></li>
+                                  ))}
+                                </ul>
+                              ) : <div className="text-xs text-gray-400">無附件</div>}
+                            </div>
+                          </div>
+                          </>
+                        );
+                      })()}
+
+                      {/* 系統帳號權限異動申請（SAP）：比照 申請.html 系統帳號權限異動申請 彈窗內容（資料結構同 帳號權限.html） */}
+                      {modalRow?.type === 'SAP' && modalRow.sapInfo && (() => {
+                        const s = modalRow.sapInfo;
+                        const roInp = "w-full bg-[#EAECEF] border border-gray-300 rounded px-3 py-1.5 text-sm text-gray-700 cursor-not-allowed";
+                        const chip = (t, cls, k) => <span key={k} className={`inline-block px-2 py-0.5 rounded text-[12px] ${cls}`}>{t}</span>;
+                        const permChips = (perms) => perms.map(([p, l], i) => chip(`${p}：${l}`, l === '編輯' ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-600', i));
+                        const row = (label, content) => (
+                          <div className="flex items-start gap-2"><span className="text-gray-400 w-24 shrink-0 pt-0.5 whitespace-nowrap">{label}</span><div className="flex flex-wrap gap-1">{content}</div></div>
+                        );
+                        const TYPE_STYLE = { '新增角色': ['border-l-emerald-400', 'ui-badge-success'], '調整角色': ['border-l-blue-400', 'ui-badge-info'], '移除角色': ['border-l-rose-400', 'ui-badge-danger'] };
+                        const opCats = (ops) => [
+                          ['檢視', ops.filter(o => o.startsWith('檢視')), 'text-sky-600 bg-sky-50/60 border-sky-200', o => o.replace(/^檢視/, '')],
+                          ['編輯', ops.filter(o => o.startsWith('修改')), 'text-emerald-600 bg-emerald-50/60 border-emerald-200', o => o.replace(/^修改/, '')],
+                          ['其他', ops.filter(o => !o.startsWith('檢視') && !o.startsWith('修改')), 'text-gray-600 bg-gray-50 border-gray-200', o => o],
+                        ].filter(c => c[1].length);
+                        return (
+                          <>
+                          <div className="bg-white p-6 rounded-lg border border-gray-200 shadow-sm space-y-5">
+                            <div className="text-[#2b3b84] font-bold text-[15px] border-b border-gray-100 pb-2">系統帳號權限異動明細</div>
+                            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-5 gap-y-4">
+                              <div className="lg:col-span-2"><label className="block text-gray-700 text-xs mb-1.5 font-medium">異動帳號</label><input type="text" disabled value={`${s.account.name}（${s.account.empno}）`} className={roInp} /></div>
+                              <div><label className="block text-gray-700 text-xs mb-1.5 font-medium">事業部</label><input type="text" disabled value={s.account.bu} className={roInp} /></div>
+                              <div><label className="block text-gray-700 text-xs mb-1.5 font-medium">項目</label><input type="text" disabled value={s.account.project} className={roInp} /></div>
+                              <div><label className="block text-gray-700 text-xs mb-1.5 font-medium">部門</label><input type="text" disabled value={s.account.dept} className={roInp} /></div>
+                            </div>
+                            <div>
+                              <div className="text-xs font-semibold text-gray-600 mb-2">目前套用的權限角色 <span className="font-normal text-gray-400 ml-1">（來源：帳號權限 的「權限角色與負責範圍」）</span></div>
+                              <div className="space-y-3">
+                                {s.curScopes.map((c, i) => (
+                                  <div key={i} className="border border-gray-200 border-l-4 border-l-gray-300 bg-gray-50/40 rounded-md p-3 space-y-2.5 text-[13px]">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[12px] font-semibold bg-gray-100 text-gray-600 border border-gray-200">目前角色</span>
+                                      <span className="px-2.5 py-0.5 bg-blue-50 text-[#4A90E2] border border-blue-100 rounded font-semibold">{c.role}</span>
+                                      {c.forms.length > 0 && <><span className="text-[12px] text-gray-400 ml-2">可提交申請單：</span>{c.forms.map((f, k) => chip(f, 'bg-sky-50 text-sky-600', k))}</>}
+                                    </div>
+                                    <div className="space-y-2">
+                                      {row('負責區域', c.regions.map((r, k) => chip(r, 'bg-orange-50 text-orange-600', k)))}
+                                      {row('負責項目', c.projects.map((p, k) => chip(p, 'bg-violet-50 text-violet-600', k)))}
+                                      {row('角色頁面權限', permChips(c.perms))}
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                            <div>
+                              <div className="text-xs font-semibold text-gray-600 mb-2">申請異動的角色</div>
+                              {s.note ? (
+                                <div className="space-y-2">
+                                  <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold bg-amber-50 text-amber-600 border border-amber-100">角色清單中找不到合適角色，改以文字描述需求</div>
+                                  <div className="text-sm text-gray-700 bg-gray-50 border border-gray-200 rounded-lg p-3 leading-relaxed whitespace-pre-line">{s.note}</div>
+                                </div>
+                              ) : (
+                                <div className="space-y-3">
+                                  {s.changes.map((c, i) => (
+                                    <div key={i} className={`border border-gray-200 border-l-4 ${TYPE_STYLE[c.type][0]} rounded-md p-3 space-y-2.5 text-[13px]`}>
+                                      <div className="flex flex-wrap items-center gap-2">
+                                        <span className={`ui-badge ${TYPE_STYLE[c.type][1]}`}>{c.type}</span>
+                                        <span className={`px-2.5 py-0.5 bg-blue-50 text-[#4A90E2] border border-blue-100 rounded font-semibold ${c.type === '移除角色' ? 'line-through' : ''}`}>{c.role}</span>
+                                        {c.forms.length > 0 && <><span className="text-[12px] text-gray-400 ml-2">可提交申請單：</span>{c.forms.map((f, k) => chip(f, 'bg-sky-50 text-sky-600', k))}</>}
+                                      </div>
+                                      {c.type === '移除角色' ? (
+                                        <div className="text-[12px] text-rose-500">將自該帳號移除此角色及其負責範圍（區域 {c.regions.join('、')}／項目 {c.projects.join('、')}）</div>
+                                      ) : (
+                                        <div className="space-y-2">
+                                          {row('負責區域', c.regions.map((r, k) => chip(r, 'bg-orange-50 text-orange-600', k)))}
+                                          {row('負責項目', c.projects.map((p, k) => chip(p, 'bg-violet-50 text-violet-600', k)))}
+                                          {row('角色頁面權限', permChips(c.rolePerms))}
+                                          {row('追加／調整', c.extra.length ? (
+                                            <div className="w-full space-y-2">
+                                              {c.extra.map((e, k) => (
+                                                <div key={k} className="space-y-1.5">
+                                                  <span className="inline-block px-2 py-0.5 rounded text-[12px] bg-blue-50 text-blue-600 border border-blue-100">{e.page}：{e.level}</span>
+                                                  {e.ops.length > 0 && (
+                                                    <div className="ml-1 pl-3 border-l-2 border-blue-100 space-y-1.5">
+                                                      <div className="text-[11px] font-semibold text-gray-500">特殊操作（{e.ops.length} 項）</div>
+                                                      {opCats(e.ops).map(([label, list, cls, disp]) => (
+                                                        <div key={label} className={`rounded-md border px-3 py-1.5 ${cls}`}>
+                                                          <span className="text-[11px] font-bold mr-2">{label}</span>
+                                                          {list.map((o, oi) => <span key={oi} className="inline-block text-[12px] text-gray-700 mr-3">✓ {disp(o)}</span>)}
+                                                        </div>
+                                                      ))}
+                                                    </div>
+                                                  )}
+                                                </div>
+                                              ))}
+                                            </div>
+                                          ) : <span className="text-gray-300">—</span>)}
+                                        </div>
+                                      )}
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                          <div className="bg-white p-6 rounded-lg border border-gray-200 shadow-sm space-y-4">
+                            <div className="text-[#2b3b84] font-bold text-[15px] border-b border-gray-100 pb-2">申請說明及其他異動需求</div>
+                            <div className="text-sm text-gray-700 bg-gray-50 border border-gray-200 rounded-lg p-3 leading-relaxed whitespace-pre-line min-h-[80px]">{s.reason || '—'}</div>
+                            <div>
+                              <div className="text-xs font-semibold text-gray-500 mb-2">附件</div>
+                              {(s.files || []).length > 0 ? (
+                                <ul className="space-y-1">
+                                  {s.files.map((f, i) => (
+                                    <li key={i} className="flex items-center gap-2 bg-gray-50 border border-gray-100 rounded px-3 py-1.5 text-xs text-gray-700"><span className="text-gray-400">📎</span><span className="truncate">{f.name}</span><span className="text-gray-400 shrink-0">{f.size}</span></li>
+                                  ))}
+                                </ul>
+                              ) : <div className="text-xs text-gray-400">無附件</div>}
+                            </div>
+                          </div>
+                          </>
+                        );
+                      })()}
+
                       {/* CCTV調閱(CV)：比照 申請.html CCTV調閱 (CV) 彈窗內容 */}
                       {modalRow?.type === 'CV' && (() => {
                         const cv = CV_DETAIL[modalRow.docNo] || {};
@@ -2120,7 +2321,7 @@
                       )}
 
                       {/* 費用申請明細 / 費用報銷明細卡片（HR / AUTH / IC / CV 不顯示）*/}
-                      {modalRow?.type !== 'HR' && modalRow?.type !== 'AUTH' && modalRow?.type !== 'IC' && modalRow?.type !== 'CV' && modalRow?.type !== 'VOID' && (
+                      {modalRow?.type !== 'HR' && modalRow?.type !== 'AUTH' && modalRow?.type !== 'IC' && modalRow?.type !== 'CV' && modalRow?.type !== 'VOID' && modalRow?.type !== 'AP' && modalRow?.type !== 'SAP' && (
                       <div className="bg-white p-6 rounded-lg border border-gray-200 shadow-sm space-y-5">
                         <div className="text-[#1A237E] font-bold text-[15px] border-b border-gray-100 pb-2">{['C-THQ-000001', 'C-THQ-000002'].includes(modalRow?.docNo) ? '費用報銷明細' : '費用申請明細'}</div>
                         {['C-THQ-000001', 'C-THQ-000002'].includes(modalRow?.docNo) ? (
@@ -2402,7 +2603,7 @@
                     </div>
 
                     {/* 懸浮總計金額（參考申請.html 請購單 PU 浮動區塊；HR / AUTH / IC / CV 不涉及金額明細，故不顯示）*/}
-                    {modalRow?.type !== 'HR' && modalRow?.type !== 'AUTH' && modalRow?.type !== 'IC' && modalRow?.type !== 'CV' && modalRow?.type !== 'VOID' && modalRow?.amounts && (
+                    {modalRow?.type !== 'HR' && modalRow?.type !== 'AUTH' && modalRow?.type !== 'IC' && modalRow?.type !== 'CV' && modalRow?.type !== 'VOID' && modalRow?.type !== 'AP' && modalRow?.type !== 'SAP' && modalRow?.amounts && (
                       <div className="absolute right-6 bottom-[88px] z-30 bg-white border border-gray-200 rounded-xl shadow-xl px-5 py-3 min-w-[210px]">
                         <div className="text-[11px] text-gray-400 font-medium">總計金額</div>
                         <div className="flex items-baseline gap-1.5">
