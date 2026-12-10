@@ -137,7 +137,7 @@
                         </div>
                         <div id="role-drop" class="absolute left-0 right-0 top-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg z-20 max-h-56 overflow-y-auto py-1 hidden"></div>
                     </div>
-                    <!-- 所選角色底下的員工列表（依目前的區域 / 部門條件標示是否可檢視） -->
+                    <!-- 所選角色底下、符合區域／部門可檢視的員工列表 -->
                     <div id="role-members" class="mt-2 hidden"></div>
                     <p class="text-xs text-gray-400 mt-1.5">僅具備所勾選角色之一的員工可檢視此資料夾的文件；區域、部門與角色須同時符合才可檢視。</p>
                 </div>
@@ -366,13 +366,17 @@
         }
         /* ============ 指向角色：可搜尋的多選下拉 ============ */
         let roleSel = [], roleActive = 0;
-        // 所選角色底下的員工列表：符合區域＋部門者可檢視，其餘以淡色標示
+        // 員工是否符合目前選擇的區域＋部門（下拉人數與員工列表共用）
+        function memberFits(e) {
+            const region = document.getElementById('folder-region').value, dept = document.getElementById('folder-dept').value;
+            return (region === '全區' || e.region === region) && (dept === ALL_DEPTS || e.dept === dept);
+        }
+        const eligibleMembers = r => roleMembers(r).filter(memberFits);
+        // 所選角色底下的員工列表：只顯示符合區域＋部門、可檢視的員工
         function renderRoleMembers() {
             const box = document.getElementById('role-members');
             if (!roleSel.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
-            const region = document.getElementById('folder-region').value, dept = document.getElementById('folder-dept').value;
-            const fits = e => (region === '全區' || e.region === region) && (dept === ALL_DEPTS || e.dept === dept);
-            const visible = new Set(EMPLOYEES.filter(e => fits(e) && e.roles.some(r => roleSel.includes(r))).map(e => e.id));
+            const visible = new Set(EMPLOYEES.filter(e => memberFits(e) && e.roles.some(r => roleSel.includes(r))).map(e => e.id));
             box.innerHTML = `
                 <div class="border border-gray-200 rounded-lg overflow-hidden">
                     <div class="px-3 py-2 bg-gray-50 border-b border-gray-200 text-xs text-gray-600 flex items-center justify-between">
@@ -381,16 +385,15 @@
                     </div>
                     <div class="max-h-52 overflow-y-auto divide-y divide-gray-100">
                         ${roleSel.map(r => {
-                            const ms = roleMembers(r), ok = ms.filter(fits).length;
+                            const ms = eligibleMembers(r);   // 只列出符合區域＋部門、可檢視的員工
                             return `<div class="px-3 py-2">
                                 <div class="flex items-center justify-between mb-1.5">
                                     <span class="ui-badge ui-badge-warning text-[11px]">${esc(r)}</span>
-                                    <span class="text-[11px] text-gray-400">共 ${ms.length} 位${ok !== ms.length ? `，符合區域／部門 ${ok} 位` : ''}</span>
+                                    <span class="text-[11px] text-gray-400">共 ${ms.length} 位</span>
                                 </div>
-                                ${ms.length ? `<div class="flex flex-wrap gap-1.5">${ms.map(e => {
-                                    const on = fits(e);
-                                    return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[11px] ${on ? 'border-gray-200 bg-white text-gray-700' : 'border-dashed border-gray-200 text-gray-300 line-through'}" title="${esc(e.region)}・${esc(e.dept)}${on ? '' : '（不符區域或部門，無法檢視）'}">${esc(e.name)}<span class="font-mono ${on ? 'text-gray-400' : ''}">${e.id}</span><span class="${on ? 'text-gray-400' : ''}">・${esc(e.dept)}</span></span>`;
-                                }).join('')}</div>` : '<div class="text-[11px] text-gray-400">此角色目前沒有員工</div>'}
+                                ${ms.length ? `<div class="flex flex-wrap gap-1.5">${ms.map(e =>
+                                    `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-gray-200 bg-white text-[11px] text-gray-700" title="${esc(e.region)}・${esc(e.dept)}">${esc(e.name)}<span class="font-mono text-gray-400">${e.id}</span><span class="text-gray-400">・${esc(e.dept)}</span></span>`
+                                ).join('')}</div>` : '<div class="text-[11px] text-gray-400">此條件下沒有可檢視的員工</div>'}
                             </div>`;
                         }).join('')}
                     </div>
@@ -412,7 +415,7 @@
             drop.innerHTML = list.length ? list.map((r, i) => {
                 const on = roleSel.includes(r);
                 return `<button type="button" onmousedown="event.preventDefault(); toggleRole('${esc(r)}')" class="role-opt w-full flex items-center gap-2 px-3 py-2 text-sm text-left ${i === roleActive ? 'bg-gray-50' : ''} hover:bg-blue-50">
-                    <i class="${on ? 'fa-solid fa-square-check text-primary' : 'fa-regular fa-square text-gray-400'}"></i><span class="flex-1 ${on ? 'font-semibold text-primary' : 'text-gray-700'}">${esc(r)}</span><span class="text-[11px] text-gray-400">${roleMembers(r).length} 位</span></button>`;
+                    <i class="${on ? 'fa-solid fa-square-check text-primary' : 'fa-regular fa-square text-gray-400'}"></i><span class="flex-1 ${on ? 'font-semibold text-primary' : 'text-gray-700'}">${esc(r)}</span><span class="text-[11px] text-gray-400">${eligibleMembers(r).length} 位</span></button>`;
             }).join('') : '<div class="px-3 py-2.5 text-xs text-gray-400">找不到符合的角色</div>';
             drop.classList.remove('hidden');
         }
