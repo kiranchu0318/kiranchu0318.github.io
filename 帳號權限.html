@@ -1161,16 +1161,33 @@
         function acctRenderPanel() {
             const panel = document.getElementById('account-scope-panel'); if (!panel) return;
             if (!acctActive || !(acctActive in acctScopes)) { panel.innerHTML = '<div class="text-sm text-text-light py-12 text-center">請於左側選擇角色，<br>設定其負責區域／負責部門</div>'; return; }
-            const rs = acctScopes[acctActive]; const regs = new Set(rs.regions || []); const projs = new Set(rs.projects || []);
+            const rs = acctScopes[acctActive]; const center = !!rs.center;
+            const regs = new Set(rs.regions || []); const projs = new Set(rs.projects || []);
+            // 勾選「中心」時：負責區域／部門全部勾選並反灰（視為全選，不可個別調整）—比照「編輯權限角色」
             const box = (label, list, attr, chosen) => `<div class="mb-4 last:mb-0">
-                    <div class="text-xs font-semibold text-text-muted mb-2">${label} <span class="text-rose-500">*</span></div>
-                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-2">${list.map(v => `<label class="flex items-center gap-1.5 text-sm text-gray-700"><input type="checkbox" class="perm-check" ${attr} value="${v}" ${chosen.has(v) ? 'checked' : ''} onchange="acctUpdateScope()"> ${v}</label>`).join('')}</div>
+                    <div class="text-xs font-semibold text-text-muted mb-2">${label} <span class="text-rose-500">*</span>${center ? '<span class="font-normal text-text-light ml-1">（中心：全選）</span>' : ''}</div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-2 ${center ? 'opacity-50' : ''}">${list.map(v => `<label class="flex items-center gap-1.5 text-sm text-gray-700 ${center ? 'cursor-not-allowed' : ''}"><input type="checkbox" class="perm-check" ${attr} value="${v}" ${center || chosen.has(v) ? 'checked' : ''} ${center ? 'disabled' : ''} onchange="acctUpdateScope()"> ${v}</label>`).join('')}</div>
                 </div>`;
-            panel.innerHTML = box('負責區域', REGION_VALUES, 'data-region', regs) + box('負責部門', PROJECT_VALUES, 'data-project', projs);
+            panel.innerHTML = `<div class="mb-4 pb-3 border-b border-gray-100">
+                    <label class="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-800 cursor-pointer"><input type="checkbox" id="account-center" class="perm-check" ${center ? 'checked' : ''} onchange="acctToggleCenter(this.checked)"> 中心</label>
+                    <div class="text-[11px] text-text-light mt-1 ml-6">勾選後視為負責全部區域與部門</div>
+                </div>`
+                + box('負責區域', REGION_VALUES, 'data-region', regs) + box('負責部門', PROJECT_VALUES, 'data-project', projs);
+        }
+        // 切換「中心」：勾選＝全選並反灰；取消＝恢復可個別勾選（保留全選狀態供調整）
+        function acctToggleCenter(checked) {
+            if (!acctActive || !(acctActive in acctScopes)) return;
+            acctScopes[acctActive] = { center: !!checked, regions: REGION_VALUES.slice(), projects: PROJECT_VALUES.slice() };
+            acctRenderPanel();
         }
         function acctUpdateScope() {
             if (!acctActive || !(acctActive in acctScopes)) return;
             const panel = document.getElementById('account-scope-panel');
+            const centerBox = document.getElementById('account-center');
+            if (centerBox && centerBox.checked) {
+                acctScopes[acctActive] = { center: true, regions: REGION_VALUES.slice(), projects: PROJECT_VALUES.slice() };
+                return;
+            }
             acctScopes[acctActive] = {
                 regions: Array.from(panel.querySelectorAll('input[data-region]:checked')).map(c => c.value),
                 projects: Array.from(panel.querySelectorAll('input[data-project]:checked')).map(c => c.value),
@@ -1192,7 +1209,7 @@
                 const rs = acctScopes[role];
                 if (!rs.regions.length) return { error: `請為角色「${role}」選擇負責區域` };
                 if (!rs.projects.length) return { error: `請為角色「${role}」選擇負責部門` };
-                scopes.push({ role, regions: rs.regions, projects: rs.projects });
+                scopes.push(rs.center ? { role, center: true, regions: rs.regions, projects: rs.projects } : { role, regions: rs.regions, projects: rs.projects });
             }
             return { scopes };
         }
