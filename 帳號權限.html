@@ -79,11 +79,27 @@
                         <div class="w-full sm:w-[150px]">
                             <select id="filter-dept" onchange="applyAccountFilter()" class="ui-select">
                                 <option value="all" selected>全部部門</option>
-                                <option value="RD">研發部 (RD)</option>
-                                <option value="HR">人資部 (HR)</option>
-                                <option value="IA1">內稽部 (IA1)</option>
-                                <option value="FIN">財務部 (FIN)</option>
-                                <option value="MKT">行銷部 (MKT)</option>
+                                <option value="BOSS">BOSS</option>
+                                <option value="GMO">GMO</option>
+                                <option value="CO">CO</option>
+                                <option value="私帳項目">私帳項目</option>
+                                <option value="BU1">BU1</option>
+                                <option value="BU1-OP1">BU1-OP1</option>
+                                <option value="BU1-BUZ">BU1-BUZ</option>
+                                <option value="BU1-HR">BU1-HR</option>
+                                <option value="BU1-AD">BU1-AD</option>
+                                <option value="BU2-OP">BU2-OP</option>
+                                <option value="BU2-BUZ">BU2-BUZ</option>
+                                <option value="BU4">BU4</option>
+                                <option value="CTR">CTR</option>
+                                <option value="RDC">RDC</option>
+                                <option value="NOC">NOC</option>
+                                <option value="PMO">PMO</option>
+                                <option value="FAC">FAC</option>
+                                <option value="HRC">HRC</option>
+                                <option value="LGL">LGL</option>
+                                <option value="IA">IA</option>
+                                <option value="Boldplay">Boldplay</option>
                             </select>
                         </div>
                         <div class="flex items-center gap-2 w-full sm:w-auto">
@@ -105,8 +121,8 @@
                         <thead>
                             <tr>
                                 <th scope="col" class="w-28">事業部</th>
-                                <th scope="col" class="w-20">項目</th>
                                 <th scope="col" class="w-20">部門</th>
+                                <th scope="col" class="w-20">組別</th>
                                 <th scope="col" class="w-48">姓名</th>
                                 <th scope="col" class="min-w-[320px]">權限角色與負責範圍</th>
                                 <th scope="col" class="min-w-[180px]">申請權限範圍</th>
@@ -114,7 +130,7 @@
                             </tr>
                         </thead>
                         <tbody id="account-tbody">
-                            <tr data-region="T1" data-projects="GT">
+                            <tr data-region="T1" data-projects="BU1">
                                 <td><span class="px-2 py-0.5 bg-indigo-50 text-indigo-600 rounded text-xs font-semibold">海外事業部</span></td>
                                 <td><span class="px-2 py-0.5 bg-violet-50 text-violet-600 rounded text-xs font-semibold">GT</span></td>
                                 <td><span class="px-2 py-0.5 bg-gray-100 rounded text-xs font-semibold text-gray-700">HR</span></td>
@@ -128,7 +144,7 @@
                                     </div>
                                 </td>
                             </tr>
-                            <tr data-region="T2" data-projects="GX,GS">
+                            <tr data-region="T2" data-projects="BU2-OP,RDC">
                                 <td><span class="px-2 py-0.5 bg-indigo-50 text-indigo-600 rounded text-xs font-semibold">海外事業部</span></td>
                                 <td><span class="px-2 py-0.5 bg-violet-50 text-violet-600 rounded text-xs font-semibold">GT</span></td>
                                 <td><span class="px-2 py-0.5 bg-gray-100 rounded text-xs font-semibold text-gray-700">RD</span></td>
@@ -142,7 +158,7 @@
                                     </div>
                                 </td>
                             </tr>
-                            <tr data-region="U" data-projects="GT,GF">
+                            <tr data-region="U" data-projects="BU1,NOC">
                                 <td><span class="px-2 py-0.5 bg-indigo-50 text-indigo-600 rounded text-xs font-semibold">國內事業部</span></td>
                                 <td><span class="px-2 py-0.5 bg-violet-50 text-violet-600 rounded text-xs font-semibold">GT</span></td>
                                 <td><span class="px-2 py-0.5 bg-gray-100 rounded text-xs font-semibold text-gray-700">FIN</span></td>
@@ -156,7 +172,7 @@
                                     </div>
                                 </td>
                             </tr>
-                            <tr data-region="T1,T2,U,S" data-projects="GT,GX,GS,GF">
+                            <tr data-region="T1,T2,U,S" data-projects="BU1,BU2-OP,RDC,NOC">
                                 <td><span class="px-2 py-0.5 bg-indigo-50 text-indigo-600 rounded text-xs font-semibold">國內事業部</span></td>
                                 <td><span class="px-2 py-0.5 bg-violet-50 text-violet-600 rounded text-xs font-semibold">GT</span></td>
                                 <td><span class="px-2 py-0.5 bg-gray-100 rounded text-xs font-semibold text-gray-700">OP</span></td>
@@ -405,7 +421,7 @@
                     <div id="editperm-empno" class="ui-input bg-gray-50 text-gray-500 flex items-center"></div>
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-text-muted mb-1.5">套用權限角色與各角色負責範圍 <span class="text-rose-500">*</span><span class="font-normal text-text-light">（左側勾選角色，右側設定該角色的負責區域／項目）</span></label>
+                    <label class="block text-xs font-semibold text-text-muted mb-1.5">套用權限角色與各角色負責範圍 <span class="text-rose-500">*</span><span class="font-normal text-text-light">（左側勾選角色，右側設定該角色的負責區域／部門）</span></label>
                     <div class="grid grid-cols-1 sm:grid-cols-[200px_1fr] border border-gray-200 rounded-lg overflow-hidden">
                         <div id="editperm-role-list" class="sm:border-r border-gray-100 divide-y divide-gray-100 max-h-[340px] overflow-y-auto bg-gray-50/40 custom-scrollbar"></div>
                         <div id="editperm-scope-panel" class="p-4 max-h-[340px] overflow-y-auto custom-scrollbar"></div>
@@ -972,20 +988,20 @@
         /* ============ 新增帳號 彈窗（工號查詢 + 套用權限角色）============ */
         // 員工主檔（示意）：以工號帶出姓名、項目、部門，實際串接後端後改為查詢 API
         const EMPLOYEE_DIRECTORY = {
-            '100001': { name: 'Tony',          project: 'GT', dept: 'RD',  bu: '海外事業部' },
-            '50027': { name: 'Oscar Wright',  project: 'GT', dept: 'RD',  bu: '海外事業部' },
-            '50026': { name: 'Grace Hall',    project: 'GT', dept: 'MKT', bu: '國內事業部' },
-            '50025': { name: 'Leo Turner',    project: 'GT', dept: 'IA1', bu: '國內事業部' },
-            '50024': { name: 'Mia Scott',     project: 'GT', dept: 'HR',  bu: '海外事業部' },
-            '50023': { name: 'Jack Morris',   project: 'GT', dept: 'FIN', bu: '國內事業部' },
-            '50022': { name: 'Ava Bennett',   project: 'GT', dept: 'RD',  bu: '海外事業部' }
+            '100001': { name: 'Tony',          project: 'GT', dept: 'RDC',  bu: '海外事業部' },
+            '50027': { name: 'Oscar Wright',  project: 'GT', dept: 'RDC',  bu: '海外事業部' },
+            '50026': { name: 'Grace Hall',    project: 'GT', dept: 'BU1-BUZ', bu: '國內事業部' },
+            '50025': { name: 'Leo Turner',    project: 'GT', dept: 'IA', bu: '國內事業部' },
+            '50024': { name: 'Mia Scott',     project: 'GT', dept: 'HRC',  bu: '海外事業部' },
+            '50023': { name: 'Jack Morris',   project: 'GT', dept: 'CTR', bu: '國內事業部' },
+            '50022': { name: 'Ava Bennett',   project: 'GT', dept: 'RDC',  bu: '海外事業部' }
         };
 
         let queriedEmployee = null;   // 查詢到的員工資料（含 empno / name / project / dept）
 
         /* ============ 負責區域 / 負責項目：多選下拉 ============ */
         const REGION_VALUES = ['T1', 'T2', 'U', 'J', 'S', 'T1-T2'];
-        const PROJECT_VALUES = ['GT', 'GX', 'GS', 'GF', 'GP'];
+        const PROJECT_VALUES = ['BOSS', 'GMO', 'CO', '私帳項目', 'BU1', 'BU1-OP1', 'BU1-BUZ', 'BU1-HR', 'BU1-AD', 'BU2-OP', 'BU2-BUZ', 'BU4', 'CTR', 'RDC', 'NOC', 'PMO', 'FAC', 'HRC', 'LGL', 'IA', 'Boldplay'];
         // 初始化多選下拉（渲染選項、設定已選、收合面板）；options 未指定時預設為區域
         function msInit(id, selected, options) {
             const sel = new Set(selected || []);
@@ -1053,7 +1069,7 @@
                 return `<div class="border border-gray-200 rounded-lg p-3" data-scope-role="${role}">
                     <div class="text-sm font-semibold text-gray-800 flex items-center gap-2"><span class="w-1.5 h-4 bg-primary rounded-full"></span>${role}</div>
                     ${box('負責區域', REGION_VALUES, 'data-region', regs)}
-                    ${box('負責項目', PROJECT_VALUES, 'data-project', projs)}
+                    ${box('負責部門', PROJECT_VALUES, 'data-project', projs)}
                 </div>`;
             }).join('');
         }
@@ -1079,7 +1095,7 @@
             const rows = scopes.map((s, i) => {
                 const bb = i < scopes.length - 1 ? 'border-b border-gray-100' : '';
                 return `
-                    <div class="flex items-start py-2 ${bb}"><span class="px-2 py-0.5 bg-gray-100 text-gray-700 rounded text-xs font-semibold whitespace-nowrap">${s.role}</span></div>
+                    <div class="flex flex-wrap items-start gap-1 py-2 ${bb}"><span class="px-2 py-0.5 bg-gray-100 text-gray-700 rounded text-xs font-semibold whitespace-nowrap">${s.role}</span>${s.center ? '<span class="px-2 py-0.5 bg-purple-50 text-purple-600 rounded text-xs font-semibold whitespace-nowrap">中心</span>' : ''}</div>
                     <div class="flex items-start gap-1.5 py-2 ${bb}"><span class="text-[11px] text-gray-400 shrink-0 pt-0.5">區域</span>${tags(s.regions, 'bg-teal-50 text-teal-600')}</div>
                     <div class="flex items-start gap-1.5 py-2 ${bb}"><span class="text-[11px] text-gray-400 shrink-0 pt-0.5">部門</span>${tags(s.projects, 'bg-sky-50 text-sky-600')}</div>`;
             }).join('');
@@ -1114,7 +1130,7 @@
             for (const role of roleNames) {
                 const rs = map[role] || { regions: [], projects: [] };
                 if (!rs.regions.length) return { error: `請為角色「${role}」選擇負責區域` };
-                if (!rs.projects.length) return { error: `請為角色「${role}」選擇負責項目` };
+                if (!rs.projects.length) return { error: `請為角色「${role}」選擇負責部門` };
                 scopes.push({ role, regions: rs.regions, projects: rs.projects });
             }
             return { scopes };
@@ -1347,7 +1363,7 @@
             let scopes = [];
             try { scopes = JSON.parse(editPermRow.dataset.roleScopes || '[]'); } catch (e) { scopes = []; }
             epRoles = {};
-            scopes.forEach(s => epRoles[s.role] = { regions: (s.regions || []).slice(), projects: (s.projects || []).slice() });
+            scopes.forEach(s => epRoles[s.role] = { center: !!s.center, regions: (s.regions || []).slice(), projects: (s.projects || []).slice() });
             epActive = scopes.length ? scopes[0].role : null;
             epRenderList();
             epRenderPanel();
@@ -1368,24 +1384,43 @@
         function epRenderPanel() {
             const panel = document.getElementById('editperm-scope-panel');
             if (!epActive || !(epActive in epRoles)) {
-                panel.innerHTML = '<div class="text-sm text-text-light py-12 text-center">請於左側勾選並點選角色，<br>設定其負責區域／負責項目</div>';
+                panel.innerHTML = '<div class="text-sm text-text-light py-12 text-center">請於左側勾選並點選角色，<br>設定其負責區域／負責部門</div>';
                 return;
             }
-            const rs = epRoles[epActive]; const regs = new Set(rs.regions || []); const projs = new Set(rs.projects || []);
+            const rs = epRoles[epActive]; const center = !!rs.center;
+            const regs = new Set(rs.regions || []); const projs = new Set(rs.projects || []);
+            // 勾選「中心」時：負責區域／部門全部勾選並反灰（視為全選，不可個別調整）
             const box = (label, list, attr, chosen) => `<div class="mb-4">
-                    <div class="text-xs font-semibold text-text-muted mb-1.5">${label} <span class="text-rose-500">*</span></div>
-                    <div class="flex flex-wrap gap-x-4 gap-y-1.5">${list.map(v => `<label class="flex items-center gap-1.5 text-sm text-gray-700"><input type="checkbox" class="perm-check" ${attr} value="${v}" ${chosen.has(v) ? 'checked' : ''} onchange="epUpdateScope()"> ${v}</label>`).join('')}</div>
+                    <div class="text-xs font-semibold text-text-muted mb-1.5">${label} <span class="text-rose-500">*</span>${center ? '<span class="font-normal text-text-light ml-1">（中心：全選）</span>' : ''}</div>
+                    <div class="flex flex-wrap gap-x-4 gap-y-1.5 ${center ? 'opacity-50' : ''}">${list.map(v => `<label class="flex items-center gap-1.5 text-sm text-gray-700 ${center ? 'cursor-not-allowed' : ''}"><input type="checkbox" class="perm-check" ${attr} value="${v}" ${center || chosen.has(v) ? 'checked' : ''} ${center ? 'disabled' : ''} onchange="epUpdateScope()"> ${v}</label>`).join('')}</div>
                 </div>`;
             panel.innerHTML = `<div class="text-sm font-semibold text-gray-800 flex items-center gap-2 mb-3"><span class="w-1.5 h-4 bg-primary rounded-full"></span>${epActive}</div>`
-                + box('負責區域', REGION_VALUES, 'data-region', regs) + box('負責項目', PROJECT_VALUES, 'data-project', projs);
+                + `<div class="mb-4 pb-3 border-b border-gray-100">
+                    <label class="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-800 cursor-pointer"><input type="checkbox" id="editperm-center" class="perm-check" ${center ? 'checked' : ''} onchange="epToggleCenter(this.checked)"> 中心</label>
+                    <div class="text-[11px] text-text-light mt-1 ml-6">勾選後視為負責全部區域與部門</div>
+                </div>`
+                + box('負責區域', REGION_VALUES, 'data-region', regs) + box('負責部門', PROJECT_VALUES, 'data-project', projs);
         }
         function epUpdateScope() {
             if (!epActive || !(epActive in epRoles)) return;
             const panel = document.getElementById('editperm-scope-panel');
+            const centerBox = document.getElementById('editperm-center');
+            if (centerBox && centerBox.checked) {
+                epRoles[epActive] = { center: true, regions: REGION_VALUES.slice(), projects: PROJECT_VALUES.slice() };
+                return;
+            }
             epRoles[epActive] = {
                 regions: Array.from(panel.querySelectorAll('input[data-region]:checked')).map(c => c.value),
                 projects: Array.from(panel.querySelectorAll('input[data-project]:checked')).map(c => c.value),
             };
+        }
+        // 切換「中心」：勾選＝全選並反灰；取消＝恢復可個別勾選（保留全選狀態供調整）
+        function epToggleCenter(checked) {
+            if (!epActive || !(epActive in epRoles)) return;
+            epRoles[epActive] = checked
+                ? { center: true, regions: REGION_VALUES.slice(), projects: PROJECT_VALUES.slice() }
+                : { center: false, regions: REGION_VALUES.slice(), projects: PROJECT_VALUES.slice() };
+            epRenderPanel();
         }
         function epToggleRole(role, checked) {
             epUpdateScope();
@@ -1411,13 +1446,13 @@
             for (const role of roleNames) {
                 const rs = epRoles[role];
                 if (!rs.regions.length) { showToast('error', `請為角色「${role}」選擇負責區域`); return; }
-                if (!rs.projects.length) { showToast('error', `請為角色「${role}」選擇負責項目`); return; }
-                scopes.push({ role, regions: rs.regions, projects: rs.projects });
+                if (!rs.projects.length) { showToast('error', `請為角色「${role}」選擇負責部門`); return; }
+                scopes.push(rs.center ? { role, center: true, regions: rs.regions, projects: rs.projects } : { role, regions: rs.regions, projects: rs.projects });
             }
             const empno = editPermRow.children[3].innerText.trim();
             applyRowScopes(editPermRow, scopes);
             closeEditPermModal();
-            showToast('success', `已更新帳號「${empno}」的權限角色與各角色的負責區域／項目（${scopes.map(s => s.role).join('、')}）`);
+            showToast('success', `已更新帳號「${empno}」的權限角色與各角色的負責區域／部門（${scopes.map(s => s.role).join('、')}）`);
         }
 
         // 點背景關閉編輯權限彈窗
@@ -1542,27 +1577,27 @@
         /* ============ 權限異動申請清單 ============ */
         // 一個帳號可套用多個權限角色，每個角色各有負責區域／項目；申請可新增或調整角色
         const PERM_CHANGE_REQUESTS = [
-            { bu: '海外事業部', project: 'GT', dept: 'HR',  empno: '50030', name: 'Ellie Nelson',
-              curScopes: [{ role: '一般員工', regions: ['T1'], projects: ['GT'] }],
-              reqScopes: [{ role: '一般員工', regions: ['T1'], projects: ['GT'], perms: { '考勤管理': '檢視/編輯', '假期管理': '檢視/編輯', '員工假期查詢': '檢視' } }, { role: '區域管理員', regions: ['T1', 'T2'], projects: ['GT', 'GX'], perms: { '員工管理': '檢視/編輯', '考勤管理': '檢視/編輯', '假期管理': '檢視/編輯', '員工假期查詢': '檢視' }, specialOps: ['檢視負責區域項目員工', '檢視下屬員工', '添加新員工', '檢視個人信息', '修改考勤信息'] }] },
-            { bu: '海外事業部', project: 'GT', dept: 'RD',  empno: '50029', name: 'Logan Adams',
-              curScopes: [{ role: '一般員工', regions: ['T2'], projects: ['GX', 'GS'] }],
-              reqScopes: [{ role: '研發主管', regions: ['T2'], projects: ['GX', 'GS', 'GF'] }] },
-            { bu: '國內事業部', project: 'GT', dept: 'FIN', empno: '50028', name: 'Poppy Baker',
-              curScopes: [{ role: '一般員工', regions: ['U'], projects: ['GP'] }, { role: '稽核人員', regions: ['U'], projects: ['GP'] }],
-              reqScopes: [{ role: '一般員工', regions: ['U'], projects: ['GP'] }, { role: '稽核人員', regions: ['U'], projects: ['GP'] }, { role: '財務主管', regions: ['U', 'S'], projects: ['GP', 'GT'] }] },
-            { bu: '國內事業部', project: 'GT', dept: 'IA1', empno: '50026', name: 'Grace Turner',
-              curScopes: [{ role: '稽核人員', regions: ['T1', 'T2'], projects: ['GT', 'GX'] }],
-              reqScopes: [{ role: '稽核主管', regions: ['T1', 'T2', 'U', 'S'], projects: ['GT', 'GX', 'GS', 'GF'] }] },
+            { bu: '海外事業部', project: 'GT', dept: 'HRC',  empno: '50030', name: 'Ellie Nelson',
+              curScopes: [{ role: '一般員工', regions: ['T1'], projects: ['BU1'] }],
+              reqScopes: [{ role: '一般員工', regions: ['T1'], projects: ['BU1'], perms: { '考勤管理': '檢視/編輯', '假期管理': '檢視/編輯', '員工假期查詢': '檢視' } }, { role: '區域管理員', regions: ['T1', 'T2'], projects: ['BU1', 'BU2-OP'], perms: { '員工管理': '檢視/編輯', '考勤管理': '檢視/編輯', '假期管理': '檢視/編輯', '員工假期查詢': '檢視' }, specialOps: ['檢視負責區域項目員工', '檢視下屬員工', '添加新員工', '檢視個人信息', '修改考勤信息'] }] },
+            { bu: '海外事業部', project: 'GT', dept: 'RDC',  empno: '50029', name: 'Logan Adams',
+              curScopes: [{ role: '一般員工', regions: ['T2'], projects: ['BU2-OP', 'RDC'] }],
+              reqScopes: [{ role: '研發主管', regions: ['T2'], projects: ['BU2-OP', 'RDC', 'NOC'] }] },
+            { bu: '國內事業部', project: 'GT', dept: 'CTR', empno: '50028', name: 'Poppy Baker',
+              curScopes: [{ role: '一般員工', regions: ['U'], projects: ['CTR'] }, { role: '稽核人員', regions: ['U'], projects: ['CTR'] }],
+              reqScopes: [{ role: '一般員工', regions: ['U'], projects: ['CTR'] }, { role: '稽核人員', regions: ['U'], projects: ['CTR'] }, { role: '財務主管', regions: ['U', 'S'], projects: ['CTR', 'BU1'] }] },
+            { bu: '國內事業部', project: 'GT', dept: 'IA', empno: '50026', name: 'Grace Turner',
+              curScopes: [{ role: '稽核人員', regions: ['T1', 'T2'], projects: ['BU1', 'BU2-OP'] }],
+              reqScopes: [{ role: '稽核主管', regions: ['T1', 'T2', 'U', 'S'], projects: ['BU1', 'BU2-OP', 'RDC', 'NOC'] }] },
             // 舊角色維持，但申請調整該角色的權限（異動權限）
-            { bu: '海外事業部', project: 'GT', dept: 'RD',  empno: '50031', name: 'Ryan Walker',
-              curScopes: [{ role: '研發主管', regions: ['T1'], projects: ['GT'] }],
-              reqScopes: [{ role: '研發主管', regions: ['T1'], projects: ['GT'],
+            { bu: '海外事業部', project: 'GT', dept: 'RDC',  empno: '50031', name: 'Ryan Walker',
+              curScopes: [{ role: '研發主管', regions: ['T1'], projects: ['BU1'] }],
+              reqScopes: [{ role: '研發主管', regions: ['T1'], projects: ['BU1'],
                 perms: { '員工管理': '檢視/編輯', '薪資管理': '檢視', '資產清單': '檢視', '系統日誌': '檢視' },
                 specialOps: ['檢視負責區域項目員工', '檢視職位信息-基本工資', '檢視薪資單', '修改考勤信息'] }] },
             // 申請人於角色清單中找不到合適角色，故未指定申請角色，改以文字描述異動需求
-            { bu: '國內事業部', project: 'GT', dept: 'FIN', empno: '50027', name: 'Owen Clark',
-              curScopes: [{ role: '一般員工', regions: ['U'], projects: ['GP'] }],
+            { bu: '國內事業部', project: 'GT', dept: 'CTR', empno: '50027', name: 'Owen Clark',
+              curScopes: [{ role: '一般員工', regions: ['U'], projects: ['CTR'] }],
               reqScopes: [],
               note: '角色清單中找不到符合需求的角色，故未指定申請角色，改以文字描述：\n需要「可檢視全公司薪資（唯讀）＋可編輯月初匯率＋檢視資產清單」的權限組合。\n負責區域：U、S；負責項目：GP、GT。\n請協助評估新建對應角色或指派等效權限。' },
         ];

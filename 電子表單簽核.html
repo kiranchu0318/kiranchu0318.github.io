@@ -298,8 +298,8 @@
       // 費用歸屬清單（同步財務設定）
       const COST_ATTR = ['API', 'YL', 'LY', 'KX', 'MP', 'VN', 'V8', 'SY', 'OB', 'Africa365', 'SEO', 'VV', 'OPS', 'Best Winner', 'Boldplay', 'KYTW', '369', 'KYPH', 'GT', '私帳', 'IFG-GLI', 'J-CH', 'Sapay', 'U-CH', 'IM'];
       const reimburseDetail = [
-        { costAttr: 'API', project: 'GT', dept: 'RD', subj3: '辦公費用', subj4: '文具用品', purpose: '辦公室文具採購', currency: 'TWD', amount: '1,200', note: '—' },
-        { costAttr: 'YL', project: 'GT', dept: 'HR', subj3: '辦公費用', subj4: '清潔用品', purpose: '茶水間用品補充', currency: 'TWD', amount: '800', note: '—' },
+        { costAttr: 'API', project: 'GT', dept: 'RDC', subj3: '辦公費用', subj4: '文具用品', purpose: '辦公室文具採購', currency: 'TWD', amount: '1,200', note: '—' },
+        { costAttr: 'YL', project: 'GT', dept: 'HRC', subj3: '辦公費用', subj4: '清潔用品', purpose: '茶水間用品補充', currency: 'TWD', amount: '800', note: '—' },
       ];
       // 匯率：換算成人民幣（CNY per 1 單位）
       const FX_TO_CNY = { TWD: 451.47 / 2000, CNY: 1 };
@@ -403,7 +403,7 @@
       const EXPORT_DIMENSIONS = [
         { key: 'region',  label: '地區',      options: ['D', 'F', 'IM', 'J', 'K', 'M', 'S', 'T1', 'T2', 'T3', 'T4'] },
         { key: 'bu',      label: '事業部/中心', options: ['BU1', 'BU2', 'BU4', 'GT', 'RDC', 'NOC', 'CSC', 'FAC', 'HRC', 'ADC'] },
-        { key: 'dept',    label: '部門',      options: ['行政部', '人事部', '財務部', '研發部', '運維部', '客服部', '法務部', '內審部'] },
+        { key: 'dept',    label: '部門',      options: ['BOSS', 'GMO', 'CO', '私帳項目', 'BU1', 'BU1-OP1', 'BU1-BUZ', 'BU1-HR', 'BU1-AD', 'BU2-OP', 'BU2-BUZ', 'BU4', 'CTR', 'RDC', 'NOC', 'PMO', 'FAC', 'HRC', 'LGL', 'IA', 'Boldplay'] },
         { key: 'team',    label: '組別',      options: ['API', 'YL', 'LY', 'KX', 'SP', 'BUZ', 'BST', 'MIS'] },
         { key: 'company', label: '公司',      options: ['RG', 'LKG', 'KX', 'BOSS'] },
       ];
@@ -426,25 +426,25 @@
       const [batchApproveModal, setBatchApproveModal] = useState(null); // 'leave' | 'timesheet' | 'cancel' | null
 
       const mockLeaveData = [
-        { id: 'L1', project: 'GT', dept: 'RD', empNo: '101372', applyTime: '2026-05-28 10:00:00', name: 'Nick', startDate: '2026-06-01', endDate: '2026-06-02', leaveType: '年假', hours: '16', status: '待我簽核' },
-        { id: 'L2', project: 'GT', dept: 'RD', empNo: '100962', applyTime: '2026-05-29 09:30:00', name: 'Miles', startDate: '2026-06-05', endDate: '2026-06-05', leaveType: '事假', hours: '8', status: '未簽核' },
-        { id: 'L3', project: 'GT', dept: 'RD', empNo: '101436', applyTime: '2026-05-30 11:00:00', name: 'Stella', startDate: '2026-06-10', endDate: '2026-06-10', leaveType: '病假', hours: '4', status: '簽核完成' },
-        { id: 'L4', project: 'GT', dept: 'RD', empNo: '100123', applyTime: '2026-05-31 14:20:00', name: 'Hazel', startDate: '2026-06-15', endDate: '2026-06-16', leaveType: '年假', hours: '16', status: 'CC' },
-        { id: 'L5', project: 'GT', dept: 'RD', empNo: '101372', applyTime: '2026-06-03 16:45:00', name: 'Nick', startDate: '2026-06-01', endDate: '2026-06-01', leaveType: '年假(銷假)', hours: '8', status: '待我簽核' },
+        { id: 'L1', project: 'GT', dept: 'RDC', empNo: '101372', applyTime: '2026-05-28 10:00:00', name: 'Nick', startDate: '2026-06-01', endDate: '2026-06-02', leaveType: '年假', hours: '16', status: '待我簽核' },
+        { id: 'L2', project: 'GT', dept: 'RDC', empNo: '100962', applyTime: '2026-05-29 09:30:00', name: 'Miles', startDate: '2026-06-05', endDate: '2026-06-05', leaveType: '事假', hours: '8', status: '未簽核' },
+        { id: 'L3', project: 'GT', dept: 'RDC', empNo: '101436', applyTime: '2026-05-30 11:00:00', name: 'Stella', startDate: '2026-06-10', endDate: '2026-06-10', leaveType: '病假', hours: '4', status: '簽核完成' },
+        { id: 'L4', project: 'GT', dept: 'RDC', empNo: '100123', applyTime: '2026-05-31 14:20:00', name: 'Hazel', startDate: '2026-06-15', endDate: '2026-06-16', leaveType: '年假', hours: '16', status: 'CC' },
+        { id: 'L5', project: 'GT', dept: 'RDC', empNo: '101372', applyTime: '2026-06-03 16:45:00', name: 'Nick', startDate: '2026-06-01', endDate: '2026-06-01', leaveType: '年假(銷假)', hours: '8', status: '待我簽核' },
       ];
 
       const mockTimesheetData = [
-        { id: 'T1', project: 'GT', dept: 'RD', empNo: '100344', submitDate: '2026-05-28', clockTime: '2026-05-27 08:55:00', period: '上班', type: '忘記打卡', status: '待我簽核' },
-        { id: 'T2', project: 'GT', dept: 'RD', empNo: '101436', submitDate: '2026-05-29', clockTime: '2026-05-28 18:05:00', period: '下班', type: '忘記打卡', status: '未簽核' },
-        { id: 'T3', project: 'GT', dept: 'RD', empNo: '100960', submitDate: '2026-05-30', clockTime: '2026-05-29 09:00:00', period: '上班', type: '公出', status: '簽核完成' },
-        { id: 'T4', project: 'GT', dept: 'RD', empNo: '100570', submitDate: '2026-05-31', clockTime: '2026-05-30 18:30:00', period: '下班', type: '公出', status: 'CC' },
+        { id: 'T1', project: 'GT', dept: 'RDC', empNo: '100344', submitDate: '2026-05-28', clockTime: '2026-05-27 08:55:00', period: '上班', type: '忘記打卡', status: '待我簽核' },
+        { id: 'T2', project: 'GT', dept: 'RDC', empNo: '101436', submitDate: '2026-05-29', clockTime: '2026-05-28 18:05:00', period: '下班', type: '忘記打卡', status: '未簽核' },
+        { id: 'T3', project: 'GT', dept: 'RDC', empNo: '100960', submitDate: '2026-05-30', clockTime: '2026-05-29 09:00:00', period: '上班', type: '公出', status: '簽核完成' },
+        { id: 'T4', project: 'GT', dept: 'RDC', empNo: '100570', submitDate: '2026-05-31', clockTime: '2026-05-30 18:30:00', period: '下班', type: '公出', status: 'CC' },
       ];
 
       // 銷假簽核：假單已完成後申請銷假，需主管簽核
       const mockCancelData = [
-        { id: 'CL1', project: 'GT', dept: 'RD', empNo: '101372', applyTime: '2026-06-05 09:10:00', name: 'Nick', leaveType: '年假', startDate: '2026-06-01', endDate: '2026-06-02', hours: '16', reason: '行程取消，原假期不需請', status: '待我簽核' },
-        { id: 'CL2', project: 'GT', dept: 'RD', empNo: '101436', applyTime: '2026-06-06 14:00:00', name: 'Stella', leaveType: '病假', startDate: '2026-06-10', endDate: '2026-06-10', hours: '4', reason: '已康復，提前返崗', status: '未簽核' },
-        { id: 'CL3', project: 'GT', dept: 'RD', empNo: '100962', applyTime: '2026-06-02 11:30:00', name: 'Miles', leaveType: '事假', startDate: '2026-05-28', endDate: '2026-05-28', hours: '8', reason: '私事已處理完畢', status: '簽核完成' },
+        { id: 'CL1', project: 'GT', dept: 'RDC', empNo: '101372', applyTime: '2026-06-05 09:10:00', name: 'Nick', leaveType: '年假', startDate: '2026-06-01', endDate: '2026-06-02', hours: '16', reason: '行程取消，原假期不需請', status: '待我簽核' },
+        { id: 'CL2', project: 'GT', dept: 'RDC', empNo: '101436', applyTime: '2026-06-06 14:00:00', name: 'Stella', leaveType: '病假', startDate: '2026-06-10', endDate: '2026-06-10', hours: '4', reason: '已康復，提前返崗', status: '未簽核' },
+        { id: 'CL3', project: 'GT', dept: 'RDC', empNo: '100962', applyTime: '2026-06-02 11:30:00', name: 'Miles', leaveType: '事假', startDate: '2026-05-28', endDate: '2026-05-28', hours: '8', reason: '私事已處理完畢', status: '簽核完成' },
       ];
 
       // 過濾出「需要審批」的資料，供全選功能使用（請假以篩選後的清單為準，定義於 selectedFilters 之後）
@@ -485,7 +485,7 @@
       const ltFilterConfigs = [
         { id: 'ltStatus', label: '狀態', type: 'multi', options: ['未簽核', '待我簽核', '簽核中(7)', '簽核完成', '撤回', '駁回', 'CC', '待補件'] },
         { id: 'ltProject', label: '項目', type: 'multi', options: ['GT'] },
-        { id: 'ltDept', label: '部門', type: 'multi', options: ['API', 'RD'] },
+        { id: 'ltDept', label: '部門', type: 'multi', options: ['BOSS', 'GMO', 'CO', '私帳項目', 'BU1', 'BU1-OP1', 'BU1-BUZ', 'BU1-HR', 'BU1-AD', 'BU2-OP', 'BU2-BUZ', 'BU4', 'CTR', 'RDC', 'NOC', 'PMO', 'FAC', 'HRC', 'LGL', 'IA', 'Boldplay'] },
       ];
 
       // 電子表單簽核：當關簽核（待我簽核）／其他單據 分頁
@@ -743,24 +743,24 @@
       const mockData = [
         ...storedApps,
         // 作廢申請單 demo（參照 已申請.html 的 T-VOID-Nick-261203-01，作廢 PU-THQ-000001）
-        { oa: '行政', location: 'THQ', type: 'VOID', docNo: 'T-VOID-Nick-261203-01', label: 'T-VOID-Nick-261203-01(作廢PU-THQ-000001)', applicant: 'Nick', signature: 'Nick', project: 'GT', dept: 'RD', amounts: ['TWD 2,000', 'CNY 451.47'], date: '2026-12-03 09:30:00', approver: 'James', refNo: '-', status: '待我簽核', isGreen: false, workStatus: '未派工',
+        { oa: '行政', location: 'THQ', type: 'VOID', docNo: 'T-VOID-Nick-261203-01', label: 'T-VOID-Nick-261203-01(作廢PU-THQ-000001)', applicant: 'Nick', signature: 'Nick', project: 'GT', dept: 'RDC', amounts: ['TWD 2,000', 'CNY 451.47'], date: '2026-12-03 09:30:00', approver: 'James', refNo: '-', status: '待我簽核', isGreen: false, workStatus: '未派工',
           voidInfo: { origDocNo: 'PU-THQ-000001', origLabel: 'PU-THQ-000001_請購', origType: '請購申請單(PU)', origDate: '2026-04-25', origAmount: 'TWD 2,000', origAmountCny: 'CNY 451.47', origApplicant: 'Nick', reason: '供應商無法如期交貨，改由其他請購單重新申請。', files: [{ name: '供應商延遲交貨通知.pdf', size: '150 KB' }] } },
         // 審批權限異動申請 demo（參照 申請.html 審批權限異動申請：異動對象、目前已附加的審批角色、申請新增／刪除角色與分組維度）
-        { oa: '行政', location: 'THQ', type: 'AP', docNo: 'AP-THQ-000001', label: 'AP-THQ-000001_審批權限異動申請', applicant: 'Nick', signature: 'Nick', project: 'GT', dept: 'RD', amounts: ['-'], date: '2026-12-07 10:20:00', approver: 'James', refNo: '-', status: '待我簽核', isGreen: false, workStatus: '未派工',
+        { oa: '行政', location: 'THQ', type: 'AP', docNo: 'AP-THQ-000001', label: 'AP-THQ-000001_審批權限異動申請', applicant: 'Nick', signature: 'Nick', project: 'GT', dept: 'RDC', amounts: ['-'], date: '2026-12-07 10:20:00', approver: 'James', refNo: '-', status: '待我簽核', isGreen: false, workStatus: '未派工',
           apInfo: { subject: '兼任財務主管之審批權限異動', target: 'Nick（100064）', targetDept: 'RD',
             currentRoles: [{ role: '財務人員', type: '公司', group: 'KX' }, { role: '人事專員', type: '地區', group: '台灣' }],
             changes: [{ chg: '新增', role: '財務主管', type: '公司', group: 'KX' }, { chg: '新增', role: '部門主管', type: '部門', group: '財務部' }, { chg: '刪除', role: '人事專員', type: '地區', group: '台灣' }],
             reason: '自 2026-12-15 起兼任 KX 公司財務主管，需審批 KX 公司財務類單據及財務部部門單據；\n原台灣地區人事專員職務已移交，申請移除該審批角色。',
             files: [{ name: '職務調整公告_202612.pdf', size: '182 KB' }] } },
         // 系統帳號權限異動申請 demo（參照 申請.html 系統帳號權限異動申請：異動帳號、目前套用角色、新增／調整角色＋追加頁面權限與特殊操作）
-        { oa: '行政', location: 'THQ', type: 'SAP', docNo: 'SAP-THQ-000001', label: 'SAP-THQ-000001_系統帳號權限異動申請', applicant: 'Nick', signature: 'Nick', project: 'GT', dept: 'RD', amounts: ['-'], date: '2026-12-08 09:45:00', approver: 'James', refNo: '-', status: '待我簽核', isGreen: false, workStatus: '未派工',
-          sapInfo: { subject: 'Ryan Walker 系統帳號權限異動', account: { name: 'Ryan Walker', empno: '50031', bu: '海外事業部', project: 'GT', dept: 'RD' },
-            curScopes: [{ role: '研發主管', regions: ['T1'], projects: ['GT'], forms: ['行政', 'PMO'], perms: [['我的申請', '編輯'], ['員工管理', '檢視'], ['考勤管理', '編輯'], ['假期管理', '編輯'], ['資產清單', '檢視']] }],
+        { oa: '行政', location: 'THQ', type: 'SAP', docNo: 'SAP-THQ-000001', label: 'SAP-THQ-000001_系統帳號權限異動申請', applicant: 'Nick', signature: 'Nick', project: 'GT', dept: 'RDC', amounts: ['-'], date: '2026-12-08 09:45:00', approver: 'James', refNo: '-', status: '待我簽核', isGreen: false, workStatus: '未派工',
+          sapInfo: { subject: 'Ryan Walker 系統帳號權限異動', account: { name: 'Ryan Walker', empno: '50031', bu: '海外事業部', project: 'GT', dept: 'RDC' },
+            curScopes: [{ role: '研發主管', regions: ['T1'], projects: ['BU1'], forms: ['行政', 'PMO'], perms: [['我的申請', '編輯'], ['員工管理', '檢視'], ['考勤管理', '編輯'], ['假期管理', '編輯'], ['資產清單', '檢視']] }],
             changes: [
-              { type: '調整角色', role: '研發主管', regions: ['T1', 'T2'], projects: ['GT', 'GX'], forms: ['行政', 'PMO'],
+              { type: '調整角色', role: '研發主管', regions: ['T1', 'T2'], projects: ['BU1', 'BU2-OP'], forms: ['行政', 'PMO'],
                 rolePerms: [['我的申請', '編輯'], ['員工管理', '檢視'], ['考勤管理', '編輯'], ['假期管理', '編輯'], ['資產清單', '檢視']],
                 extra: [{ page: '員工管理', level: '編輯', ops: ['檢視負責區域項目員工', '檢視職位信息-基本工資', '檢視薪資單', '修改考勤信息'] }, { page: '薪資管理', level: '檢視', ops: [] }] },
-              { type: '新增角色', role: '稽核人員', regions: ['T1'], projects: ['GT'], forms: [],
+              { type: '新增角色', role: '稽核人員', regions: ['T1'], projects: ['BU1'], forms: [],
                 rolePerms: [['員工管理', '檢視'], ['考勤管理', '檢視'], ['假期管理', '檢視'], ['系統日誌', '檢視']], extra: [] }
             ],
             note: '',
@@ -780,8 +780,8 @@
         { oa: '財務', location: 'THQ', type: 'C',  docNo: 'C-THQ-000001',  label: 'C-THQ-000001_辦公室用品費用報銷(有B單)', applicant: 'Oliver', signature: 'Oliver', amounts: ['TWD 2,000', 'CNY 451.47'],          date: '2026-04-26 19:00:45', approver: 'James', refNo: '-', status: '待我簽核', isGreen: false, workStatus: '未派工' },
         { oa: '財務', location: 'THQ', type: 'C',  docNo: 'C-THQ-000002',  applicant: 'Dev', signature: 'Dev', amounts: ['TWD 3,500', 'CNY 789.25'],          date: '2026-05-18 10:22:30', approver: 'James', refNo: '-', status: '待我簽核', isGreen: false, workStatus: '處理中' },
         { oa: '行政', location: 'THQ', type: 'PU', docNo: 'PU-THQ-000001', applicant: 'Oliver', signature: 'Oliver', amounts: ['TWD 2,000', 'CNY 451.47'],          date: '2026-04-25 19:00:45', approver: 'James', refNo: '-', status: '簽核完成', isGreen: true, workStatus: '已完成' },
-        { oa: '行政', location: 'THQ', type: 'HR', docNo: 'HR_THQ-000008', label: 'HR_THQ-000008_人員帳號異動申請_Young D', applicant: 'Young D', signature: 'Young D', project: 'GT', dept: 'RD', amounts: ['-'], date: '2026-11-30 09:30:00', approver: 'Robin L', refNo: '-', status: '駁回', isGreen: false, workStatus: '未派工' },
-        { oa: '行政', location: 'THQ', type: 'CV', docNo: 'CV-THQ-000001', label: 'CV-THQ-000001_CCTV調閱', applicant: 'Nick', signature: 'Nick', project: 'GT', dept: 'RD', amounts: ['-'], date: '2026-06-16 11:05:00', approver: 'James', refNo: '-', status: '待我簽核', isGreen: false, workStatus: '未派工' },
+        { oa: '行政', location: 'THQ', type: 'HR', docNo: 'HR_THQ-000008', label: 'HR_THQ-000008_人員帳號異動申請_Young D', applicant: 'Young D', signature: 'Young D', project: 'GT', dept: 'RDC', amounts: ['-'], date: '2026-11-30 09:30:00', approver: 'Robin L', refNo: '-', status: '駁回', isGreen: false, workStatus: '未派工' },
+        { oa: '行政', location: 'THQ', type: 'CV', docNo: 'CV-THQ-000001', label: 'CV-THQ-000001_CCTV調閱', applicant: 'Nick', signature: 'Nick', project: 'GT', dept: 'RDC', amounts: ['-'], date: '2026-06-16 11:05:00', approver: 'James', refNo: '-', status: '待我簽核', isGreen: false, workStatus: '未派工' },
       ];
 
       // 人員帳號異動類單據內容（欄位比照 eam1 / eam2 圖檔）
@@ -875,7 +875,7 @@
           user: 'Nick（101372）',
           region: 'THQ',
           bu: '研發事業部 (RD BU)',
-          dept: 'RD',
+          dept: 'RDC',
           team: 'API',
           // CCTV 調閱申請資料（欄位比照 申請.html CCTV調閱 (CV) 彈窗）
           dateStart: '2026-06-14',
@@ -1982,10 +1982,10 @@
                             </thead>
                             <tbody className="divide-y divide-gray-100 font-medium">
                               {[
-                                { chg: '編輯', role: '人資主管', regions: ['T1'], projects: ['GT'], forms: ['HR', '行政'], perms: ['員工管理 檢視→編輯', '薪資管理 +檢視', '員工假期查詢 +檢視'] },
-                                { chg: '不變動', role: '稽核人員', regions: ['T2', 'U'], projects: ['GX', 'GS'], forms: [], perms: [] },
-                                { chg: '新增', role: '', regions: ['U', 'S'], projects: ['GP', 'GT'], forms: ['財務'], perms: ['月初匯率管理 檢視/編輯', '財務設定 檢視', '薪資管理 檢視', '資產清單 檢視'] },
-                                { chg: '刪除', role: '一般員工', regions: ['T1'], projects: ['GT'], forms: ['行政'], perms: [] },
+                                { chg: '編輯', role: '人資主管', regions: ['T1'], projects: ['BU1'], forms: ['HR', '行政'], perms: ['員工管理 檢視→編輯', '薪資管理 +檢視', '員工假期查詢 +檢視'] },
+                                { chg: '不變動', role: '稽核人員', regions: ['T2', 'U'], projects: ['BU2-OP', 'RDC'], forms: [], perms: [] },
+                                { chg: '新增', role: '', regions: ['U', 'S'], projects: ['CTR', 'BU1'], forms: ['財務'], perms: ['月初匯率管理 檢視/編輯', '財務設定 檢視', '薪資管理 檢視', '資產清單 檢視'] },
+                                { chg: '刪除', role: '一般員工', regions: ['T1'], projects: ['BU1'], forms: ['行政'], perms: [] },
                               ].map((r, i) => (
                                 <tr key={i} className={r.chg === '刪除' ? 'opacity-60' : ''}>
                                   <td className="px-3 py-2 text-center align-top"><span className={`ui-badge ${r.chg === '刪除' ? 'ui-badge-danger' : r.chg === '新增' ? 'ui-badge-success' : r.chg === '編輯' ? 'ui-badge-info' : 'ui-badge-gray'}`}>{r.chg}</span></td>
@@ -2340,8 +2340,8 @@
                               </thead>
                               <tbody className="divide-y divide-gray-100">
                                 {[
-                                  { dept: 'RD', subj3: '辦公費用', subj4: '文具用品', purpose: '辦公室文具採購', amount: '1,200', note: '—' },
-                                  { dept: 'HR', subj3: '辦公費用', subj4: '清潔用品', purpose: '茶水間用品補充', amount: '800', note: '—' },
+                                  { dept: 'RDC', subj3: '辦公費用', subj4: '文具用品', purpose: '辦公室文具採購', amount: '1,200', note: '—' },
+                                  { dept: 'HRC', subj3: '辦公費用', subj4: '清潔用品', purpose: '茶水間用品補充', amount: '800', note: '—' },
                                 ].map((r, i) => (
                                   <tr key={i}>
                                     <td className="px-3 py-1.5">

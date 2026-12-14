@@ -64,11 +64,27 @@
                     <label class="block text-xs font-semibold text-text-muted mb-1.5">部門</label>
                     <select id="f-dept" onchange="renderTable()" class="ui-select">
                         <option value="all">全部部門</option>
-                        <option>前端架構組</option>
-                        <option>後端開發組</option>
-                        <option>客戶成功部</option>
-                        <option>華南區銷售</option>
-                        <option>會計組</option>
+                        <option value="BOSS">BOSS</option>
+                        <option value="GMO">GMO</option>
+                        <option value="CO">CO</option>
+                        <option value="私帳項目">私帳項目</option>
+                        <option value="BU1">BU1</option>
+                        <option value="BU1-OP1">BU1-OP1</option>
+                        <option value="BU1-BUZ">BU1-BUZ</option>
+                        <option value="BU1-HR">BU1-HR</option>
+                        <option value="BU1-AD">BU1-AD</option>
+                        <option value="BU2-OP">BU2-OP</option>
+                        <option value="BU2-BUZ">BU2-BUZ</option>
+                        <option value="BU4">BU4</option>
+                        <option value="CTR">CTR</option>
+                        <option value="RDC">RDC</option>
+                        <option value="NOC">NOC</option>
+                        <option value="PMO">PMO</option>
+                        <option value="FAC">FAC</option>
+                        <option value="HRC">HRC</option>
+                        <option value="LGL">LGL</option>
+                        <option value="IA">IA</option>
+                        <option value="Boldplay">Boldplay</option>
                     </select>
                 </div>
                 <div>
@@ -131,17 +147,17 @@
     <script>
         // 員工假期額度（工號 / 姓名 / 事業部 / 部門 / 假別 / 給假 / 已用 / 到期日）
         const rows = [
-            { id: 'EMP001', region: 'TW', name: 'Logan',   bu: '研發事業部 (RD BU)',   dept: '前端架構組', type: '特休', grant: 120, used: 40, start: '2026-01-01', due: '2026-12-31' },
-            { id: 'EMP001', region: 'TW', name: 'Logan',   bu: '研發事業部 (RD BU)',   dept: '前端架構組', type: '病假', grant: 240, used: 16, start: '2026-01-01', due: '2026-12-31' },
-            { id: 'EMP001', region: 'TW', name: 'Logan',   bu: '研發事業部 (RD BU)',   dept: '前端架構組', type: '補休', grant: 24,  used: 8,  start: '2026-04-01', due: '2026-09-30' },
-            { id: 'EMP042', region: 'US', name: 'Jackson', bu: '營運中心 (Ops)',       dept: '客戶成功部', type: '特休', grant: 96,  used: 88, start: '2026-01-01', due: '2026-12-31' },
-            { id: 'EMP042', region: 'US', name: 'Jackson', bu: '營運中心 (Ops)',       dept: '客戶成功部', type: '事假', grant: 56,  used: 0,  start: '2026-01-01', due: '2026-12-31' },
-            { id: 'EMP089', region: 'JP', name: 'Levi',    bu: '業務行銷部 (Sales)',   dept: '華南區銷售', type: '特休', grant: 80,  used: 24, start: '2026-01-01', due: '2026-12-31' },
-            { id: 'EMP089', region: 'JP', name: 'Levi',    bu: '業務行銷部 (Sales)',   dept: '華南區銷售', type: '婚假', grant: 64,  used: 64, start: '2026-02-15', due: '2026-08-15' },
-            { id: 'EMP156', region: 'TW', name: 'Mia',     bu: '研發事業部 (RD BU)',   dept: '後端開發組', type: '特休', grant: 112, used: 12, start: '2026-01-01', due: '2026-12-31' },
-            { id: 'EMP156', region: 'TW', name: 'Mia',     bu: '研發事業部 (RD BU)',   dept: '後端開發組', type: '喪假', grant: 24,  used: 0,  start: '2026-01-01', due: '2026-12-31' },
-            { id: 'EMP201', region: 'TW', name: 'Luna',    bu: '財務行政部 (Finance)', dept: '會計組',     type: '特休', grant: 144, used: 96, start: '2026-01-01', due: '2026-12-31' },
-            { id: 'EMP201', region: 'TW', name: 'Luna',    bu: '財務行政部 (Finance)', dept: '會計組',     type: '補休', grant: 16,  used: 4,  start: '2026-05-01', due: '2026-10-31' }
+            { id: 'EMP001', region: 'TW', name: 'Logan',   bu: '研發事業部 (RD BU)',   dept: 'RDC', type: '特休', grant: 120, used: 40, start: '2026-01-01', due: '2026-12-31' },
+            { id: 'EMP001', region: 'TW', name: 'Logan',   bu: '研發事業部 (RD BU)',   dept: 'RDC', type: '病假', grant: 240, used: 16, start: '2026-01-01', due: '2026-12-31' },
+            { id: 'EMP001', region: 'TW', name: 'Logan',   bu: '研發事業部 (RD BU)',   dept: 'RDC', type: '補休', grant: 24,  used: 8,  start: '2026-04-01', due: '2026-09-30' },
+            { id: 'EMP042', region: 'US', name: 'Jackson', bu: '營運中心 (Ops)',       dept: 'BU1-OP1', type: '特休', grant: 96,  used: 88, start: '2026-01-01', due: '2026-12-31' },
+            { id: 'EMP042', region: 'US', name: 'Jackson', bu: '營運中心 (Ops)',       dept: 'BU1-OP1', type: '事假', grant: 56,  used: 0,  start: '2026-01-01', due: '2026-12-31' },
+            { id: 'EMP089', region: 'JP', name: 'Levi',    bu: '業務行銷部 (Sales)',   dept: 'BU1-BUZ', type: '特休', grant: 80,  used: 24, start: '2026-01-01', due: '2026-12-31' },
+            { id: 'EMP089', region: 'JP', name: 'Levi',    bu: '業務行銷部 (Sales)',   dept: 'BU1-BUZ', type: '婚假', grant: 64,  used: 64, start: '2026-02-15', due: '2026-08-15' },
+            { id: 'EMP156', region: 'TW', name: 'Mia',     bu: '研發事業部 (RD BU)',   dept: 'NOC', type: '特休', grant: 112, used: 12, start: '2026-01-01', due: '2026-12-31' },
+            { id: 'EMP156', region: 'TW', name: 'Mia',     bu: '研發事業部 (RD BU)',   dept: 'NOC', type: '喪假', grant: 24,  used: 0,  start: '2026-01-01', due: '2026-12-31' },
+            { id: 'EMP201', region: 'TW', name: 'Luna',    bu: '財務行政部 (Finance)', dept: 'CTR',     type: '特休', grant: 144, used: 96, start: '2026-01-01', due: '2026-12-31' },
+            { id: 'EMP201', region: 'TW', name: 'Luna',    bu: '財務行政部 (Finance)', dept: 'CTR',     type: '補休', grant: 16,  used: 4,  start: '2026-05-01', due: '2026-10-31' }
         ];
 
         const typeBadge = (t) => {

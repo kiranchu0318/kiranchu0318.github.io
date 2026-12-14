@@ -63,7 +63,7 @@
                                 <i class="fa-solid fa-folder text-amber-400"></i>
                                 <h2 id="folder-title" class="text-lg font-bold text-gray-900 truncate"></h2>
                                 <span id="folder-region-badge" class="ui-badge ui-badge-info shrink-0"></span>
-                                <span id="folder-dept-badge" class="ui-badge ui-badge-purple shrink-0"></span>
+                                <span id="folder-dept-badge" class="flex flex-wrap gap-1 shrink-0"></span>
                             </div>
                             <p id="folder-perm" class="text-xs text-gray-400 mt-0.5"></p>
                         </div>
@@ -100,8 +100,8 @@
     </div>
 
     <!-- ============ 新增 / 編輯 資料夾 彈窗（地區 + 部門） ============ -->
-    <div id="folder-modal" class="fixed inset-0 bg-black/40 z-50 flex justify-center items-center hidden p-4">
-        <div class="bg-white rounded-2xl shadow-modal w-full max-w-md overflow-hidden">
+    <div id="folder-modal" class="fixed inset-0 bg-black/40 z-50 flex justify-center items-start overflow-y-auto hidden p-4">
+        <div class="bg-white rounded-2xl shadow-modal w-full max-w-xl my-auto">
             <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
                 <h3 id="folder-modal-title" class="text-base font-bold text-gray-900">新增資料夾</h3>
                 <button onclick="closeFolderModal()" class="text-gray-400 hover:text-gray-600 w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors"><i class="fa-solid fa-xmark"></i></button>
@@ -117,12 +117,23 @@
                     <p class="text-xs text-gray-400 mt-1.5">僅所選地區的員工可檢視此資料夾的文件；選「全區」則不限地區。</p>
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-text-muted mb-1.5">指向部門 <span class="text-rose-500">*</span></label>
-                    <select id="folder-dept" class="ui-select"></select>
-                    <p class="text-xs text-gray-400 mt-1.5">僅所選部門的員工可檢視此資料夾的文件；選「全部部門」則不限部門。地區與部門須同時符合才可檢視。</p>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="block text-xs font-semibold text-text-muted">指向部門 <span class="text-rose-500">*</span> <span class="font-normal text-gray-400">（可複選）</span></label>
+                        <span class="flex gap-3 text-xs"><button type="button" onclick="deptAll(true)" class="text-primary hover:underline">全選</button><button type="button" onclick="deptAll(false)" class="text-gray-500 hover:underline">清除</button></span>
+                    </div>
+                    <!-- 指向部門：可輸入搜尋的多選下拉（比照 人事文件庫.html） -->
+                    <div id="dept-combo" class="relative">
+                        <div onclick="deptOpen()" class="ui-input !h-auto min-h-[38px] flex flex-wrap items-center gap-1.5 !py-1.5 cursor-text pr-8">
+                            <span id="dept-chips" class="contents"></span>
+                            <input id="dept-search" type="text" autocomplete="off" placeholder="輸入部門名稱搜尋" oninput="deptRenderDrop(true)" onkeydown="deptKey(event)" onfocus="deptOpen()" class="flex-1 min-w-[80px] border-0 outline-none bg-transparent text-sm p-0">
+                            <i class="fa-solid fa-chevron-down text-[11px] text-gray-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        </div>
+                        <div id="dept-drop" class="absolute left-0 right-0 top-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg z-20 max-h-56 overflow-y-auto py-1 hidden"></div>
+                    </div>
+                    <p class="text-xs text-gray-400 mt-1.5">僅所選部門的員工可檢視此資料夾的文件；全部勾選則不限部門。地區與部門須同時符合才可檢視。</p>
                 </div>
             </div>
-            <div class="flex justify-end gap-2.5 px-6 py-4 bg-gray-50 border-t border-gray-100">
+            <div class="flex justify-end gap-2.5 px-6 py-4 bg-gray-50 rounded-b-2xl border-t border-gray-100">
                 <button onclick="closeFolderModal()" class="ui-btn ui-btn-secondary">取消</button>
                 <button onclick="saveFolder()" class="ui-btn ui-btn-primary">儲存</button>
             </div>
@@ -171,27 +182,30 @@
         const REGIONS = ['全區', 'THQ（台灣總部）', 'T1', 'T2', 'U', 'M', 'S', 'J', 'K', '馬來西亞', '新加坡'];
         // 可指向的部門；「全部部門」= 不限部門
         const ALL_DEPTS = '全部部門';
-        const DEPTS = [ALL_DEPTS, '人資部', '財務部', '研發中心', '行政部', '業務部', '管理部'];
+        const DEPTS = [ALL_DEPTS, 'BOSS', 'GMO', 'CO', '私帳項目', 'BU1', 'BU1-OP1', 'BU1-BUZ', 'BU1-HR', 'BU1-AD', 'BU2-OP', 'BU2-BUZ', 'BU4', 'CTR', 'RDC', 'NOC', 'PMO', 'FAC', 'HRC', 'LGL', 'IA', 'Boldplay'];
+        // 指向部門可複選、至少選一個；全部勾選＝不限部門
+        const DEPT_LIST = DEPTS.filter(d => d !== ALL_DEPTS);
+        const allDepts = depts => !depts || DEPT_LIST.every(d => depts.includes(d));
 
         // 資料夾（每個資料夾綁定一個地區 + 一個部門，內含檔案；兩者須同時符合才可檢視）
         let folders = [
-            { id: 1, name: '公司制度與規範', region: '全區', dept: ALL_DEPTS, files: [
+            { id: 1, name: '公司制度與規範', region: '全區', depts: DEPT_LIST.slice(), files: [
                 { id: 1, name: '員工手冊 2026.pdf', desc: '2026 年度版，含工作規則、獎懲與福利說明', size: '2.4 MB', date: '2026-01-15' },
                 { id: 2, name: '差旅報銷規範.pdf', size: '880 KB', date: '2026-03-02' },
                 { id: 3, name: '資訊安全政策.pdf', size: '1.1 MB', date: '2026-02-10' }
             ] },
-            { id: 2, name: '台灣總部文件', region: 'THQ（台灣總部）', dept: ALL_DEPTS, files: [
+            { id: 2, name: '台灣總部文件', region: 'THQ（台灣總部）', depts: DEPT_LIST.slice(), files: [
                 { id: 1, name: '組織架構圖.pdf', size: '450 KB', date: '2026-05-12' },
                 { id: 2, name: '總部辦公室規範.docx', size: '320 KB', date: '2026-04-05' }
             ] },
-            { id: 3, name: 'T1 區營運文件', region: 'T1', dept: ALL_DEPTS, files: [
+            { id: 3, name: 'T1 區營運文件', region: 'T1', depts: DEPT_LIST.slice(), files: [
                 { id: 1, name: 'T1 區出勤規範.pdf', size: '210 KB', date: '2026-03-18' }
             ] },
-            { id: 4, name: 'T2 區營運文件', region: 'T2', dept: ALL_DEPTS, files: [] },
-            { id: 5, name: '研發中心 技術文件', region: '全區', dept: '研發中心', files: [
+            { id: 4, name: 'T2 區營運文件', region: 'T2', depts: DEPT_LIST.slice(), files: [] },
+            { id: 5, name: 'RDC 技術文件', region: '全區', depts: ['RDC'], files: [
                 { id: 1, name: 'API 串接規範 v3.pdf', size: '1.3 MB', date: '2026-08-12' }
             ] },
-            { id: 6, name: 'T1 區 行政部作業手冊', region: 'T1', dept: '行政部', files: [
+            { id: 6, name: 'T1 區 BU1-AD 作業手冊', region: 'T1', depts: ['BU1-AD'], files: [
                 { id: 1, name: '帳號開通 SOP.pdf', size: '520 KB', date: '2026-07-01' }
             ] }
         ];
@@ -200,22 +214,23 @@
         let editingFolderId = null;
 
         // 與「文件庫（人員視角）」共用：持久化資料夾設定
-        const LS_FOLDERS = 'hroa_doc_folders_v2';
+        const LS_FOLDERS = 'hroa_doc_folders_v3';
         (function loadFolders() {
             try {
                 const f = JSON.parse(localStorage.getItem(LS_FOLDERS));
                 if (Array.isArray(f) && f.length) folders = f;
             } catch (e) {}
             // 舊資料（僅有地區）補上部門預設值
-            folders.forEach(f => { if (!f.dept) f.dept = ALL_DEPTS; });
+            folders.forEach(f => { if (!Array.isArray(f.depts) || !f.depts.length) f.depts = (!f.dept || f.dept === ALL_DEPTS) ? DEPT_LIST.slice() : [f.dept]; delete f.dept; });
         })();
         function persist() {
             try { localStorage.setItem(LS_FOLDERS, JSON.stringify(folders)); } catch (e) {}
         }
 
         const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-        const permText = (region, dept) => {
-            const anyRegion = region === '全區', anyDept = !dept || dept === ALL_DEPTS;
+        const permText = (region, depts) => {
+            const dept = (depts || []).join("、");
+            const anyRegion = region === '全區', anyDept = allDepts(depts);
             if (anyRegion && anyDept) return '所有員工皆可檢視';
             if (anyDept) return `僅「${region}」地區員工可檢視`;
             if (anyRegion) return `僅「${dept}」部門員工可檢視（不限地區）`;
@@ -231,7 +246,7 @@
             const list = folders.filter(f =>
                 (!kw || f.name.toLowerCase().includes(kw)) &&   // 文字搜尋僅比對資料夾名稱；地區 / 部門改用下拉篩選
                 (!fRegion || f.region === fRegion) &&
-                (!fDept || (f.dept || ALL_DEPTS) === fDept)
+                (!fDept || (fDept === ALL_DEPTS ? allDepts(f.depts) : f.depts.includes(fDept)))
             );
             const box = document.getElementById('folder-list');
             const onCls = 'w-full text-left px-3 py-2.5 rounded-lg flex items-start gap-2.5 bg-primary-light ring-1 ring-primary/20 transition-colors';
@@ -240,8 +255,8 @@
                 ? '<span class="inline-flex items-center gap-1 ui-badge ui-badge-success text-[11px] px-2 py-0.5"><i class="fa-solid fa-earth-asia text-[9px]"></i>全區</span>'
                 : '<span class="inline-flex items-center gap-1 ui-badge ui-badge-info text-[11px] px-2 py-0.5"><i class="fa-solid fa-location-dot text-[9px]"></i>' + esc(region) + '</span>';
             // 部門：不限部門時不另顯示，指定部門時顯示紫色標籤
-            const deptBadge = (dept) => (!dept || dept === ALL_DEPTS) ? ''
-                : '<span class="inline-flex items-center gap-1 ui-badge ui-badge-purple text-[11px] px-2 py-0.5"><i class="fa-solid fa-users text-[9px]"></i>' + esc(dept) + '</span>';
+            const deptBadge = (depts) => allDepts(depts) ? '' : depts.map(dept =>
+                '<span class="inline-flex items-center gap-1 ui-badge ui-badge-purple text-[11px] px-2 py-0.5"><i class="fa-solid fa-users text-[9px]"></i>' + esc(dept) + '</span>').join('');
             box.innerHTML = list.map(f => `
                 <button onclick="selectFolder(${f.id})" class="${f.id === currentFolderId ? onCls : offCls}">
                     <i class="fa-solid fa-folder ${f.id === currentFolderId ? 'text-primary' : 'text-amber-400'} shrink-0 mt-0.5"></i>
@@ -249,7 +264,7 @@
                         <span class="block text-sm font-semibold truncate ${f.id === currentFolderId ? 'text-primary' : 'text-gray-700'}">${esc(f.name)}</span>
                         <span class="flex flex-wrap items-center gap-1.5 mt-1">
                             ${regBadge(f.region)}
-                            ${deptBadge(f.dept)}
+                            ${deptBadge(f.depts)}
                             <span class="text-[11px] text-gray-400 shrink-0">${f.files.length} 檔</span>
                         </span>
                     </span>
@@ -280,8 +295,8 @@
             content.classList.remove('hidden');
             document.getElementById('folder-title').innerText = f.name;
             document.getElementById('folder-region-badge').innerText = f.region;
-            document.getElementById('folder-dept-badge').innerText = f.dept || ALL_DEPTS;
-            document.getElementById('folder-perm').innerHTML = '<i class="fa-solid fa-user-shield mr-1"></i>' + permText(f.region, f.dept);
+            document.getElementById('folder-dept-badge').innerHTML = (allDepts(f.depts) ? [ALL_DEPTS] : f.depts).map(d => `<span class="ui-badge ui-badge-purple">${esc(d)}</span>`).join('');
+            document.getElementById('folder-perm').innerHTML = '<i class="fa-solid fa-user-shield mr-1"></i>' + permText(f.region, f.depts);
             const tbody = document.getElementById('file-tbody');
             tbody.innerHTML = f.files.map(file => `
                 <tr>
@@ -310,29 +325,67 @@
             document.getElementById('folder-modal-title').innerText = editingFolderId ? '編輯資料夾' : '新增資料夾';
             const sel = document.getElementById('folder-region');
             sel.innerHTML = REGIONS.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join('');
-            const deptSel = document.getElementById('folder-dept');
-            deptSel.innerHTML = DEPTS.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
             document.getElementById('folder-name').value = f ? f.name : '';
             sel.value = f ? f.region : '全區';
-            deptSel.value = f ? (f.dept || ALL_DEPTS) : ALL_DEPTS;
+            deptSel = f ? (f.depts || DEPT_LIST).slice() : [];
+            document.getElementById('dept-search').value = '';
+            deptClose(); deptRenderChips();
             document.getElementById('folder-modal').classList.remove('hidden');
         }
+        /* ============ 指向部門：可搜尋的多選下拉 ============ */
+        let deptSel = [], deptActive = 0;
+        function deptRenderChips() {
+            document.getElementById('dept-chips').innerHTML = deptSel.map(d => `
+                <span class="inline-flex items-center gap-1 ui-badge ui-badge-purple text-xs">${esc(d)}<button type="button" onclick="event.stopPropagation(); deptToggle('${esc(d)}')" class="hover:text-rose-600" aria-label="移除">×</button></span>`).join('');
+            document.getElementById('dept-search').placeholder = deptSel.length ? '' : '輸入部門名稱搜尋';
+            if (!document.getElementById('dept-drop').classList.contains('hidden')) deptRenderDrop();
+        }
+        function deptRenderDrop(resetActive) {
+            const q = document.getElementById('dept-search').value.trim().toLowerCase();
+            const list = DEPT_LIST.filter(d => d.toLowerCase().includes(q));
+            if (resetActive) deptActive = 0;
+            deptActive = Math.min(deptActive, Math.max(0, list.length - 1));
+            const drop = document.getElementById('dept-drop');
+            drop.innerHTML = list.length ? list.map((d, i) => {
+                const on = deptSel.includes(d);
+                return `<button type="button" onmousedown="event.preventDefault(); deptToggle('${esc(d)}')" class="dept-opt w-full flex items-center gap-2 px-3 py-2 text-sm text-left ${i === deptActive ? 'bg-gray-50' : ''} hover:bg-blue-50">
+                    <i class="${on ? 'fa-solid fa-square-check text-primary' : 'fa-regular fa-square text-gray-400'}"></i><span class="flex-1 ${on ? 'font-semibold text-primary' : 'text-gray-700'}">${esc(d)}</span></button>`;
+            }).join('') : '<div class="px-3 py-2.5 text-xs text-gray-400">找不到符合的部門</div>';
+            drop.classList.remove('hidden');
+        }
+        function deptOpen() { deptRenderDrop(); document.getElementById('dept-search').focus(); }
+        function deptClose() { document.getElementById('dept-drop').classList.add('hidden'); }
+        function deptToggle(d) {
+            deptSel = deptSel.includes(d) ? deptSel.filter(x => x !== d) : DEPT_LIST.filter(x => x === d || deptSel.includes(x));   // 依清單順序排列
+            deptRenderChips();
+        }
+        function deptAll(on) { deptSel = on ? DEPT_LIST.slice() : []; deptRenderChips(); }
+        function deptKey(e) {
+            const opts = document.querySelectorAll('#dept-drop .dept-opt');
+            if (e.key === 'ArrowDown') { e.preventDefault(); deptActive = Math.min(deptActive + 1, opts.length - 1); deptRenderDrop(); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); deptActive = Math.max(deptActive - 1, 0); deptRenderDrop(); }
+            else if (e.key === 'Enter') { e.preventDefault(); if (opts[deptActive]) { opts[deptActive].dispatchEvent(new MouseEvent('mousedown')); e.target.value = ''; deptRenderDrop(true); } }
+            else if (e.key === 'Escape') { e.stopPropagation(); deptClose(); }
+            else if (e.key === 'Backspace' && !e.target.value && deptSel.length) { deptToggle(deptSel[deptSel.length - 1]); }
+        }
+        document.addEventListener('mousedown', e => { if (!e.target.closest('#dept-combo')) deptClose(); });
         function closeFolderModal() { document.getElementById('folder-modal').classList.add('hidden'); }
 
         function saveFolder() {
             const name = document.getElementById('folder-name').value.trim();
             const region = document.getElementById('folder-region').value;
-            const dept = document.getElementById('folder-dept').value || ALL_DEPTS;
+            const depts = deptSel.slice();
             if (!name) { showToast('請輸入資料夾名稱'); return; }
+            if (!depts.length) { showToast('請至少勾選一個指向部門'); return; }
             if (editingFolderId) {
                 const f = folders.find(x => x.id === editingFolderId);
-                if (f) { f.name = name; f.region = region; f.dept = dept; }
+                if (f) { f.name = name; f.region = region; f.depts = depts; }
                 showToast('已更新資料夾');
                 renderFolders();
                 renderFiles();
             } else {
                 const nextId = folders.length ? Math.max(...folders.map(f => f.id)) + 1 : 1;
-                folders.push({ id: nextId, name, region, dept, files: [] });
+                folders.push({ id: nextId, name, region, depts, files: [] });
                 showToast('已新增資料夾');
                 selectFolder(nextId);
             }

@@ -247,25 +247,25 @@
       const [batchApproveModal, setBatchApproveModal] = useState(null); // 'leave' | 'timesheet' | 'cancel' | null
 
       const mockLeaveData = [
-        { id: 'L1', project: 'GT', dept: 'RD', empNo: '101372', applyTime: '2026-05-28 10:00:00', name: 'Nick', startDate: '2026-06-01', endDate: '2026-06-02', leaveType: '年假', hours: '16', status: '待我簽核' },
-        { id: 'L2', project: 'GT', dept: 'RD', empNo: '100962', applyTime: '2026-05-29 09:30:00', name: 'Miles', startDate: '2026-06-05', endDate: '2026-06-05', leaveType: '事假', hours: '8', status: '未簽核' },
-        { id: 'L3', project: 'GT', dept: 'RD', empNo: '101436', applyTime: '2026-05-30 11:00:00', name: 'Stella', startDate: '2026-06-10', endDate: '2026-06-10', leaveType: '病假', hours: '4', status: '簽核完成' },
-        { id: 'L4', project: 'GT', dept: 'RD', empNo: '100123', applyTime: '2026-05-31 14:20:00', name: 'Hazel', startDate: '2026-06-15', endDate: '2026-06-16', leaveType: '年假', hours: '16', status: 'CC' },
-        { id: 'L5', project: 'GT', dept: 'RD', empNo: '101372', applyTime: '2026-06-03 16:45:00', name: 'Nick', startDate: '2026-06-01', endDate: '2026-06-01', leaveType: '年假(銷假)', hours: '8', status: '待我簽核' },
+        { id: 'L1', project: 'GT', dept: 'RDC', empNo: '101372', applyTime: '2026-05-28 10:00:00', name: 'Nick', startDate: '2026-06-01', endDate: '2026-06-02', leaveType: '年假', hours: '16', status: '待我簽核' },
+        { id: 'L2', project: 'GT', dept: 'RDC', empNo: '100962', applyTime: '2026-05-29 09:30:00', name: 'Miles', startDate: '2026-06-05', endDate: '2026-06-05', leaveType: '事假', hours: '8', status: '未簽核' },
+        { id: 'L3', project: 'GT', dept: 'RDC', empNo: '101436', applyTime: '2026-05-30 11:00:00', name: 'Stella', startDate: '2026-06-10', endDate: '2026-06-10', leaveType: '病假', hours: '4', status: '簽核完成' },
+        { id: 'L4', project: 'GT', dept: 'RDC', empNo: '100123', applyTime: '2026-05-31 14:20:00', name: 'Hazel', startDate: '2026-06-15', endDate: '2026-06-16', leaveType: '年假', hours: '16', status: 'CC' },
+        { id: 'L5', project: 'GT', dept: 'RDC', empNo: '101372', applyTime: '2026-06-03 16:45:00', name: 'Nick', startDate: '2026-06-01', endDate: '2026-06-01', leaveType: '年假(銷假)', hours: '8', status: '待我簽核' },
       ];
 
       const mockTimesheetData = [
-        { id: 'T1', project: 'GT', dept: 'RD', empNo: '100344', submitDate: '2026-05-28', clockTime: '2026-05-27 08:55:00', period: '上班', type: '忘記打卡', status: '待我簽核' },
-        { id: 'T2', project: 'GT', dept: 'RD', empNo: '101436', submitDate: '2026-05-29', clockTime: '2026-05-28 18:05:00', period: '下班', type: '忘記打卡', status: '未簽核' },
-        { id: 'T3', project: 'GT', dept: 'RD', empNo: '100960', submitDate: '2026-05-30', clockTime: '2026-05-29 09:00:00', period: '上班', type: '公出', status: '簽核完成' },
-        { id: 'T4', project: 'GT', dept: 'RD', empNo: '100570', submitDate: '2026-05-31', clockTime: '2026-05-30 18:30:00', period: '下班', type: '公出', status: 'CC' },
+        { id: 'T1', project: 'GT', dept: 'RDC', empNo: '100344', submitDate: '2026-05-28', clockTime: '2026-05-27 08:55:00', period: '上班', type: '忘記打卡', status: '待我簽核' },
+        { id: 'T2', project: 'GT', dept: 'RDC', empNo: '101436', submitDate: '2026-05-29', clockTime: '2026-05-28 18:05:00', period: '下班', type: '忘記打卡', status: '未簽核' },
+        { id: 'T3', project: 'GT', dept: 'RDC', empNo: '100960', submitDate: '2026-05-30', clockTime: '2026-05-29 09:00:00', period: '上班', type: '公出', status: '簽核完成' },
+        { id: 'T4', project: 'GT', dept: 'RDC', empNo: '100570', submitDate: '2026-05-31', clockTime: '2026-05-30 18:30:00', period: '下班', type: '公出', status: 'CC' },
       ];
 
       // 銷假簽核：假單已完成後申請銷假，需主管簽核
       const mockCancelData = [
-        { id: 'CL1', project: 'GT', dept: 'RD', empNo: '101372', applyTime: '2026-06-05 09:10:00', name: 'Nick', leaveType: '年假', startDate: '2026-06-01', endDate: '2026-06-02', hours: '16', reason: '行程取消，原假期不需請', status: '待我簽核' },
-        { id: 'CL2', project: 'GT', dept: 'RD', empNo: '101436', applyTime: '2026-06-06 14:00:00', name: 'Stella', leaveType: '病假', startDate: '2026-06-10', endDate: '2026-06-10', hours: '4', reason: '已康復，提前返崗', status: '未簽核' },
-        { id: 'CL3', project: 'GT', dept: 'RD', empNo: '100962', applyTime: '2026-06-02 11:30:00', name: 'Miles', leaveType: '事假', startDate: '2026-05-28', endDate: '2026-05-28', hours: '8', reason: '私事已處理完畢', status: '簽核完成' },
+        { id: 'CL1', project: 'GT', dept: 'RDC', empNo: '101372', applyTime: '2026-06-05 09:10:00', name: 'Nick', leaveType: '年假', startDate: '2026-06-01', endDate: '2026-06-02', hours: '16', reason: '行程取消，原假期不需請', status: '待我簽核' },
+        { id: 'CL2', project: 'GT', dept: 'RDC', empNo: '101436', applyTime: '2026-06-06 14:00:00', name: 'Stella', leaveType: '病假', startDate: '2026-06-10', endDate: '2026-06-10', hours: '4', reason: '已康復，提前返崗', status: '未簽核' },
+        { id: 'CL3', project: 'GT', dept: 'RDC', empNo: '100962', applyTime: '2026-06-02 11:30:00', name: 'Miles', leaveType: '事假', startDate: '2026-05-28', endDate: '2026-05-28', hours: '8', reason: '私事已處理完畢', status: '簽核完成' },
       ];
 
       // 過濾出「需要審批」的資料，供全選功能使用（請假以篩選後的清單為準，定義於 selectedFilters 之後）
@@ -306,7 +306,7 @@
       const ltFilterConfigs = [
         { id: 'ltStatus', label: '狀態', type: 'multi', options: ['未簽核', '待我簽核', '簽核中(7)', '簽核完成', '撤回', '駁回', 'CC', '待補件'] },
         { id: 'ltProject', label: '項目', type: 'multi', options: ['GT'] },
-        { id: 'ltDept', label: '部門', type: 'multi', options: ['API', 'RD'] },
+        { id: 'ltDept', label: '部門', type: 'multi', options: ['BOSS', 'GMO', 'CO', '私帳項目', 'BU1', 'BU1-OP1', 'BU1-BUZ', 'BU1-HR', 'BU1-AD', 'BU2-OP', 'BU2-BUZ', 'BU4', 'CTR', 'RDC', 'NOC', 'PMO', 'FAC', 'HRC', 'LGL', 'IA', 'Boldplay'] },
       ];
 
       // 統一狀態管理
@@ -1284,8 +1284,8 @@
                               </thead>
                               <tbody className="divide-y divide-gray-100">
                                 {[
-                                  { dept: 'RD', purpose: '辦公室文具採購', amount: '1,200', note: '—' },
-                                  { dept: 'HR', purpose: '茶水間用品補充', amount: '800', note: '—' },
+                                  { dept: 'RDC', purpose: '辦公室文具採購', amount: '1,200', note: '—' },
+                                  { dept: 'HRC', purpose: '茶水間用品補充', amount: '800', note: '—' },
                                 ].map((r, i) => (
                                   <tr key={i}>
                                     <td className="px-3 py-1.5">

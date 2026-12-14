@@ -100,11 +100,27 @@
                     <label class="block text-xs font-semibold text-text-muted mb-1.5">部門</label>
                     <select id="asset-dept" onchange="applyFilters()" class="ui-select">
                         <option value="all">全部部門</option>
-                        <option value="RD">研發部 (RD)</option>
-                        <option value="HR">人資部 (HR)</option>
-                        <option value="IA1">內稽部 (IA1)</option>
-                        <option value="FIN">財務部 (FIN)</option>
-                        <option value="MKT">行銷部 (MKT)</option>
+                        <option value="BOSS">BOSS</option>
+                        <option value="GMO">GMO</option>
+                        <option value="CO">CO</option>
+                        <option value="私帳項目">私帳項目</option>
+                        <option value="BU1">BU1</option>
+                        <option value="BU1-OP1">BU1-OP1</option>
+                        <option value="BU1-BUZ">BU1-BUZ</option>
+                        <option value="BU1-HR">BU1-HR</option>
+                        <option value="BU1-AD">BU1-AD</option>
+                        <option value="BU2-OP">BU2-OP</option>
+                        <option value="BU2-BUZ">BU2-BUZ</option>
+                        <option value="BU4">BU4</option>
+                        <option value="CTR">CTR</option>
+                        <option value="RDC">RDC</option>
+                        <option value="NOC">NOC</option>
+                        <option value="PMO">PMO</option>
+                        <option value="FAC">FAC</option>
+                        <option value="HRC">HRC</option>
+                        <option value="LGL">LGL</option>
+                        <option value="IA">IA</option>
+                        <option value="Boldplay">Boldplay</option>
                     </select>
                 </div>
             </div>
@@ -278,18 +294,18 @@
     <script>
         // 資產抽查清單（示意資料）
         const assetDb = [
-            { id: 1,  type: '車輛',             name: 'Toyota Corolla Altis',     status: '相符',   assetNo: 'ZC-24-0005', serial: 'SN-CAR-240005',  project: 'GT', dept: 'HR',  user: 'William',   userNo: '100231', contact: 'Nora',   attachments: 2 },
-            { id: 2,  type: '雲端空間(伺服器)', name: 'AWS EC2 m6i.large',        status: '相符',   assetNo: 'ZC-24-0011', serial: 'SN-SRV-240011',  project: 'GT', dept: 'IA1', user: 'Emma',      userNo: '100108', contact: 'Oscar',  attachments: 1 },
-            { id: 3,  type: '主机-非蘋果主機', name: 'Lenovo ThinkCentre M90',   status: '異常',   assetNo: 'ZC-24-0004', serial: 'SN-PC-240004',   project: 'GT', dept: 'FIN', user: 'Audrey',    userNo: '100455', contact: 'Stella', attachments: 3 },
-            { id: 4,  type: '笔电-蘋果笔电',   name: 'MacBook Pro 14"',          status: '相符',   assetNo: 'ZC-24-0001', serial: 'SN-MBP-240001',  project: 'GT', dept: 'RD',  user: 'Matthew',   userNo: '100077', contact: 'Felix',  attachments: 0 },
-            { id: 5,  type: '手机-蘋果手机',   name: 'iPhone 15 Pro',            status: '異常',   assetNo: 'ZC-24-0002', serial: 'SN-IP-240002',   project: 'GT', dept: 'RD',  user: 'Alexander', userNo: '100512', contact: 'Felix',  attachments: 1 },
-            { id: 6,  type: '主机-蘋果主機',   name: 'Mac mini M2',              status: '相符',   assetNo: 'ZC-24-0006', serial: 'SN-MAC-240006',  project: 'GT', dept: 'RD',  user: 'Alexander', userNo: '100512', contact: 'Felix',  attachments: 2 },
-            { id: 7,  type: '記憶體設備',       name: 'Kingston 32GB DDR5',       status: '異常',   assetNo: 'ZC-24-0010', serial: 'SN-RAM-240010',  project: 'GT', dept: 'RD',  user: 'Matthew',   userNo: '100077', contact: 'Felix',  attachments: 0 },
-            { id: 8,  type: '網路設備',         name: 'Cisco Catalyst 9200',      status: '相符',   assetNo: 'ZC-24-0007', serial: 'SN-NET-240007',  project: 'GT', dept: 'IA1', user: 'Samuel',    userNo: '100303', contact: 'Oscar',  attachments: 1 },
-            { id: 9,  type: '顯示器',           name: 'Dell U2723QE 27"',         status: '相符',   assetNo: 'ZC-24-0003', serial: 'SN-MON-240003',  project: 'GT', dept: 'HR',  user: 'Henry',     userNo: '100260', contact: 'Nora',   attachments: 2 },
-            { id: 10, type: '辦公家具',         name: '人體工學椅 Herman Miller', status: '相符',   assetNo: 'ZC-24-0009', serial: 'SN-FUR-240009',  project: 'GT', dept: 'HR',  user: 'Daniel',    userNo: '100388', contact: 'Nora',   attachments: 0 },
-            { id: 11, type: '電話卡',           name: '中華電信企業門號',         status: '相符',   assetNo: 'ZC-24-0008', serial: 'SN-SIM-240008',  project: 'GT', dept: 'MKT', user: 'Isabella',  userNo: '100199', contact: 'Cora',   attachments: 1 },
-            { id: 12, type: '收納設備',         name: '鋼製文件櫃',               status: '待抽查', assetNo: 'ZC-24-0012', serial: 'SN-STO-240012',  project: 'GT', dept: 'FIN', user: 'Audrey',    userNo: '100455', contact: 'Stella', attachments: 0 }
+            { id: 1,  type: '車輛',             name: 'Toyota Corolla Altis',     status: '相符',   assetNo: 'ZC-24-0005', serial: 'SN-CAR-240005',  project: 'GT', dept: 'HRC',  user: 'William',   userNo: '100231', contact: 'Nora',   attachments: 2 },
+            { id: 2,  type: '雲端空間(伺服器)', name: 'AWS EC2 m6i.large',        status: '相符',   assetNo: 'ZC-24-0011', serial: 'SN-SRV-240011',  project: 'GT', dept: 'IA', user: 'Emma',      userNo: '100108', contact: 'Oscar',  attachments: 1 },
+            { id: 3,  type: '主机-非蘋果主機', name: 'Lenovo ThinkCentre M90',   status: '異常',   assetNo: 'ZC-24-0004', serial: 'SN-PC-240004',   project: 'GT', dept: 'CTR', user: 'Audrey',    userNo: '100455', contact: 'Stella', attachments: 3 },
+            { id: 4,  type: '笔电-蘋果笔电',   name: 'MacBook Pro 14"',          status: '相符',   assetNo: 'ZC-24-0001', serial: 'SN-MBP-240001',  project: 'GT', dept: 'RDC',  user: 'Matthew',   userNo: '100077', contact: 'Felix',  attachments: 0 },
+            { id: 5,  type: '手机-蘋果手机',   name: 'iPhone 15 Pro',            status: '異常',   assetNo: 'ZC-24-0002', serial: 'SN-IP-240002',   project: 'GT', dept: 'RDC',  user: 'Alexander', userNo: '100512', contact: 'Felix',  attachments: 1 },
+            { id: 6,  type: '主机-蘋果主機',   name: 'Mac mini M2',              status: '相符',   assetNo: 'ZC-24-0006', serial: 'SN-MAC-240006',  project: 'GT', dept: 'RDC',  user: 'Alexander', userNo: '100512', contact: 'Felix',  attachments: 2 },
+            { id: 7,  type: '記憶體設備',       name: 'Kingston 32GB DDR5',       status: '異常',   assetNo: 'ZC-24-0010', serial: 'SN-RAM-240010',  project: 'GT', dept: 'RDC',  user: 'Matthew',   userNo: '100077', contact: 'Felix',  attachments: 0 },
+            { id: 8,  type: '網路設備',         name: 'Cisco Catalyst 9200',      status: '相符',   assetNo: 'ZC-24-0007', serial: 'SN-NET-240007',  project: 'GT', dept: 'IA', user: 'Samuel',    userNo: '100303', contact: 'Oscar',  attachments: 1 },
+            { id: 9,  type: '顯示器',           name: 'Dell U2723QE 27"',         status: '相符',   assetNo: 'ZC-24-0003', serial: 'SN-MON-240003',  project: 'GT', dept: 'HRC',  user: 'Henry',     userNo: '100260', contact: 'Nora',   attachments: 2 },
+            { id: 10, type: '辦公家具',         name: '人體工學椅 Herman Miller', status: '相符',   assetNo: 'ZC-24-0009', serial: 'SN-FUR-240009',  project: 'GT', dept: 'HRC',  user: 'Daniel',    userNo: '100388', contact: 'Nora',   attachments: 0 },
+            { id: 11, type: '電話卡',           name: '中華電信企業門號',         status: '相符',   assetNo: 'ZC-24-0008', serial: 'SN-SIM-240008',  project: 'GT', dept: 'BU1-BUZ', user: 'Isabella',  userNo: '100199', contact: 'Cora',   attachments: 1 },
+            { id: 12, type: '收納設備',         name: '鋼製文件櫃',               status: '待抽查', assetNo: 'ZC-24-0012', serial: 'SN-STO-240012',  project: 'GT', dept: 'CTR', user: 'Audrey',    userNo: '100455', contact: 'Stella', attachments: 0 }
         ];
 
         const STATUS_MAP = {

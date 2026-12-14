@@ -276,11 +276,27 @@
                 <div class="relative w-full sm:w-[150px]">
                     <select class="ui-select">
                         <option value="all" selected>全部部門</option>
-                        <option>前端架構組</option>
-                        <option>後端開發組</option>
-                        <option>客戶成功部</option>
-                        <option>華南區銷售</option>
-                        <option>會計組</option>
+                        <option value="BOSS">BOSS</option>
+                        <option value="GMO">GMO</option>
+                        <option value="CO">CO</option>
+                        <option value="私帳項目">私帳項目</option>
+                        <option value="BU1">BU1</option>
+                        <option value="BU1-OP1">BU1-OP1</option>
+                        <option value="BU1-BUZ">BU1-BUZ</option>
+                        <option value="BU1-HR">BU1-HR</option>
+                        <option value="BU1-AD">BU1-AD</option>
+                        <option value="BU2-OP">BU2-OP</option>
+                        <option value="BU2-BUZ">BU2-BUZ</option>
+                        <option value="BU4">BU4</option>
+                        <option value="CTR">CTR</option>
+                        <option value="RDC">RDC</option>
+                        <option value="NOC">NOC</option>
+                        <option value="PMO">PMO</option>
+                        <option value="FAC">FAC</option>
+                        <option value="HRC">HRC</option>
+                        <option value="LGL">LGL</option>
+                        <option value="IA">IA</option>
+                        <option value="Boldplay">Boldplay</option>
                     </select>
                 </div>
 
@@ -2017,7 +2033,7 @@
                                 <div>
                                     <label class="block text-xs font-semibold text-gray-500 mb-1.5">部門 <span class="text-red-500">*</span></label>
                                     <div class="relative">
-                                        <select class="w-full appearance-none px-3 py-2 bg-[#4b5563] text-white rounded text-sm outline-none cursor-pointer"><option>選擇部門</option><option>RD</option><option>HR</option><option>FIN</option><option>MKT</option><option>IA1</option></select>
+                                        <select class="w-full appearance-none px-3 py-2 bg-[#4b5563] text-white rounded text-sm outline-none cursor-pointer"><option>選擇部門</option><option>BOSS</option><option>GMO</option><option>CO</option><option>私帳項目</option><option>BU1</option><option>BU1-OP1</option><option>BU1-BUZ</option><option>BU1-HR</option><option>BU1-AD</option><option>BU2-OP</option><option>BU2-BUZ</option><option>BU4</option><option>CTR</option><option>RDC</option><option>NOC</option><option>PMO</option><option>FAC</option><option>HRC</option><option>LGL</option><option>IA</option><option>Boldplay</option></select>
                                         <i class="fa-solid fa-caret-down text-white absolute right-3 top-1/2 transform -translate-y-1/2 text-xs pointer-events-none"></i>
                                     </div>
                                 </div>
@@ -2496,13 +2512,13 @@
            ----------------------- */
         // 員工目錄（工號 → 姓名 / 事業部 / 項目 / 部門），供「新增員工帳號」查詢帶出
         const EMP_DIRECTORY = [
-            { id: 'EMP302', name: 'Ethan',    bu: '研發事業部 (RD BU)',    item: 'GT', dept: '前端架構組' },
-            { id: 'EMP315', name: 'Sophia',   bu: '營運中心 (Ops)',        item: 'GT', dept: '客戶成功部' },
-            { id: 'EMP330', name: 'Oliver',   bu: '業務行銷部 (Sales)',    item: 'GT', dept: '華南區銷售' },
-            { id: 'EMP348', name: 'Amelia',   bu: '財務行政部 (Finance)',  item: 'GT', dept: '會計組' },
-            { id: 'EMP356', name: 'Benjamin', bu: '研發事業部 (RD BU)',    item: 'GT', dept: '後端開發組' },
-            { id: 'EMP371', name: 'Charlotte',bu: '人力資源部 (HR)',       item: 'GT', dept: '招募組' },
-            { id: 'EMP388', name: 'Lucas',    bu: '業務行銷部 (Sales)',    item: 'GT', dept: '華北區銷售' }
+            { id: 'EMP302', name: 'Ethan',    bu: '研發事業部 (RD BU)',    item: 'GT', dept: 'RDC' },
+            { id: 'EMP315', name: 'Sophia',   bu: '營運中心 (Ops)',        item: 'GT', dept: 'BU1-OP1' },
+            { id: 'EMP330', name: 'Oliver',   bu: '業務行銷部 (Sales)',    item: 'GT', dept: 'BU1-BUZ' },
+            { id: 'EMP348', name: 'Amelia',   bu: '財務行政部 (Finance)',  item: 'GT', dept: 'CTR' },
+            { id: 'EMP356', name: 'Benjamin', bu: '研發事業部 (RD BU)',    item: 'GT', dept: 'NOC' },
+            { id: 'EMP371', name: 'Charlotte',bu: '人力資源部 (HR)',       item: 'GT', dept: 'HRC' },
+            { id: 'EMP388', name: 'Lucas',    bu: '業務行銷部 (Sales)',    item: 'GT', dept: 'BU2-BUZ' }
         ];
         function initEmpOptions() {
             document.getElementById('na-emp-options').innerHTML =

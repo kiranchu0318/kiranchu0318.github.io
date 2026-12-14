@@ -3138,7 +3138,7 @@
 /* ===== 系統帳號權限異動申請（SAP）：資料比照 帳號權限.html（帳號 → 多個權限角色，各有負責區域／負責項目／頁面權限／可提交申請單） ===== */
 (function () {
     const SAP_REGIONS = ['T1', 'T2', 'U', 'J', 'S', 'T1-T2'];
-    const SAP_PROJECTS = ['GT', 'GX', 'GS', 'GF', 'GP'];
+    const SAP_PROJECTS = ['BOSS', 'GMO', 'CO', '私帳項目', 'BU1', 'BU1-OP1', 'BU1-BUZ', 'BU1-HR', 'BU1-AD', 'BU2-OP', 'BU2-BUZ', 'BU4', 'CTR', 'RDC', 'NOC', 'PMO', 'FAC', 'HRC', 'LGL', 'IA', 'Boldplay'];
     const SAP_LEVELS = ['檢視', '編輯'];
     // 頁面特殊操作（同 帳號權限.html 權限設置 的 ops；另含申請單常用的資料範圍操作）
     const SAP_PAGE_OPS = {
@@ -3192,12 +3192,12 @@
     };
     // 系統帳號（同 帳號權限.html 帳號清單：事業部 / 項目 / 部門 / 姓名 / 目前權限角色與負責範圍）
     const SAP_ACCOUNTS = [
-        { empno: '50030', name: 'Ellie Nelson', bu: '海外事業部', project: 'GT', dept: 'HR',  scopes: [{ role: '一般員工', regions: ['T1'], projects: ['GT'] }] },
-        { empno: '50029', name: 'Logan Adams',  bu: '海外事業部', project: 'GT', dept: 'RD',  scopes: [{ role: '一般員工', regions: ['T2'], projects: ['GX', 'GS'] }] },
-        { empno: '50028', name: 'Poppy Baker',  bu: '國內事業部', project: 'GT', dept: 'FIN', scopes: [{ role: '一般員工', regions: ['U'], projects: ['GP'] }, { role: '稽核人員', regions: ['U'], projects: ['GP'] }] },
-        { empno: '50026', name: 'Grace Turner', bu: '國內事業部', project: 'GT', dept: 'IA1', scopes: [{ role: '稽核人員', regions: ['T1', 'T2'], projects: ['GT', 'GX'] }] },
-        { empno: '50031', name: 'Ryan Walker',  bu: '海外事業部', project: 'GT', dept: 'RD',  scopes: [{ role: '研發主管', regions: ['T1'], projects: ['GT'] }] },
-        { empno: '50027', name: 'Owen Clark',   bu: '國內事業部', project: 'GT', dept: 'FIN', scopes: [{ role: '一般員工', regions: ['U'], projects: ['GP'] }] }
+        { empno: '50030', name: 'Ellie Nelson', bu: '海外事業部', project: 'GT', dept: 'HR',  scopes: [{ role: '一般員工', regions: ['T1'], projects: ['BU1'] }] },
+        { empno: '50029', name: 'Logan Adams',  bu: '海外事業部', project: 'GT', dept: 'RD',  scopes: [{ role: '一般員工', regions: ['T2'], projects: ['BU2-OP', 'RDC'] }] },
+        { empno: '50028', name: 'Poppy Baker',  bu: '國內事業部', project: 'GT', dept: 'FIN', scopes: [{ role: '一般員工', regions: ['U'], projects: ['CTR'] }, { role: '稽核人員', regions: ['U'], projects: ['CTR'] }] },
+        { empno: '50026', name: 'Grace Turner', bu: '國內事業部', project: 'GT', dept: 'IA1', scopes: [{ role: '稽核人員', regions: ['T1', 'T2'], projects: ['BU1', 'BU2-OP'] }] },
+        { empno: '50031', name: 'Ryan Walker',  bu: '海外事業部', project: 'GT', dept: 'RD',  scopes: [{ role: '研發主管', regions: ['T1'], projects: ['BU1'] }] },
+        { empno: '50027', name: 'Owen Clark',   bu: '國內事業部', project: 'GT', dept: 'FIN', scopes: [{ role: '一般員工', regions: ['U'], projects: ['CTR'] }] }
     ];
     const TYPES = { add: '新增角色', edit: '調整角色', del: '移除角色' };
     const SEL = 'border border-gray-300 rounded px-2 py-1.5 text-[13px] outline-none focus:border-blue-500 bg-white';
@@ -6474,7 +6474,11 @@
             });
         }
 
-        /* ====== 項目 → 部門 連動（依 PROJECT_DEPT 設定） ====== */
+        /* ====== 部門 / 組別 下拉 ====== */
+        // 部門選項：與 組織架構管理.html「部門」分頁一致
+        const ORG_DEPTS = ['BOSS', 'GMO', 'CO', '私帳項目', 'BU1', 'BU1-OP1', 'BU1-BUZ', 'BU1-HR', 'BU1-AD', 'BU2-OP', 'BU2-BUZ', 'BU4', 'CTR', 'RDC', 'NOC', 'PMO', 'FAC', 'HRC', 'LGL', 'IA', 'Boldplay'];
+        // 組別選項：下表中出現過的所有組別（新部門與組別的對應尚未提供，暫不連動、列出全部）
+        const ORG_GROUPS = () => [...new Set(Object.values(PROJECT_DEPT).flat())].sort();
         const PROJECT_DEPT = {
             "369": ["369"],
             "8V": ["8V", "ACC", "CS", "FIN", "OD", "PD"],
@@ -6513,7 +6517,7 @@
         (function setupProjectDeptCascades() {
             const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
             const projOptions = '<option value="" disabled selected>請選擇</option>' +
-                Object.keys(PROJECT_DEPT).map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
+                ORG_DEPTS.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
             const roleOf = (sel) => {
                 const lab = sel.previousElementSibling;
                 const t = (lab && lab.tagName === 'LABEL') ? lab.textContent.trim() : '';
@@ -6534,7 +6538,7 @@
                     it.s.innerHTML = projOptions;
                     if (dept) {
                         const fillDept = () => {
-                            const deps = PROJECT_DEPT[it.s.value] || [];
+                            const deps = ORG_GROUPS();   // 組別不再依部門連動
                             dept.innerHTML = '<option value="" disabled selected>請選擇</option>' +
                                 deps.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join('');
                         };
@@ -7394,7 +7398,7 @@
             const appl = modal.querySelector('#ptac-applicant-combo .applicant-input');
             if (appl) appl.value = 'Nick（100064）';
             setByLabel('區域', 'T1');
-            setByLabel('部門', 'GT', true);   // 部門（觸發連動帶出組別選項）
+            setByLabel('部門', 'BU1', true);   // 部門
             setByLabel('組別', 'RD');
             // 費用報銷
             const bNo = modal.querySelector('input[placeholder="請輸入B單單號"]'); if (bNo) bNo.value = 'B-THQ-000012';
@@ -8096,8 +8100,7 @@
                     const dSel = tds[di] && tds[di].querySelector('select');
                     if (pSel && dSel && !pSel.dataset.pd) {
                         fillProject(pSel);
-                        fillDept(dSel, []);
-                        dSel.dataset.pd = 'dept';
+                        fillDept(dSel, ORG_DEPTS);   // 表格「部門」欄改用新部門清單，不再依項目連動
                     }
                 });
             });
@@ -8146,8 +8149,8 @@
             const TITLES = ['專員', '資深專員', '主任', '副理', '經理'];
             const GRADES = ['員工', '高管', '商務', '商務高管'];
             const REGIONS = ['T1', 'T2', 'U', 'J', 'S'];
-            const project = pick(PROJECTS);
-            const depts = PROJECT_DEPT_MAP[project] || [];
+            const project = pick(ORG_DEPTS);
+            const depts = ORG_GROUPS();
             const dept = depts.length ? depts[h % depts.length] : '';
 
             const titleEl = fieldByLabel('職稱');
@@ -8191,8 +8194,8 @@
             };
             const h = String(empId).split('').reduce((a, c) => a + (parseInt(c, 10) || 0), 0);
             const REGIONS = ['T1', 'T2', 'U', 'J', 'S'];
-            const project = PROJECTS[h % PROJECTS.length];
-            const depts = PROJECT_DEPT_MAP[project] || [];
+            const project = ORG_DEPTS[h % ORG_DEPTS.length];
+            const depts = ORG_GROUPS();
             const dept = depts.length ? depts[h % depts.length] : '';
             const projSel = fieldByLabel('部門');
             if (projSel) {
@@ -8523,10 +8526,10 @@
         '稽核人員': spBuildRole(() => '檢視')
     };
     const SP_REGIONS = ['T1', 'T2', 'U', 'J', 'S'];
-    const SP_PROJECTS = ['GT', 'GX', 'GS', 'GF', 'GP'];
+    const SP_PROJECTS = ['BOSS', 'GMO', 'CO', '私帳項目', 'BU1', 'BU1-OP1', 'BU1-BUZ', 'BU1-HR', 'BU1-AD', 'BU2-OP', 'BU2-BUZ', 'BU4', 'CTR', 'RDC', 'NOC', 'PMO', 'FAC', 'HRC', 'LGL', 'IA', 'Boldplay'];
     const SP_FORMS = ['商務', '合同', '財務', '行政', 'PMO', 'HR'];
     // 申請人目前已套用的系統角色（來源：權限設置，可多角色，各有負責區域/項目/可提交申請單）
-    const SP_CURRENT_ROLES = [{ role: '人資主管', regions: ['T1'], projects: ['GT'], forms: ['HR', '行政'] }, { role: '稽核人員', regions: ['T2', 'U'], projects: ['GX', 'GS'], forms: [] }];
+    const SP_CURRENT_ROLES = [{ role: '人資主管', regions: ['T1'], projects: ['BU1'], forms: ['HR', '行政'] }, { role: '稽核人員', regions: ['T2', 'U'], projects: ['BU2-OP', 'RDC'], forms: [] }];
 
     window.spRenderCurrentRoles = function () {
         const el = document.getElementById('sp-current-roles'); if (!el) return;
