@@ -504,7 +504,7 @@
 
         // 初始化：地區 / 部門 篩選下拉（第一項為不限）
         document.getElementById('filter-region').innerHTML = '<option value="">地區：不限</option>' + REGIONS.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join('');
-        document.getElementById('filter-dept').innerHTML = '<option value="">部門：不限</option>' + DEPTS.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+        document.getElementById('filter-dept').innerHTML = '<option value="">部門：不限</option>' + DEPT_LIST.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
 
         // 初始化：預設選取第一個資料夾
         currentFolderId = folders.length ? folders[0].id : null;
