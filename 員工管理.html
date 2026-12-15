@@ -765,7 +765,7 @@
     <div id="resignAuditModal" class="fixed inset-0 z-[70] hidden" role="dialog" aria-modal="true">
         <div class="fixed inset-0 bg-gray-900/40 backdrop-blur-sm" onclick="closeResignAudit()"></div>
         <div class="fixed inset-0 z-10 flex items-center justify-center p-4">
-            <div class="relative bg-white rounded-2xl shadow-xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
+            <div class="relative bg-white rounded-2xl shadow-xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden">
                 <div class="px-6 py-4 flex items-center justify-between border-b border-slate-100 flex-shrink-0">
                     <h3 class="text-base font-bold text-slate-800">離職審計</h3>
                     <button onclick="closeResignAudit()" class="text-slate-400 hover:text-slate-600 w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100 transition-colors">✕</button>
@@ -980,12 +980,12 @@
                         <div class="overflow-x-auto border border-slate-100 rounded-lg">
                             <table class="w-full text-sm text-left whitespace-nowrap">
                                 <thead class="bg-slate-50 text-slate-600 text-xs font-bold">
-                                    <tr><th class="px-3 py-2">資產類型</th><th class="px-3 py-2">資產名稱</th><th class="px-3 py-2">資產編號</th><th class="px-3 py-2">資產密碼</th></tr>
+                                    <tr><th class="px-3 py-2">資產類型</th><th class="px-3 py-2">資產名稱</th><th class="px-3 py-2">資產編號</th><th class="px-3 py-2">資產密碼</th><th class="px-3 py-2">新使用人</th><th class="px-3 py-2">管理人</th></tr>
                                 </thead>
                                 <tbody class="divide-y divide-slate-100 text-slate-700">
-                                    <tr><td class="px-3 py-2">筆記型電腦</td><td class="px-3 py-2">MacBook Pro 14"</td><td class="px-3 py-2 font-mono">ZC-24-0001</td><td class="px-3 py-2"><input type="text" placeholder="請輸入資產密碼" class="w-full border border-slate-300 rounded px-2 py-1 text-sm outline-none focus:border-blue-500"></td></tr>
-                                    <tr><td class="px-3 py-2">顯示器</td><td class="px-3 py-2">Dell U2723QE 27"</td><td class="px-3 py-2 font-mono">ZC-24-0003</td><td class="px-3 py-2"><input type="text" placeholder="請輸入資產密碼" class="w-full border border-slate-300 rounded px-2 py-1 text-sm outline-none focus:border-blue-500"></td></tr>
-                                    <tr><td class="px-3 py-2">行動電話</td><td class="px-3 py-2">iPhone 15 Pro</td><td class="px-3 py-2 font-mono">ZC-24-0002</td><td class="px-3 py-2"><input type="text" placeholder="請輸入資產密碼" class="w-full border border-slate-300 rounded px-2 py-1 text-sm outline-none focus:border-blue-500"></td></tr>
+                                    <tr><td class="px-3 py-2">筆記型電腦</td><td class="px-3 py-2">MacBook Pro 14"</td><td class="px-3 py-2 font-mono">ZC-24-0001</td><td class="px-3 py-2 min-w-[150px]"><input type="text" placeholder="請輸入資產密碼" class="w-full border border-slate-300 rounded px-2 py-1 text-sm outline-none focus:border-blue-500"></td><td class="px-3 py-2 align-top min-w-[240px] whitespace-normal"><div class="flex items-center gap-2 flex-wrap"><div class="relative ra-person-combo flex-1 min-w-0"><input type="text" autocomplete="off" placeholder="新使用人" class="ra-person-input w-full border border-slate-300 rounded px-2 py-1 text-sm outline-none focus:border-blue-500"></div><label class="inline-flex items-center gap-1 text-xs text-slate-500 cursor-pointer shrink-0"><input type="checkbox" onchange="raOtherToggle(this)" class="w-3.5 h-3.5 rounded border-slate-300 text-blue-600"> 其他</label><select onchange="raOtherStateChange(this)" class="ra-other-state hidden basis-full border border-slate-300 rounded px-2 py-1 text-sm outline-none focus:border-blue-500 bg-white"><option selected>單位共用</option><option>行政閒置</option><option>項目保管</option><option>外借</option></select><input type="text" placeholder="外借人" class="ra-lend-person hidden basis-full border border-slate-300 rounded px-2 py-1 text-sm outline-none focus:border-blue-500"></div></td><td class="px-3 py-2 align-top min-w-[150px]"><select class="w-full border border-slate-300 rounded px-2 py-1 text-sm outline-none focus:border-blue-500 bg-white"><option value="" disabled selected>請選擇</option><option>地區資產管理人</option><option>中心資產管理人</option></select></td></tr>
+                                    <tr><td class="px-3 py-2">顯示器</td><td class="px-3 py-2">Dell U2723QE 27"</td><td class="px-3 py-2 font-mono">ZC-24-0003</td><td class="px-3 py-2 min-w-[150px]"><input type="text" placeholder="請輸入資產密碼" class="w-full border border-slate-300 rounded px-2 py-1 text-sm outline-none focus:border-blue-500"></td><td class="px-3 py-2 align-top min-w-[240px] whitespace-normal"><div class="flex items-center gap-2 flex-wrap"><div class="relative ra-person-combo flex-1 min-w-0"><input type="text" autocomplete="off" placeholder="新使用人" class="ra-person-input w-full border border-slate-300 rounded px-2 py-1 text-sm outline-none focus:border-blue-500"></div><label class="inline-flex items-center gap-1 text-xs text-slate-500 cursor-pointer shrink-0"><input type="checkbox" onchange="raOtherToggle(this)" class="w-3.5 h-3.5 rounded border-slate-300 text-blue-600"> 其他</label><select onchange="raOtherStateChange(this)" class="ra-other-state hidden basis-full border border-slate-300 rounded px-2 py-1 text-sm outline-none focus:border-blue-500 bg-white"><option selected>單位共用</option><option>行政閒置</option><option>項目保管</option><option>外借</option></select><input type="text" placeholder="外借人" class="ra-lend-person hidden basis-full border border-slate-300 rounded px-2 py-1 text-sm outline-none focus:border-blue-500"></div></td><td class="px-3 py-2 align-top min-w-[150px]"><select class="w-full border border-slate-300 rounded px-2 py-1 text-sm outline-none focus:border-blue-500 bg-white"><option value="" disabled selected>請選擇</option><option>地區資產管理人</option><option>中心資產管理人</option></select></td></tr>
+                                    <tr><td class="px-3 py-2">行動電話</td><td class="px-3 py-2">iPhone 15 Pro</td><td class="px-3 py-2 font-mono">ZC-24-0002</td><td class="px-3 py-2 min-w-[150px]"><input type="text" placeholder="請輸入資產密碼" class="w-full border border-slate-300 rounded px-2 py-1 text-sm outline-none focus:border-blue-500"></td><td class="px-3 py-2 align-top min-w-[240px] whitespace-normal"><div class="flex items-center gap-2 flex-wrap"><div class="relative ra-person-combo flex-1 min-w-0"><input type="text" autocomplete="off" placeholder="新使用人" class="ra-person-input w-full border border-slate-300 rounded px-2 py-1 text-sm outline-none focus:border-blue-500"></div><label class="inline-flex items-center gap-1 text-xs text-slate-500 cursor-pointer shrink-0"><input type="checkbox" onchange="raOtherToggle(this)" class="w-3.5 h-3.5 rounded border-slate-300 text-blue-600"> 其他</label><select onchange="raOtherStateChange(this)" class="ra-other-state hidden basis-full border border-slate-300 rounded px-2 py-1 text-sm outline-none focus:border-blue-500 bg-white"><option selected>單位共用</option><option>行政閒置</option><option>項目保管</option><option>外借</option></select><input type="text" placeholder="外借人" class="ra-lend-person hidden basis-full border border-slate-300 rounded px-2 py-1 text-sm outline-none focus:border-blue-500"></div></td><td class="px-3 py-2 align-top min-w-[150px]"><select class="w-full border border-slate-300 rounded px-2 py-1 text-sm outline-none focus:border-blue-500 bg-white"><option value="" disabled selected>請選擇</option><option>地區資產管理人</option><option>中心資產管理人</option></select></td></tr>
                                 </tbody>
                             </table>
                         </div>
@@ -2601,6 +2601,67 @@
             const hold = box && box.querySelector('.acc-hold');
             if (hold) hold.classList.toggle('invisible', sel.value !== 'hold');
         }
+        /* 離職審計 › 公司資產列表：新使用人 / 管理人（比照 申請.html 資產異動申請 AA「資產信息」）*/
+        // 勾「其他」→ 停用新使用人並展開狀態下拉（單位共用／行政閒置／項目保管／外借）
+        function raOtherToggle(cb) {
+            const td = cb.closest('td');
+            const input = td.querySelector('.ra-person-input');
+            input.disabled = cb.checked;
+            input.classList.toggle('bg-slate-100', cb.checked);
+            input.classList.toggle('text-slate-400', cb.checked);
+            input.classList.toggle('cursor-not-allowed', cb.checked);
+            if (cb.checked) { input.value = ''; raPersonClose(); }
+            const sel = td.querySelector('.ra-other-state');
+            sel.classList.toggle('hidden', !cb.checked);
+            if (!cb.checked) sel.selectedIndex = 0;
+            raOtherStateChange(sel);
+        }
+        // 狀態選「外借」→ 顯示「外借人」欄位
+        function raOtherStateChange(sel) {
+            const lend = sel.closest('td').querySelector('.ra-lend-person');
+            const show = !sel.classList.contains('hidden') && sel.value === '外借';
+            lend.classList.toggle('hidden', !show);
+            if (!show) lend.value = '';
+        }
+        // 新使用人：可搜尋人員下拉（清單以 fixed 定位，避免被表格捲動容器裁切）
+        const RA_PEOPLE = [
+            { name: 'Oliver', id: '100962' }, { name: 'James', id: '101517' }, { name: 'Nick', id: '100064' },
+            { name: 'Dev', id: '101366' }, { name: 'Stella', id: '100120' }, { name: 'Cora', id: '101081' },
+            { name: 'Henry', id: '100016' }, { name: 'Lucas', id: '100324' }, { name: 'Arthur', id: '101023' },
+            { name: 'Daniel', id: '100052' }, { name: 'William', id: '101372' }, { name: 'Thomas', id: '100344' },
+        ];
+        let raPersonTarget = null;
+        function raPersonList() {
+            let l = document.getElementById('ra-person-list');
+            if (!l) {
+                l = document.createElement('div');
+                l.id = 'ra-person-list';
+                l.className = 'hidden fixed z-[80] bg-white border border-slate-200 rounded-md shadow-lg max-h-48 overflow-y-auto text-[13px]';
+                document.body.appendChild(l);
+            }
+            return l;
+        }
+        function raPersonClose() { const l = document.getElementById('ra-person-list'); if (l) l.classList.add('hidden'); raPersonTarget = null; }
+        function raPersonRender(input) {
+            raPersonTarget = input;
+            const l = raPersonList();
+            const k = (input.value || '').trim().toLowerCase();
+            const items = RA_PEOPLE.filter(p => !k || p.name.toLowerCase().includes(k) || p.id.includes(k));
+            l.innerHTML = items.length
+                ? items.map(p => `<div class="px-3 py-2 hover:bg-blue-50 cursor-pointer" data-val="${p.name}（${p.id}）">${p.name}<span class="text-slate-400">（${p.id}）</span></div>`).join('')
+                : '<div class="px-3 py-2 text-slate-400">查無符合的人員</div>';
+            const r = input.getBoundingClientRect();
+            l.style.left = r.left + 'px'; l.style.top = (r.bottom + 4) + 'px'; l.style.width = Math.max(r.width, 180) + 'px';
+            l.classList.remove('hidden');
+        }
+        document.addEventListener('focusin', e => { const i = e.target.closest('.ra-person-input'); if (i) raPersonRender(i); });
+        document.addEventListener('input', e => { const i = e.target.closest('.ra-person-input'); if (i) raPersonRender(i); });
+        document.addEventListener('mousedown', e => {
+            const opt = e.target.closest('#ra-person-list [data-val]');
+            if (opt && raPersonTarget) { e.preventDefault(); raPersonTarget.value = opt.getAttribute('data-val'); raPersonClose(); return; }
+            if (!e.target.closest('#ra-person-list') && !e.target.closest('.ra-person-input')) raPersonClose();
+        });
+        document.addEventListener('scroll', e => { if (raPersonTarget && !e.target.closest?.('#ra-person-list')) raPersonClose(); }, true);
         function submitResignAudit() {
             closeResignAudit();
             alert('離職審計已完成（示範）');

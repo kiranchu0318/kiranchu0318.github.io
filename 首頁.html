@@ -214,17 +214,17 @@
   </aside>
 
   <!-- ==================== 模態視窗組 (Modals) ==================== -->
-  <!-- 上班打卡確認彈窗 -->
-  <div id="punchin-confirm-modal" class="fixed inset-0 z-[96] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm hidden" onclick="if(event.target===this) closePunchInConfirm()">
+  <!-- 下班打卡確認彈窗（今天尚未打上班卡時顯示） -->
+  <div id="punchout-confirm-modal" class="fixed inset-0 z-[96] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm hidden" onclick="if(event.target===this) closePunchOutConfirm()">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 text-center">
-      <div class="w-12 h-12 mx-auto mb-4 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center">
+      <div class="w-12 h-12 mx-auto mb-4 rounded-full bg-amber-50 text-amber-500 flex items-center justify-center">
         <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg>
       </div>
-      <p class="text-base font-bold text-slate-800 mb-1">此上班卡是否為實際卡別？</p>
-      <p id="punchin-confirm-time" class="text-xs font-mono text-slate-400 mb-6"></p>
+      <p class="text-base font-bold text-slate-800 mb-1">今天尚未打上班卡，確定要打下班卡？</p>
+      <p id="punchout-confirm-time" class="text-xs font-mono text-slate-400 mb-6"></p>
       <div class="flex flex-col gap-2.5">
-        <button type="button" onclick="confirmPunchIn(true)" class="w-full h-11 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-sm transition-colors">是</button>
-        <button type="button" onclick="confirmPunchIn(false)" class="w-full h-11 bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 font-bold rounded-xl text-sm transition-colors">否，前一日缺卡</button>
+        <button type="button" onclick="confirmPunchOut(true)" class="w-full h-11 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-sm transition-colors">確定</button>
+        <button type="button" onclick="confirmPunchOut(false)" class="w-full h-11 bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 font-bold rounded-xl text-sm transition-colors">取消</button>
       </div>
     </div>
   </div>
@@ -804,23 +804,22 @@
     };
 
     // 1. 打卡邏輯
-    // 打上班卡前先確認：「是」→ 計入上班卡；「否，前一日缺卡」→ 不計入，可直接打下班卡
-    function punchIn() {
+    // 打下班卡時，若今天尚未打上班卡 → 先確認：「確定」→ 打下班卡；「取消」→ 不打卡
+    function punchOut() {
+      const punchedIn = document.getElementById('punch-in-time').innerText.trim() !== '';
+      if (punchedIn) { doPunchOut(); return; }
       const now = new Date();
-      document.getElementById('punchin-confirm-time').innerText = '打卡時間 ' + [now.getHours(), now.getMinutes(), now.getSeconds()].map(n => String(n).padStart(2, '0')).join(':');
-      document.getElementById('punchin-confirm-modal').classList.remove('hidden');
+      document.getElementById('punchout-confirm-time').innerText = '打卡時間 ' + [now.getHours(), now.getMinutes(), now.getSeconds()].map(n => String(n).padStart(2, '0')).join(':');
+      document.getElementById('punchout-confirm-modal').classList.remove('hidden');
     }
-    function closePunchInConfirm() {
-      document.getElementById('punchin-confirm-modal').classList.add('hidden');
+    function closePunchOutConfirm() {
+      document.getElementById('punchout-confirm-modal').classList.add('hidden');
     }
-    function confirmPunchIn(isActual) {
-      closePunchInConfirm();
-      if (isActual) { doPunchIn(); return; }
-      showToast('此卡未計入上班卡（前一日缺卡），請直接打下班卡');
-      const outBtn = document.getElementById('btn-punch-out');
-      if (outBtn) outBtn.focus();
+    function confirmPunchOut(ok) {
+      closePunchOutConfirm();
+      if (ok) doPunchOut();
     }
-    function doPunchIn() {
+    function punchIn() {
       const btn = document.getElementById('btn-punch-in');
       const timeSpan = document.getElementById('punch-in-time');
       const now = new Date();
@@ -838,7 +837,7 @@
       timeSpan.innerText = timeStr;
     }
 
-    function punchOut() {
+    function doPunchOut() {
       const btn = document.getElementById('btn-punch-out');
       const timeSpan = document.getElementById('punch-out-time');
       const now = new Date();
