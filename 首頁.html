@@ -214,6 +214,110 @@
   </aside>
 
   <!-- ==================== 模態視窗組 (Modals) ==================== -->
+  <!-- 上班打卡確認彈窗 -->
+  <div id="punchin-confirm-modal" class="fixed inset-0 z-[96] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm hidden" onclick="if(event.target===this) closePunchInConfirm()">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 text-center">
+      <div class="w-12 h-12 mx-auto mb-4 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg>
+      </div>
+      <p class="text-base font-bold text-slate-800 mb-1">此上班卡是否為實際卡別？</p>
+      <p id="punchin-confirm-time" class="text-xs font-mono text-slate-400 mb-6"></p>
+      <div class="flex flex-col gap-2.5">
+        <button type="button" onclick="confirmPunchIn(true)" class="w-full h-11 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-sm transition-colors">是</button>
+        <button type="button" onclick="confirmPunchIn(false)" class="w-full h-11 bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 font-bold rounded-xl text-sm transition-colors">否，前一日缺卡</button>
+      </div>
+    </div>
+  </div>
+  <!-- 建立／編輯會議彈窗（比照 Google 行事曆 建立活動） -->
+  <div id="meeting-modal" class="fixed inset-0 z-[85] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm hidden" onclick="if(event.target===this) closeMeetingModal()">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-[44rem] overflow-hidden animate-zoom-in flex flex-col max-h-[90vh]">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50 shrink-0">
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>
+          <h4 class="text-base font-bold text-slate-800" id="mtg-modal-title">建立會議</h4>
+        </div>
+        <button onclick="closeMeetingModal()" class="text-slate-400 hover:text-slate-700 p-2 hover:bg-slate-200/50 rounded-full transition-colors" aria-label="關閉">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <div class="overflow-y-auto flex-1 px-6 py-5 space-y-5 text-sm">
+        <!-- 標題 -->
+        <input id="mtg-title" type="text" placeholder="新增標題" class="w-full text-xl font-bold text-slate-800 border-0 border-b-2 border-slate-200 focus:border-blue-500 focus:outline-none pb-2 placeholder:text-slate-300 placeholder:font-medium">
+
+        <!-- 時間 -->
+        <div class="flex gap-3">
+          <svg class="w-5 h-5 text-slate-400 shrink-0 mt-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+          <div class="flex-1 space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="mtg-date" type="date" class="ui-input !w-auto" onchange="mtgRenderAvailability()">
+              <select id="mtg-start" class="ui-select !w-auto" onchange="mtgStartChanged()"></select>
+              <span id="mtg-dash" class="text-slate-400">–</span>
+              <select id="mtg-end" class="ui-select !w-auto" onchange="mtgRenderAvailability()"></select>
+              <span id="mtg-duration" class="text-xs text-slate-400"></span>
+            </div>
+            <div class="flex items-center gap-4">
+              <label class="inline-flex items-center gap-1.5 text-slate-600 cursor-pointer"><input id="mtg-allday" type="checkbox" class="w-4 h-4" onchange="mtgAllDayChanged()">全天</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- 邀請對象 -->
+        <div class="flex gap-3">
+          <svg class="w-5 h-5 text-slate-400 shrink-0 mt-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"></path></svg>
+          <div class="flex-1 space-y-2">
+            <div class="relative">
+              <input id="mtg-guest-input" type="text" placeholder="新增邀請對象：輸入姓名、工號、部門或組別" autocomplete="off" class="ui-input w-full"
+                     oninput="mtgSearchGuests()" onfocus="mtgSearchGuests()" onkeydown="mtgGuestKey(event)">
+              <div id="mtg-guest-suggest" class="absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-lg shadow-lg z-10 max-h-56 overflow-y-auto hidden"></div>
+            </div>
+            <div id="mtg-guest-list" class="space-y-1"></div>
+          </div>
+        </div>
+
+        <!-- 地點 / 視訊 -->
+        <div class="flex gap-3">
+          <svg class="w-5 h-5 text-slate-400 shrink-0 mt-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>
+          <div class="flex-1 space-y-2">
+            <select id="mtg-room" class="ui-select w-full">
+              <option value="">不指定會議室</option>
+              <option>福爾摩沙會議室（10 人）</option><option>玉山會議室（6 人）</option><option>阿里山會議室（4 人）</option><option>大型簡報廳（30 人）</option>
+            </select>
+            <div class="relative">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2"></rect><path d="M16 10l6-3v10l-6-3z"></path></svg>
+              <input id="mtg-video" type="text" placeholder="線上會議連結（例如 Teams、Zoom、Google Meet 網址）" class="ui-input w-full !pl-9">
+            </div>
+          </div>
+        </div>
+
+        <!-- 說明 -->
+        <div class="flex gap-3">
+          <svg class="w-5 h-5 text-slate-400 shrink-0 mt-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>
+          <textarea id="mtg-desc" rows="3" placeholder="新增說明（會議議程、準備事項…）" class="ui-input w-full resize-none"></textarea>
+        </div>
+      </div>
+
+      <div class="px-5 py-4 bg-slate-50/80 flex justify-end items-center border-t border-slate-100 shrink-0">
+        <div class="flex gap-2">
+          <button onclick="closeMeetingModal()" class="ui-btn ui-btn-secondary">取消</button>
+          <button onclick="saveMeeting()" class="ui-btn ui-btn-primary" id="mtg-save-btn">儲存</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 會議詳細彈窗 -->
+  <div id="meeting-detail-modal" class="fixed inset-0 z-[86] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm hidden" onclick="if(event.target===this) closeMeetingDetail()">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-[30rem] overflow-hidden animate-zoom-in flex flex-col max-h-[85vh]">
+      <div class="px-4 py-3 flex items-center justify-end gap-1 border-b border-slate-100 shrink-0">
+        <button onclick="editMeetingFromDetail()" class="p-2 rounded-full text-slate-500 hover:bg-slate-100" title="編輯"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"></path></svg></button>
+        <button onclick="deleteMeetingFromDetail()" class="p-2 rounded-full text-slate-500 hover:bg-rose-50 hover:text-rose-600" title="刪除"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"></path></svg></button>
+        <button onclick="closeMeetingDetail()" class="p-2 rounded-full text-slate-500 hover:bg-slate-100" title="關閉"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"></path></svg></button>
+      </div>
+      <div id="meeting-detail-body" class="overflow-y-auto px-6 py-5 space-y-4 text-sm"></div>
+    </div>
+  </div>
+
   
   <!-- 通知中心彈窗 -->
   <div id="notification-modal" class="fixed inset-0 z-[90] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm hidden transition-opacity">
@@ -661,8 +765,11 @@
       ],
       selectedDate: '2026-06-02',
       calendarEvents: {
-        '2026-06-02': [{ time: '09:30', title: '📊 跨部門週會' }, { time: '14:00', title: '☕ 部門內訓 OJT' }],
-        '2026-06-05': [{ time: '15:00', title: '🚀 專案 Milestone 審查' }]
+        '2026-06-02': [
+          { id: 'm1', time: '09:30', end: '10:30', title: '📊 跨部門週會', organizer: '100381', attendees: ['00001', '101247', '101601', '100219'], room: '福爾摩沙會議室（10 人）', video: 'meet.hroa.com/wkl-mtgs-01a', desc: '1. 各部門進度報告\n2. 本週重點事項\n3. 跨部門協作議題', rsvp: { '00001': 'yes', '101247': 'yes', '101601': 'maybe' } },
+          { id: 'm2', time: '14:00', end: '15:00', title: '☕ 部門內訓 OJT', organizer: '00001', attendees: ['101247', '101128'], room: '玉山會議室（6 人）', video: '', desc: '新人系統操作教學', rsvp: { '101247': 'yes', '101128': 'yes' } }
+        ],
+        '2026-06-05': [{ id: 'm3', time: '15:00', end: '16:00', title: '🚀 專案 Milestone 審查', organizer: '00001', attendees: ['101247', '100177', '100381'], room: '大型簡報廳（30 人）', video: 'meet.hroa.com/pjm-revw-05b', desc: '', rsvp: { '101247': 'yes', '100177': 'no' } }]
       },
       teamMembers: [
         { branch: 'T1-研发中心 RD-2', name: '101247' },
@@ -697,7 +804,23 @@
     };
 
     // 1. 打卡邏輯
+    // 打上班卡前先確認：「是」→ 計入上班卡；「否，前一日缺卡」→ 不計入，可直接打下班卡
     function punchIn() {
+      const now = new Date();
+      document.getElementById('punchin-confirm-time').innerText = '打卡時間 ' + [now.getHours(), now.getMinutes(), now.getSeconds()].map(n => String(n).padStart(2, '0')).join(':');
+      document.getElementById('punchin-confirm-modal').classList.remove('hidden');
+    }
+    function closePunchInConfirm() {
+      document.getElementById('punchin-confirm-modal').classList.add('hidden');
+    }
+    function confirmPunchIn(isActual) {
+      closePunchInConfirm();
+      if (isActual) { doPunchIn(); return; }
+      showToast('此卡未計入上班卡（前一日缺卡），請直接打下班卡');
+      const outBtn = document.getElementById('btn-punch-out');
+      if (outBtn) outBtn.focus();
+    }
+    function doPunchIn() {
       const btn = document.getElementById('btn-punch-in');
       const timeSpan = document.getElementById('punch-in-time');
       const now = new Date();
@@ -883,18 +1006,25 @@
     function renderAgenda() {
       const agendaTitle = document.getElementById('selected-agenda-title');
       if (agendaTitle) {
-        agendaTitle.innerHTML = `<span class="w-1.5 h-4 bg-blue-500 rounded-sm"></span> ${state.selectedDate.slice(5)} 行程`;
+        agendaTitle.innerHTML = `<span class="w-1.5 h-4 bg-blue-500 rounded-sm"></span> ${state.selectedDate.slice(5)} 行程
+          <button onclick="openMeetingModal()" class="ml-auto text-xs font-bold text-blue-600 hover:underline">＋ 新增</button>`;
       }
       const container = document.getElementById('agenda-container');
       if (container) {
         const events = state.calendarEvents[state.selectedDate];
         if (events && events.length > 0) {
-          container.innerHTML = events.map(ev => `
-            <div class="p-3 bg-slate-50 rounded-xl border-l-[3px] border-blue-500 text-sm flex flex-col gap-1.5 hover:shadow-sm transition-shadow cursor-default">
-               <span class="text-slate-400 text-xs font-mono font-bold">${ev.time}</span>
-               <span class="font-bold text-slate-700">${ev.title}</span>
-            </div>
-          `).join('');
+          container.innerHTML = events.map(ev => {
+            const ppl = [ev.organizer || ME.id, ...(ev.attendees || []).filter(a => a !== ev.organizer)].map(person).filter(Boolean);
+            return `
+            <div onclick="openMeetingDetail('${ev.id}')" class="p-3 bg-slate-50 rounded-xl border-l-[3px] border-blue-500 text-sm flex flex-col gap-1.5 hover:shadow-sm hover:bg-blue-50/50 transition-all cursor-pointer">
+               <span class="text-slate-400 text-xs font-mono font-bold">${ev.allDay ? '全天' : `${ev.time}${ev.end ? ' – ' + ev.end : ''}`}${ev.room ? `<span class="font-sans font-medium ml-2">📍 ${ev.room.replace(/（.*）/, '')}</span>` : ''}</span>
+               <span class="font-bold text-slate-700">${escHtml(ev.title)}</span>
+               ${ppl.length > 1 || ev.video ? `<span class="flex items-center gap-2">
+                 <span class="flex -space-x-1">${ppl.slice(0, 5).map(p => `<span class="ring-2 ring-slate-50 rounded-full">${avatar(p, 'w-6 h-6 text-[9px]')}</span>`).join('')}${ppl.length > 5 ? `<span class="w-6 h-6 rounded-full bg-slate-200 text-slate-500 text-[9px] font-bold inline-flex items-center justify-center ring-2 ring-slate-50">+${ppl.length - 5}</span>` : ''}</span>
+                 ${ev.video ? '<span class="text-[11px] text-blue-600 font-bold">● 視訊</span>' : ''}
+               </span>` : ''}
+            </div>`;
+          }).join('');
         } else {
           container.innerHTML = `
             <div class="h-24 flex flex-col items-center justify-center text-slate-400 bg-slate-50/50 rounded-xl border border-dashed border-slate-200">
@@ -1255,6 +1385,195 @@
       state.notifications = state.notifications.map(n => ({ ...n, isRead: true }));
       renderNotifications();
       showToast('已將所有通知標示為已讀');
+    }
+
+    // ==================== 團隊行事曆：建立會議（比照 Google 行事曆） ====================
+    const ME = { id: '00001', name: '系統管理員', dept: '管理部' };
+    // 可邀請的人員名錄
+    const DIRECTORY = [
+      { id: '101247', name: 'Ellie Nelson', dept: '研發中心', team: 'API', title: '資深工程師' },
+      { id: '100381', name: 'Logan Adams', dept: '研發中心', team: 'API', title: '研發主管' },
+      { id: '101601', name: 'Poppy Baker', dept: '研發中心', team: 'YL', title: '前端工程師' },
+      { id: '101128', name: 'Grace Turner', dept: '研發中心', team: 'YL', title: '測試工程師' },
+      { id: '100512', name: 'Ryan Walker', dept: '研發中心', team: 'API', title: '後端工程師' },
+      { id: '100233', name: 'Owen Clark', dept: '人資部', team: 'MIS', title: '人資專員' },
+      { id: '100219', name: 'Mia Lewis', dept: '人資部', team: 'MIS', title: '人資主管' },
+      { id: '100408', name: 'Nick Chen', dept: '財務部', team: 'BST', title: '財務專員' },
+      { id: '100177', name: 'James Wu', dept: '財務部', team: 'BST', title: '財務主管' },
+      { id: '100650', name: 'Oliver Lin', dept: '行政部', team: 'MIS', title: '總務' },
+      { id: '100702', name: 'Chloe Huang', dept: '行政部', team: 'MIS', title: '行政助理' },
+      { id: '100815', name: 'Daniel Ho', dept: '業務部', team: 'BUZ', title: '業務經理' }
+    ];
+    const TIMES = []; for (let h = 7; h <= 22; h++) for (let m = 0; m < 60; m += 15) TIMES.push(`${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`);
+    const toMin = t => +t.slice(0, 2) * 60 + +t.slice(3);
+    const person = id => id === ME.id ? ME : DIRECTORY.find(p => p.id === id);
+    const initials = n => n.split(' ').map(s => s[0]).join('').slice(0, 2).toUpperCase();
+    const AVATAR_BG = ['bg-blue-500', 'bg-emerald-500', 'bg-amber-500', 'bg-rose-500', 'bg-violet-500', 'bg-cyan-500', 'bg-orange-500'];
+    const avatar = (p, size = 'w-7 h-7 text-[11px]') => `<span class="${size} ${AVATAR_BG[+p.id % AVATAR_BG.length]} rounded-full text-white font-bold inline-flex items-center justify-center shrink-0">${p.id === ME.id ? '我' : initials(p.name)}</span>`;
+    const escHtml = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    let mtgGuests = [], mtgEditId = null, mtgDetailId = null, mtgSeq = 100;
+
+
+    function openMeetingModal(id) {
+      const ev = id ? findEvent(id) : null;
+      mtgEditId = ev ? ev.id : null;
+      document.getElementById('mtg-modal-title').textContent = ev ? '編輯會議' : '建立會議';
+      ['mtg-start', 'mtg-end'].forEach(sid => document.getElementById(sid).innerHTML = TIMES.map(t => `<option>${t}</option>`).join(''));
+      document.getElementById('mtg-title').value = ev ? ev.title : '';
+      document.getElementById('mtg-date').value = ev ? ev.date : state.selectedDate;
+      document.getElementById('mtg-start').value = ev && !ev.allDay ? ev.time : '10:00';
+      document.getElementById('mtg-end').value = ev && !ev.allDay ? ev.end : '11:00';
+      document.getElementById('mtg-allday').checked = !!(ev && ev.allDay);
+      document.getElementById('mtg-room').value = ev ? (ev.room || '') : '';
+      document.getElementById('mtg-desc').value = ev ? (ev.desc || '') : '';
+      mtgGuests = ev ? (ev.attendees || []).filter(a => a !== ME.id) : [];
+      document.getElementById('mtg-video').value = ev ? (ev.video || '') : '';
+      document.getElementById('mtg-guest-input').value = '';
+      document.getElementById('mtg-guest-suggest').classList.add('hidden');
+      mtgAllDayChanged();
+      document.getElementById('meeting-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('mtg-title').focus(), 50);
+    }
+    function closeMeetingModal() { document.getElementById('meeting-modal').classList.add('hidden'); }
+
+    function mtgStartChanged() {
+      // 比照 Google：調整開始時間時，結束時間維持原本的會議長度
+      const s = document.getElementById('mtg-start'), e = document.getElementById('mtg-end');
+      const dur = Math.max(15, (toMin(e.dataset.prevEnd || e.value) - toMin(s.dataset.prev || s.value)) || 60);
+      const idx = TIMES.findIndex(t => toMin(t) >= toMin(s.value) + dur);
+      e.value = TIMES[idx >= 0 ? idx : TIMES.length - 1];
+      mtgRenderAvailability();
+    }
+    function mtgAllDayChanged() {
+      const on = document.getElementById('mtg-allday').checked;
+      ['mtg-start', 'mtg-end'].forEach(id => document.getElementById(id).classList.toggle('hidden', on));
+      document.getElementById('mtg-dash').classList.toggle('hidden', on);
+      mtgRenderAvailability();
+    }
+
+    // 邀請對象：搜尋、加入、移除
+    function mtgSearchGuests() {
+      const q = document.getElementById('mtg-guest-input').value.trim().toLowerCase();
+      const box = document.getElementById('mtg-guest-suggest');
+      const list = DIRECTORY.filter(p => !mtgGuests.includes(p.id) && (!q || [p.name, p.id, p.dept, p.team, p.title].some(v => v.toLowerCase().includes(q)))).slice(0, 8);
+      // 組別：符合的組別可整組加入（僅列出尚有未加入成員的組別）
+      const teams = [...new Set(DIRECTORY.map(p => p.team))]
+        .filter(t => (!q || t.toLowerCase().includes(q)) && DIRECTORY.some(p => p.team === t && !mtgGuests.includes(p.id)));
+      if (!list.length && !teams.length) { box.innerHTML = `<div class="px-3 py-3 text-xs text-slate-400">${q ? '找不到符合的人員或組別' : '已加入所有人員'}</div>`; box.classList.remove('hidden'); return; }
+      const teamHtml = teams.length ? `<div class="px-3 pt-2 pb-1 text-[11px] font-bold text-slate-400">組別</div>` + teams.map(t => {
+        const members = DIRECTORY.filter(p => p.team === t), left = members.filter(p => !mtgGuests.includes(p.id)).length;
+        return `<button type="button" onmousedown="event.preventDefault(); mtgAddTeam('${t}')" class="mtg-sug w-full flex items-center gap-3 px-3 py-2 text-left hover:bg-blue-50">
+          <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-600 text-[10px] font-bold inline-flex items-center justify-center shrink-0">${t}</span>
+          <span class="flex-1 min-w-0"><span class="block text-sm font-bold text-slate-700">${t} 組</span><span class="block text-xs text-slate-400 truncate">${members.length} 位成員：${members.map(p => p.name).join('、')}</span></span>
+          <span class="text-[11px] font-bold text-blue-600 shrink-0">加入 ${left} 位</span>
+        </button>`;
+      }).join('') : '';
+      const peopleHtml = list.length ? (teams.length ? `<div class="px-3 pt-2 pb-1 text-[11px] font-bold text-slate-400 border-t border-slate-100">人員</div>` : '') + list.map(p => `
+        <button type="button" onmousedown="event.preventDefault(); mtgAddGuest('${p.id}')" class="mtg-sug w-full flex items-center gap-3 px-3 py-2 text-left hover:bg-blue-50">
+          ${avatar(p)}
+          <span class="flex-1 min-w-0"><span class="block text-sm font-bold text-slate-700">${p.name} <span class="font-mono font-normal text-xs text-slate-400">${p.id}</span></span><span class="block text-xs text-slate-400">${p.dept}・${p.team} 組・${p.title}</span></span>
+        </button>`).join('') : '';
+      box.innerHTML = teamHtml + peopleHtml;   // 符合的組別列在前面（Enter 會整組加入）
+      box.querySelector('.mtg-sug')?.classList.add('bg-slate-50');
+      box.classList.remove('hidden');
+    }
+    function mtgGuestKey(e) {
+      if (e.key === 'Enter') { e.preventDefault(); const first = document.querySelector('#mtg-guest-suggest .mtg-sug'); if (first) first.dispatchEvent(new MouseEvent('mousedown')); }
+      if (e.key === 'Escape') document.getElementById('mtg-guest-suggest').classList.add('hidden');
+      if (e.key === 'Backspace' && !e.target.value && mtgGuests.length) { mtgGuests.pop(); mtgRenderAvailability(); }
+    }
+    document.addEventListener('click', e => { if (!e.target.closest('#mtg-guest-input, #mtg-guest-suggest')) document.getElementById('mtg-guest-suggest')?.classList.add('hidden'); });
+    function mtgAddGuest(id) {
+      if (!mtgGuests.includes(id)) mtgGuests.push(id);
+      const inp = document.getElementById('mtg-guest-input'); inp.value = ''; inp.focus();
+      mtgSearchGuests(); mtgRenderAvailability();
+    }
+    function mtgAddTeam(team) {
+      DIRECTORY.filter(p => p.team === team).forEach(p => { if (!mtgGuests.includes(p.id)) mtgGuests.push(p.id); });
+      const inp = document.getElementById('mtg-guest-input'); inp.value = ''; inp.focus();
+      mtgSearchGuests(); mtgRenderAvailability();
+    }
+    function mtgRemoveGuest(id) { mtgGuests = mtgGuests.filter(g => g !== id); mtgRenderAvailability(); }
+
+    // 邀請對象清單＋會議長度
+    function mtgRenderAvailability() {
+      const date = document.getElementById('mtg-date').value;
+      const allDay = document.getElementById('mtg-allday').checked;
+      const s = document.getElementById('mtg-start').value, e = document.getElementById('mtg-end').value;
+      const s1 = document.getElementById('mtg-start'), e1 = document.getElementById('mtg-end'); s1.dataset.prev = s; e1.dataset.prevEnd = e;
+      const dur = toMin(e) - toMin(s);
+      document.getElementById('mtg-duration').textContent = allDay ? '' : dur > 0 ? `（${dur >= 60 ? Math.floor(dur / 60) + ' 小時' : ''}${dur % 60 ? dur % 60 + ' 分鐘' : ''}）` : '';
+      const el = document.getElementById('mtg-guest-list');
+      const rows = [ME.id, ...mtgGuests].map(id => {
+        const p = person(id);
+        return `<div class="flex items-center gap-3 px-2 py-1.5 rounded-lg hover:bg-slate-50 group">
+          ${avatar(p)}
+          <span class="flex-1 min-w-0"><span class="block text-[13px] font-bold text-slate-700">${p.name}${id === ME.id ? ' <span class="text-[11px] font-normal text-slate-400">（主辦人）</span>' : ''}</span><span class="block text-[11px] text-slate-400">${p.dept}${p.team ? '・' + p.team + ' 組' : ''}${p.title ? '・' + p.title : ''}</span></span>
+          ${id === ME.id ? '<span class="w-5"></span>' : `<button type="button" onclick="mtgRemoveGuest('${id}')" class="w-5 text-slate-300 hover:text-rose-500 opacity-0 group-hover:opacity-100" aria-label="移除">✕</button>`}
+        </div>`;
+      });
+      el.innerHTML = rows.join('');
+    }
+
+
+    function saveMeeting() {
+      const title = document.getElementById('mtg-title').value.trim() || '（無標題）';
+      const date = document.getElementById('mtg-date').value;
+      const allDay = document.getElementById('mtg-allday').checked;
+      const time = document.getElementById('mtg-start').value, end = document.getElementById('mtg-end').value;
+      if (!date) { showToast('請選擇會議日期'); return; }
+      if (!allDay && toMin(end) <= toMin(time)) { showToast('結束時間需晚於開始時間'); return; }
+      if (!date.startsWith('2026-06')) { showToast('目前行事曆僅顯示 2026/06，請選擇 6 月的日期'); return; }
+      const ev = {
+        id: mtgEditId || 'm' + (++mtgSeq), date, time: allDay ? '' : time, end: allDay ? '' : end, allDay, title,
+        attendees: mtgGuests.slice(), organizer: mtgEditId ? (findEvent(mtgEditId).organizer || ME.id) : ME.id, room: document.getElementById('mtg-room').value, video: document.getElementById('mtg-video').value.trim(),
+        desc: document.getElementById('mtg-desc').value.trim(),
+        rsvp: {}
+      };
+      if (mtgEditId) { const old = findEvent(mtgEditId); ev.rsvp = old.rsvp || {}; if (old.organizer !== ME.id && (old.attendees || []).includes(ME.id)) ev.attendees.unshift(ME.id); removeEvent(mtgEditId); }
+      (state.calendarEvents[date] = state.calendarEvents[date] || []).push(ev);
+      state.calendarEvents[date].sort((a, b) => (a.allDay ? -1 : toMin(a.time)) - (b.allDay ? -1 : toMin(b.time)));
+      state.selectedDate = date;
+      closeMeetingModal(); renderCalendar();
+      const notify = ev.attendees.length;
+      showToast(`${mtgEditId ? '已更新會議' : '已建立會議'}「${title}」${notify ? `，已傳送邀請給 ${ev.attendees.length} 位` : ''}`);
+    }
+
+    function findEvent(id) { for (const d in state.calendarEvents) { const ev = state.calendarEvents[d].find(e => e.id === id); if (ev) return { ...ev, date: d }; } return null; }
+    function removeEvent(id) { for (const d in state.calendarEvents) { state.calendarEvents[d] = state.calendarEvents[d].filter(e => e.id !== id); if (!state.calendarEvents[d].length) delete state.calendarEvents[d]; } }
+
+    // 會議詳細
+    function openMeetingDetail(id) {
+      const ev = findEvent(id); if (!ev) return;
+      mtgDetailId = id;
+      const d = new Date(ev.date + 'T00:00:00');
+      const dateTxt = `${d.getMonth() + 1} 月 ${d.getDate()} 日（週${'日一二三四五六'[d.getDay()]}）`;
+      const RS = { yes: ['已接受', 'text-emerald-600'], no: ['已拒絕', 'text-rose-500'], maybe: ['未定', 'text-amber-500'] };
+      const people = [ev.organizer || ME.id, ...(ev.attendees || [])];
+      const yes = people.filter(pid => pid === ev.organizer || ev.rsvp?.[pid] === 'yes').length;
+      document.getElementById('meeting-detail-body').innerHTML = `
+        <div class="flex gap-3"><span class="w-3.5 h-3.5 rounded bg-blue-500 mt-1.5 shrink-0"></span><div>
+          <div class="text-lg font-bold text-slate-800">${escHtml(ev.title)}</div>
+          <div class="text-slate-500 mt-0.5">${dateTxt}・${ev.allDay ? '全天' : `${ev.time} – ${ev.end}`}</div>
+        </div></div>
+        ${ev.video ? `<div class="flex items-center gap-3"><span class="w-3.5 shrink-0"></span><a href="${escHtml(/^https?:\/\//i.test(ev.video) ? ev.video : 'https://' + ev.video)}" target="_blank" rel="noopener" class="ui-btn ui-btn-primary ui-btn-sm shrink-0">加入線上會議</a><span class="text-xs font-mono text-slate-400 break-all">${escHtml(ev.video)}</span></div>` : ''}
+        ${ev.room ? `<div class="flex gap-3 text-slate-600"><span class="w-3.5 shrink-0 text-slate-400">📍</span>${ev.room}</div>` : ''}
+        <div class="flex gap-3"><span class="w-3.5 shrink-0 text-slate-400">👥</span><div class="flex-1">
+          <div class="text-slate-700 font-bold">${people.length} 位邀請對象</div>
+          <div class="text-xs text-slate-400 mb-2">${yes} 位已接受${people.length - yes ? `、${people.length - yes} 位尚未回覆或未定` : ''}</div>
+          <div class="space-y-1.5">${people.map(pid => { const p = person(pid); if (!p) return ''; const r = pid === ev.organizer ? ['主辦人', 'text-slate-400'] : RS[ev.rsvp?.[pid]] || ['等待回覆', 'text-slate-400'];
+            return `<div class="flex items-center gap-2.5">${avatar(p, 'w-6 h-6 text-[10px]')}<span class="flex-1 text-[13px] text-slate-700">${p.name}<span class="text-[11px] text-slate-400 ml-1.5">${p.dept}</span></span><span class="text-[11px] font-bold ${r[1]}">${r[0]}</span></div>`; }).join('')}</div>
+        </div></div>
+        ${ev.desc ? `<div class="flex gap-3"><span class="w-3.5 shrink-0 text-slate-400">≡</span><div class="text-slate-600 whitespace-pre-line">${escHtml(ev.desc)}</div></div>` : ''}
+        <div class="flex gap-3 text-xs text-slate-400"><span class="w-3.5 shrink-0"></span>主辦人：${person(ev.organizer || ME.id).name}</div>`;
+      document.getElementById('meeting-detail-modal').classList.remove('hidden');
+    }
+    function closeMeetingDetail() { document.getElementById('meeting-detail-modal').classList.add('hidden'); }
+    function editMeetingFromDetail() { closeMeetingDetail(); openMeetingModal(mtgDetailId); }
+    function deleteMeetingFromDetail() {
+      const ev = findEvent(mtgDetailId);
+      if (!ev || !confirm(`確定要刪除「${ev.title}」？${(ev.attendees || []).length ? '\n系統將通知邀請對象此會議已取消。' : ''}`)) return;
+      removeEvent(mtgDetailId); closeMeetingDetail(); renderCalendar(); showToast(`已刪除會議「${ev.title}」`);
     }
 
     // 初始化
