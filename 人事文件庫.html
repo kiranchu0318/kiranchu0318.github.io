@@ -62,8 +62,11 @@
                                 <i class="fa-solid fa-folder text-amber-400"></i>
                                 <h2 id="folder-title" class="text-lg font-bold text-gray-900 truncate"></h2>
                                 <span id="folder-dept-badge" class="flex flex-wrap gap-1 shrink-0"></span>
-                                <span id="folder-role-badges" class="flex flex-wrap gap-1 shrink-0"></span>
-                                <span id="folder-edit-badges" class="flex flex-wrap gap-1 shrink-0"></span>
+                            </div>
+                            <!-- 檢視角色 / 編輯角色 標籤（每個資料夾皆顯示） -->
+                            <div class="mt-2 space-y-1.5 text-xs">
+                                <div class="flex items-start gap-2"><span class="shrink-0 pt-0.5 font-semibold text-gray-500 whitespace-nowrap"><i class="fa-solid fa-pen text-[10px] mr-1"></i>編輯角色</span><span id="folder-edit-badges" class="flex flex-wrap gap-1"></span></div>
+                                <div class="flex items-start gap-2"><span class="shrink-0 pt-0.5 font-semibold text-gray-500 whitespace-nowrap"><i class="fa-solid fa-eye text-[10px] mr-1"></i>檢視角色</span><span id="folder-role-badges" class="flex flex-wrap gap-1"></span></div>
                             </div>
                         </div>
                         <div class="flex items-center gap-2 shrink-0">
@@ -299,9 +302,6 @@
             // 部門：不限部門時不另顯示，指定部門時顯示紫色標籤
             const deptBadge = (depts) => allDepts(depts) ? '' : depts.map(dept =>
                 '<span class="inline-flex items-center gap-1 ui-badge ui-badge-purple text-[11px] px-2 py-0.5"><i class="fa-solid fa-users text-[9px]"></i>' + esc(dept) + '</span>').join('');
-            // 角色：不限角色時不另顯示，指定角色時顯示琥珀色標籤
-            const roleBadge = (roles) => allRoles(roles) ? '' : roles.map(role =>
-                '<span class="inline-flex items-center gap-1 ui-badge ui-badge-warning text-[11px] px-2 py-0.5"><i class="fa-solid fa-user-tag text-[9px]"></i>' + esc(role) + '</span>').join('');
             box.innerHTML = list.map(f => `
                 <button onclick="selectFolder(${f.id})" class="${f.id === currentFolderId ? onCls : offCls}">
                     <i class="fa-solid fa-folder ${f.id === currentFolderId ? 'text-primary' : 'text-amber-400'} shrink-0 mt-0.5"></i>
@@ -309,7 +309,6 @@
                         <span class="block text-sm font-semibold truncate ${f.id === currentFolderId ? 'text-primary' : 'text-gray-700'}">${esc(f.name)}</span>
                         <span class="flex flex-wrap items-center gap-1.5 mt-1">
                             ${deptBadge(f.depts)}
-                            ${roleBadge(f.roles)}
                             <span class="text-[11px] text-gray-400 shrink-0">${f.files.length} 檔</span>
                         </span>
                     </span>
@@ -340,8 +339,9 @@
             content.classList.remove('hidden');
             document.getElementById('folder-title').innerText = f.name;
             document.getElementById('folder-dept-badge').innerHTML = (allDepts(f.depts) ? [ALL_DEPTS] : f.depts).map(d => `<span class="ui-badge ui-badge-purple">${esc(d)}</span>`).join('');
-            document.getElementById('folder-role-badges').innerHTML = (allRoles(f.roles) ? [] : f.roles).map(r => `<span class="ui-badge ui-badge-warning"><i class="fa-solid fa-eye text-[10px] mr-1"></i>${esc(r)}</span>`).join('');
-            document.getElementById('folder-edit-badges').innerHTML = (allRoles(f.editRoles) ? [] : (f.editRoles || [])).map(r => `<span class="ui-badge ui-badge-info"><i class="fa-solid fa-pen text-[10px] mr-1"></i>${esc(r)}</span>`).join('');
+            // 檢視角色／編輯角色：每個資料夾都顯示所選角色標籤
+            document.getElementById('folder-role-badges').innerHTML = (f.roles || ROLES).map(r => `<span class="ui-badge ui-badge-warning">${esc(r)}</span>`).join('');
+            document.getElementById('folder-edit-badges').innerHTML = (f.editRoles || f.roles || ROLES).map(r => `<span class="ui-badge ui-badge-info">${esc(r)}</span>`).join('');
             const tbody = document.getElementById('file-tbody');
             tbody.innerHTML = f.files.map(file => `
                 <tr>
