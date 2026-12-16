@@ -156,7 +156,7 @@
                     <label class="block text-xs font-semibold text-text-muted mb-1.5">說明</label>
                     <textarea id="file-desc" rows="3" placeholder="簡述檔案內容或用途（選填）" class="ui-input resize-none"></textarea>
                 </div>
-                <div>
+                <div id="file-upload-field">
                     <label id="file-upload-label" class="block text-xs font-semibold text-text-muted mb-1.5">上傳檔案</label>
                     <div class="flex items-center border border-gray-300 rounded-lg overflow-hidden bg-white">
                         <button type="button" onclick="document.getElementById('file-input').click()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 border-r border-gray-300 text-sm font-medium transition cursor-pointer shrink-0">選擇檔案</button>
@@ -407,7 +407,7 @@
 
         /* ============ 檔案 新增 / 刪除 ============ */
         let editingFileId = null;
-        // 新增／編輯檔案共用彈窗：傳入 fileId 即為編輯（可修改名稱、描述，選填替換檔案）
+        // 新增／編輯檔案共用彈窗：傳入 fileId 即為編輯（僅可修改名稱、描述）
         function openFileModal(fileId) {
             if (!currentFolder()) { showToast('請先選擇資料夾'); return; }
             const fo = currentFolder();
@@ -415,7 +415,7 @@
             editingFileId = ef ? ef.id : null;
             document.getElementById('file-modal-title').innerText = ef ? '編輯檔案' : '新增檔案';
             document.getElementById('file-save-btn').innerText = ef ? '儲存' : '新增';
-            document.getElementById('file-upload-label').innerText = ef ? '替換檔案（選填）' : '上傳檔案';
+            document.getElementById('file-upload-field').classList.toggle('hidden', !!ef);   // 編輯檔案不提供替換檔案
             document.getElementById('file-name').value = ef ? ef.name : '';
             document.getElementById('file-desc').value = ef ? (ef.desc || '') : '';
             document.getElementById('file-input-name').innerText = '未選擇任何檔案';
@@ -444,7 +444,6 @@
                 const ef = f.files.find(x => x.id === editingFileId);
                 if (ef) {
                     ef.name = name; ef.desc = desc;
-                    if (picked) { ef.size = size; ef.date = new Date().toISOString().slice(0, 10); }   // 有替換檔案才更新大小與日期
                 }
                 persist(); closeFileModal(); renderFiles(); showToast('已更新檔案');
                 return;

@@ -127,7 +127,6 @@
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
                         <label class="block text-xs font-semibold text-text-muted">編輯角色 <span class="text-rose-500">*</span> <span class="font-normal text-gray-400">（可複選）</span></label>
-                        <span class="flex gap-3 text-xs"><button type="button" onclick="msAll('edit', true)" class="text-primary hover:underline">全選</button><button type="button" onclick="msAll('edit', false)" class="text-gray-500 hover:underline">清除</button></span>
                     </div>
                     <!-- 編輯角色：可輸入搜尋的多選下拉 -->
                     <div id="edit-combo" class="relative">
@@ -143,7 +142,6 @@
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
                         <label class="block text-xs font-semibold text-text-muted">檢視角色 <span class="text-rose-500">*</span> <span class="font-normal text-gray-400">（可複選）</span></label>
-                        <span class="flex gap-3 text-xs"><button type="button" onclick="msAll('role', true)" class="text-primary hover:underline">全選</button><button type="button" onclick="msAll('role', false)" class="text-gray-500 hover:underline">清除</button></span>
                     </div>
                     <!-- 檢視角色：可輸入搜尋的多選下拉 -->
                     <div id="role-combo" class="relative">
@@ -182,7 +180,7 @@
                     <label class="block text-xs font-semibold text-text-muted mb-1.5">說明</label>
                     <textarea id="file-desc" rows="3" placeholder="簡述檔案內容或用途（選填）" class="ui-input resize-none"></textarea>
                 </div>
-                <div>
+                <div id="file-upload-field">
                     <label id="file-upload-label" class="block text-xs font-semibold text-text-muted mb-1.5">上傳檔案</label>
                     <div class="flex items-center border border-gray-300 rounded-lg overflow-hidden bg-white">
                         <button type="button" onclick="document.getElementById('file-input').click()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 border-r border-gray-300 text-sm font-medium transition cursor-pointer shrink-0">選擇檔案</button>
@@ -438,7 +436,8 @@
             else if (e.key === 'Escape') { e.stopPropagation(); msClose(k); }
             else if (e.key === 'Backspace' && !e.target.value && m.sel.length) { msToggle(k, m.sel[m.sel.length - 1]); }
         }
-        document.addEventListener('mousedown', e => { Object.keys(MS).forEach(k => { if (!e.target.closest('#' + k + '-combo')) msClose(k); }); });
+        // 點擊外部才收合；點選項後下拉已重繪（原節點已移除）時不收合，可連續複選
+        document.addEventListener('mousedown', e => { if (!e.target.isConnected) return; Object.keys(MS).forEach(k => { if (!e.target.closest('#' + k + '-combo')) msClose(k); }); });
         // 所選角色底下的員工列表：只顯示符合部門、可檢視的員工
         function renderRoleMembers() {
             const roleSel = MS.role.sel;
@@ -509,7 +508,7 @@
 
         /* ============ 檔案 新增 / 刪除 ============ */
         let editingFileId = null;
-        // 新增／編輯檔案共用彈窗：傳入 fileId 即為編輯（可修改名稱、說明，選填替換檔案）
+        // 新增／編輯檔案共用彈窗：傳入 fileId 即為編輯（僅可修改名稱、說明）
         function openFileModal(fileId) {
             if (!currentFolder()) { showToast('請先選擇資料夾'); return; }
             const fo = currentFolder();
@@ -517,7 +516,7 @@
             editingFileId = ef ? ef.id : null;
             document.getElementById('file-modal-title').innerText = ef ? '編輯檔案' : '新增檔案';
             document.getElementById('file-save-btn').innerText = ef ? '儲存' : '新增';
-            document.getElementById('file-upload-label').innerText = ef ? '替換檔案（選填）' : '上傳檔案';
+            document.getElementById('file-upload-field').classList.toggle('hidden', !!ef);   // 編輯檔案不提供替換檔案
             document.getElementById('file-name').value = ef ? ef.name : '';
             document.getElementById('file-desc').value = ef ? (ef.desc || '') : '';
             document.getElementById('file-input-name').innerText = '未選擇任何檔案';
@@ -546,7 +545,6 @@
                 const ef = f.files.find(x => x.id === editingFileId);
                 if (ef) {
                     ef.name = name; ef.desc = desc;
-                    if (picked) { ef.size = size; ef.date = new Date().toISOString().slice(0, 10); }   // 有替換檔案才更新大小與日期
                 }
                 persist(); closeFileModal(); renderFiles(); showToast('已更新檔案');
                 return;
