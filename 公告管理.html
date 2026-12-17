@@ -249,6 +249,18 @@
                     </div>
                 </div>
 
+                <!-- 排除獨立項目：勾選後，所屬部門標誌為「獨立項目」的人員看不到此公告 -->
+                <div class="flex items-start gap-3">
+                    <span class="w-20 shrink-0"></span>
+                    <div>
+                        <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                            <input type="checkbox" id="excludeIndependent" class="w-4 h-4 rounded border-gray-300 text-primary">
+                            <span class="text-sm font-semibold text-gray-700">排除獨立項目</span>
+                        </label>
+                        <p class="text-xs text-gray-400 mt-1 ml-6">勾選後，所屬部門標誌為「獨立項目」的人員無法檢視此公告。</p>
+                    </div>
+                </div>
+
                 <!-- 底部上傳附件與動作區 (完全復刻底排設計) -->
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
                     <!-- 附件上傳控制件 (實作原生功能) -->
@@ -494,6 +506,7 @@
             document.getElementById('announcementCategory').value = (item.category === '地區') ? '地區' : '全體';
             onCategoryChange();
             setUnit(item.author || '');
+            document.getElementById('excludeIndependent').checked = !!item.excludeIndependent;
 
             const modal = document.getElementById('addModal');
             const modalContent = document.getElementById('modalContent');
@@ -559,6 +572,7 @@
             document.getElementById('regionSelect').selectedIndex = 0;
             onCategoryChange();
             setUnit('');
+            document.getElementById('excludeIndependent').checked = false;
 
             const checkbox = document.getElementById('mustConfirm');
             checkbox.checked = false;
@@ -628,6 +642,7 @@
             const category = document.getElementById('announcementCategory').value || '全體';
             const unit = getSelectedUnit();
             const date = new Date().toISOString().split('T')[0];
+            const excludeIndependent = document.getElementById('excludeIndependent').checked;
 
             if (!unit) {
                 showToast('請選擇發布單位！', false);
@@ -646,6 +661,7 @@
                     item.content = content;
                     item.category = category;
                     item.author = unit;
+                    item.excludeIndependent = excludeIndependent;
                 }
                 editingId = null;
                 closeModal();
@@ -666,7 +682,8 @@
                 author: unit,
                 date: date,
                 views: 0,
-                content: content
+                content: content,
+                excludeIndependent: excludeIndependent
             });
 
             closeModal();
