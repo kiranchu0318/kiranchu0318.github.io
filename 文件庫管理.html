@@ -72,7 +72,15 @@
                         </div>
                     </div>
 
-                    <div class="overflow-x-auto rounded-lg border border-gray-100">
+                    <!-- 檔案搜尋：同時比對 文件標題 與 說明 -->
+                    <div id="file-filters">
+                        <div class="ui-search w-full sm:w-80">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="file-search" oninput="onFileSearch()" placeholder="搜尋文件標題或說明" class="ui-input ui-search-input">
+                        </div>
+                    </div>
+
+                    <div id="file-table-wrap" class="overflow-x-auto rounded-lg border border-gray-100">
                         <table class="ui-table whitespace-nowrap">
                             <thead>
                                 <tr>
@@ -86,6 +94,23 @@
                             <tbody id="file-tbody"></tbody>
                         </table>
                     </div>
+
+                    <!-- 分頁 -->
+                    <div id="file-pager" class="flex flex-col sm:flex-row justify-between items-center gap-3">
+                        <div class="flex items-center gap-3 text-sm text-gray-500 font-medium">
+                            <span id="file-page-info"></span>
+                            <label class="flex items-center gap-1.5">每頁
+                                <select id="file-page-size" onchange="filePage = 1; renderFiles()" class="ui-select !w-auto !h-8 !py-0 text-sm">
+                                    <option value="10" selected>10</option>
+                                    <option value="20">20</option>
+                                    <option value="50">50</option>
+                                </select>筆
+                            </label>
+                        </div>
+                        <div id="file-page-btns" class="flex items-center gap-1.5"></div>
+                    </div>
+
+                    <div id="no-file-match" class="hidden py-10 text-center text-sm text-gray-400">查無符合條件的檔案</div>
 
                     <div id="no-file" class="hidden py-16 text-center space-y-3">
                         <div class="inline-flex p-4 bg-gray-50 text-gray-400 rounded-full"><i class="fa-regular fa-folder-open text-3xl"></i></div>
@@ -248,12 +273,28 @@
         }
 
         function selectFolder(id) {
+            if (id !== currentFolderId) {   // 切換資料夾：清空檔案搜尋並回到第 1 頁
+                document.getElementById('file-search').value = '';
+                filePage = 1;
+            }
             currentFolderId = id;
             renderFolders();
             renderFiles();
         }
 
-        /* ============ 右側檔案 ============ */
+        /* ============ 右側檔案（標題或說明共用搜尋 + 分頁）============ */
+        let filePage = 1;
+        function onFileSearch() { filePage = 1; renderFiles(); }
+        function goFilePage(p) { filePage = p; renderFiles(); }
+        function renderFilePager(total, size) {
+            const pages = Math.max(1, Math.ceil(total / size));
+            const from = total ? (filePage - 1) * size + 1 : 0, to = Math.min(filePage * size, total);
+            document.getElementById('file-page-info').innerText = `顯示第 ${from} 到 ${to} 筆，共 ${total} 筆紀錄`;
+            let html = `<button type="button" class="ui-page-btn" ${filePage <= 1 ? 'disabled' : ''} onclick="goFilePage(${filePage - 1})">上一頁</button>`;
+            for (let p = 1; p <= pages; p++) html += `<button type="button" class="ui-page-btn ${p === filePage ? 'is-active' : ''}" onclick="goFilePage(${p})">${p}</button>`;
+            html += `<button type="button" class="ui-page-btn" ${filePage >= pages ? 'disabled' : ''} onclick="goFilePage(${filePage + 1})">下一頁</button>`;
+            document.getElementById('file-page-btns').innerHTML = html;
+        }
         function renderFiles() {
             const f = currentFolder();
             const empty = document.getElementById('empty-state');
@@ -269,7 +310,14 @@
             document.getElementById('folder-region-badge').innerText = f.region;
             document.getElementById('folder-perm').innerHTML = '<i class="fa-solid fa-user-shield mr-1"></i>' + permText(f.region, f.excludeIndependent);
             const tbody = document.getElementById('file-tbody');
-            tbody.innerHTML = f.files.map(file => `
+            const q = document.getElementById('file-search').value.trim().toLowerCase();
+            const matched = f.files.filter(file => !q ||
+                (file.name || '').toLowerCase().includes(q) || (file.desc || '').toLowerCase().includes(q));
+            const size = +document.getElementById('file-page-size').value || 10;
+            const pages = Math.max(1, Math.ceil(matched.length / size));
+            if (filePage > pages) filePage = pages;
+            const pageRows = matched.slice((filePage - 1) * size, filePage * size);
+            tbody.innerHTML = pageRows.map(file => `
                 <tr>
                     <td class="text-left font-medium text-gray-800"><i class="fa-regular fa-file-lines text-primary mr-2"></i>${esc(file.name)}</td>
                     <td class="text-left text-sm text-gray-500 whitespace-pre-line">${file.desc ? esc(file.desc) : '<span class="text-gray-300">—</span>'}</td>
@@ -285,8 +333,13 @@
                 </tr>
             `).join('');
             const noFile = f.files.length === 0;
+            const noMatch = !noFile && matched.length === 0;
             document.getElementById('no-file').classList.toggle('hidden', !noFile);
-            tbody.parentElement.classList.toggle('hidden', noFile);
+            document.getElementById('file-filters').classList.toggle('hidden', noFile);
+            document.getElementById('no-file-match').classList.toggle('hidden', !noMatch);
+            document.getElementById('file-table-wrap').classList.toggle('hidden', noFile || noMatch);
+            document.getElementById('file-pager').classList.toggle('hidden', noFile || noMatch);
+            if (!noFile && !noMatch) renderFilePager(matched.length, size);
         }
 
         /* ============ 地區資料夾 新增 / 編輯 ============ */
