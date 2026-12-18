@@ -335,6 +335,7 @@
             { key: 'pg_leavemgmt',  name: '假期管理',     group: '人事管理', ops: [] },
             { key: 'pg_salary',     name: '薪資管理',     group: '人事管理', ops: [] },
             { key: 'pg_leavequery', name: '員工假期查詢', group: '人事管理', ops: [] },
+            { key: 'pg_hrdoc',      name: '人事文件庫',   group: '人事管理', actions: ['檢視'], ops: [] },
             // 財務管理
             { key: 'pg_fxrate',     name: '月初匯率管理', group: '財務管理', ops: [] },
             { key: 'pg_fundacct',   name: '資金帳戶設定', group: '財務管理', ops: [] },
@@ -397,7 +398,7 @@
         // 依分類（group→動作）批次建立；未列分類套用 def
         function buildDataByGroup(groupMap, def) {
             const d = {};
-            DATA_PAGES.forEach(p => d[p.key] = (groupMap[p.group] || def || []).slice());
+            DATA_PAGES.forEach(p => d[p.key] = (groupMap[p.group] || def || []).filter(a => (p.actions || STD_ACTIONS).includes(a)));
             return d;
         }
 
