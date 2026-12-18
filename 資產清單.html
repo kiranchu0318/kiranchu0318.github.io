@@ -200,6 +200,13 @@
                             <th scope="col">領用狀態</th>
                             <th scope="col" class="text-right">殘值</th>
                             <th scope="col">類別</th>
+                            <th scope="col">ABM</th>
+                            <th scope="col">MDM</th>
+                            <th scope="col">MDM連線</th>
+                            <th scope="col">IM</th>
+                            <th scope="col">IM 連線</th>
+                            <th scope="col">S1</th>
+                            <th scope="col">S1 連線</th>
                         </tr>
                     </thead>
                     <tbody id="list-tbody"><!-- 動態由 JavaScript 渲染 --></tbody>
@@ -413,6 +420,17 @@
                 r.transferDate = `2024-${mm}-${dd}`;
                 r.claimed = i % 3 !== 2;                       // 約三分之二已領用
                 r.claimDate = r.claimed ? `2024-${mm}-${String(((i * 3) % 27) + 2).padStart(2, '0')}` : '';
+                // 裝置管理：ABM 僅蘋果設備；MDM／IM 適用電腦與手機；S1 僅電腦（不適用者為 null）
+                const isApple = /蘋果/.test(r.type);
+                const isPc = /笔电|主机/.test(r.type);
+                const isMobile = /手机/.test(r.type);
+                r.abm = isApple ? i % 4 !== 3 : null;
+                r.mdm = (isPc || isMobile) ? i % 5 !== 4 : null;
+                r.mdmOnline = r.mdm ? i % 3 !== 1 : null;
+                r.im = (isPc || isMobile) ? i % 4 !== 2 : null;
+                r.imOnline = r.im ? i % 2 === 0 : null;
+                r.s1 = isPc ? i % 3 !== 2 : null;
+                r.s1Online = r.s1 ? i % 4 !== 1 : null;
             });
         })();
 
@@ -420,6 +438,15 @@
         const claimBadge = (claimed) => claimed
             ? '<span class="ui-badge ui-badge-success">已領用</span>'
             : '<span class="ui-badge bg-gray-100 text-gray-500">未領用</span>';
+
+        // 裝置管理欄位：是否安裝／登錄、是否連線（null＝不適用）
+        const NA_CELL = '<span class="text-gray-300">—</span>';
+        const enrollBadge = (v) => v == null ? NA_CELL : (v
+            ? '<span class="ui-badge ui-badge-success">是</span>'
+            : '<span class="ui-badge bg-gray-100 text-gray-500">否</span>');
+        const onlineBadge = (v) => v == null ? NA_CELL : (v
+            ? '<span class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>已連線</span>'
+            : '<span class="inline-flex items-center gap-1 text-xs font-semibold text-red-500"><span class="w-1.5 h-1.5 rounded-full bg-red-400"></span>未連線</span>');
 
         // 類別徽章配色
         const CATEGORY_STYLE = {
@@ -889,6 +916,13 @@
                     <td>${claimBadge(r.claimed)}</td>
                     <td class="text-right font-mono text-gray-700">¥ ${fmt(r.residual)}</td>
                     <td>${categoryBadge(r.category)}</td>
+                    <td>${enrollBadge(r.abm)}</td>
+                    <td>${enrollBadge(r.mdm)}</td>
+                    <td>${onlineBadge(r.mdmOnline)}</td>
+                    <td>${enrollBadge(r.im)}</td>
+                    <td>${onlineBadge(r.imOnline)}</td>
+                    <td>${enrollBadge(r.s1)}</td>
+                    <td>${onlineBadge(r.s1Online)}</td>
                 `;
                 tbody.appendChild(tr);
             });
