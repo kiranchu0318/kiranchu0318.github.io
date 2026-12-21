@@ -767,7 +767,7 @@
         <div class="fixed inset-0 z-10 flex items-center justify-center p-4">
             <div class="relative bg-white rounded-2xl shadow-xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden">
                 <div class="px-6 py-4 flex items-center justify-between border-b border-slate-100 flex-shrink-0">
-                    <h3 class="text-base font-bold text-slate-800">離職審計</h3>
+                    <h3 class="text-base font-bold text-slate-800">離任審計</h3>
                     <button onclick="closeResignAudit()" class="text-slate-400 hover:text-slate-600 w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100 transition-colors">✕</button>
                 </div>
                 <form onsubmit="return false" class="px-6 py-5 overflow-y-auto space-y-7">
@@ -2552,14 +2552,14 @@
         function closeAttrModal() {
             document.getElementById('attrModal').classList.add('hidden');
         }
-        // 離職申請 / 離職審計（依該員工是否已完成離職申請切換）
+        // 離職申請 / 離任審計（依該員工是否已完成離職申請切換）
         // 記錄「離職申請已審核完成」的員工工號集合（模擬用）
         const resignApprovedSet = new Set();
         function updateResignButton() {
             const btn = document.getElementById('resign-action-btn');
             if (!btn) return;
             const approved = resignApprovedSet.has(currentEmpId);
-            btn.textContent = approved ? '離職審計' : '離職申請';
+            btn.textContent = approved ? '離任審計' : '離職申請';
             btn.classList.toggle('bg-primary', !approved);
             btn.classList.toggle('bg-amber-500', approved);
         }
@@ -2575,10 +2575,10 @@
         }
         function submitResign() {
             closeResignModal();
-            // 模擬：送出離職申請並審核完成 → 按鈕轉為「離職審計」
+            // 模擬：送出離職申請並審核完成 → 按鈕轉為「離任審計」
             resignApprovedSet.add(currentEmpId);
             updateResignButton();
-            alert('已提交離職申請（模擬審核完成），可進行離職審計');
+            alert('已提交離職申請（模擬審核完成），可進行離任審計');
         }
         function openResignAudit() {
             document.getElementById('resignAuditModal').classList.remove('hidden');
@@ -2586,7 +2586,7 @@
         function closeResignAudit() {
             document.getElementById('resignAuditModal').classList.add('hidden');
         }
-        // 離職審計：公司信息／工作交接 條件填寫（比照個人資訊「離職申請」）
+        // 離任審計：公司信息／工作交接 條件填寫（比照個人資訊「離職申請」）
         function resignCiToggle(radio) {
             const box = radio.closest('.border');
             const note = box && box.querySelector('.ci-note');
@@ -2601,7 +2601,7 @@
             const hold = box && box.querySelector('.acc-hold');
             if (hold) hold.classList.toggle('invisible', sel.value !== 'hold');
         }
-        /* 離職審計 › 公司資產列表：新使用人 / 管理人（比照 申請.html 資產異動申請 AA「資產信息」）*/
+        /* 離任審計 › 公司資產列表：新使用人 / 管理人（比照 申請.html 資產異動申請 AA「資產信息」）*/
         // 勾「其他」→ 停用新使用人並展開狀態下拉（行政閒置／交接人）
         function raOtherToggle(cb) {
             const td = cb.closest('td');
@@ -2664,7 +2664,7 @@
         document.addEventListener('scroll', e => { if (raPersonTarget && !e.target.closest?.('#ra-person-list')) raPersonClose(); }, true);
         function submitResignAudit() {
             closeResignAudit();
-            alert('離職審計已完成（示範）');
+            alert('離任審計已完成（示範）');
         }
         // 工時自動計算（固定上班時間 - 單段休息時間；支援跨日打卡）
         function attrToMin(v) {

@@ -102,6 +102,12 @@
             </div>
             <form id="rule-form" onsubmit="return false" class="px-6 py-5 overflow-y-auto space-y-6">
 
+                <!-- 編輯時的生效說明（僅編輯模式顯示） -->
+                <div id="rule-edit-notice" class="hidden flex items-start gap-2.5 px-4 py-3 rounded-lg bg-amber-50 border border-amber-200 text-sm text-amber-800">
+                    <i class="fa-solid fa-circle-info mt-0.5 text-amber-500"></i>
+                    <span>修改後的考勤規則自今日（<span id="rule-edit-today"></span>，含當天）起套用，今日之前的出勤仍依原規則判定。</span>
+                </div>
+
                 <!-- ===== 基本設定 ===== -->
                 <div class="space-y-4">
                     <h4 class="text-sm font-bold text-primary flex items-center gap-2"><span class="w-1 h-4 bg-primary rounded-full"></span>基本設定</h4>
@@ -183,6 +189,24 @@
             <div class="flex justify-end gap-2.5 px-6 py-4 bg-gray-50 border-t border-gray-100">
                 <button onclick="closeMakeupLimit()" class="ui-btn ui-btn-secondary">取消</button>
                 <button onclick="saveMakeupLimit()" class="ui-btn ui-btn-primary">儲存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 編輯考勤設置：儲存前確認 -->
+    <div id="rule-confirm-modal" class="fixed inset-0 bg-black/40 z-[60] flex justify-center items-center hidden p-4" onclick="if(event.target===this)closeRuleConfirm()">
+        <div class="bg-white rounded-2xl shadow-modal w-full max-w-md overflow-hidden">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+                <h3 class="text-base font-bold text-gray-900">確認儲存</h3>
+                <button onclick="closeRuleConfirm()" class="text-gray-400 hover:text-gray-600 w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="px-6 py-5 flex gap-3">
+                <span class="shrink-0 w-9 h-9 rounded-full bg-amber-50 text-amber-500 flex items-center justify-center"><i class="fa-solid fa-triangle-exclamation"></i></span>
+                <p class="text-sm text-gray-700 leading-relaxed">新規則將自今日（<span id="rule-confirm-today"></span>）起生效，今日之前的出勤判定不受影響。<br>確定要保存嗎？</p>
+            </div>
+            <div class="flex justify-end gap-2.5 px-6 py-4 bg-gray-50 border-t border-gray-100">
+                <button onclick="closeRuleConfirm()" class="ui-btn ui-btn-secondary">取消</button>
+                <button onclick="closeRuleConfirm(); saveRule(true)" class="ui-btn ui-btn-primary">確定</button>
             </div>
         </div>
     </div>
@@ -364,6 +388,7 @@
         function openRuleCreate() {
             editRuleId = null;
             document.getElementById('rule-modal-title').innerText = '新增考勤設置';
+            document.getElementById('rule-edit-notice').classList.add('hidden');
             document.getElementById('rule-form').reset();
             document.getElementById('rule-name').value = '考勤設置1';
             buildCountrySelect(DEFAULT_COUNTRY);
@@ -375,6 +400,9 @@
             if (!r) return;
             editRuleId = id;
             document.getElementById('rule-modal-title').innerText = '編輯考勤設置';
+            // 生效說明：今日日期（含當天）起套用
+            document.getElementById('rule-edit-today').innerText = todayStr();
+            document.getElementById('rule-edit-notice').classList.remove('hidden');
             document.getElementById('rule-form').reset();
             document.getElementById('rule-name').value = r.name;
             buildCountrySelect(r.country);
@@ -390,12 +418,24 @@
         }
         function closeRuleModal() { document.getElementById('rule-modal').classList.add('hidden'); }
 
-        function saveRule() {
+        // 今日日期（YYYY-MM-DD）
+        function todayStr() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+        function closeRuleConfirm() { document.getElementById('rule-confirm-modal').classList.add('hidden'); }
+        // confirmed：編輯模式需先經確認彈窗（新規則自今日起生效）
+        function saveRule(confirmed) {
             const name = document.getElementById('rule-name').value.trim();
             if (!name) { showToast('error', '請填寫規則模板名稱'); return; }
             const ck = document.querySelector('input[name="rest-clock"]:checked');
             const country = document.getElementById('rule-country').value;
             if (!country) { showToast('error', '請選擇國碼'); return; }
+            if (editRuleId !== null && !confirmed) {
+                document.getElementById('rule-confirm-today').innerText = todayStr();
+                document.getElementById('rule-confirm-modal').classList.remove('hidden');
+                return;
+            }
             const data = {
                 name,
                 country: country,
