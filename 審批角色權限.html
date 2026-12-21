@@ -136,17 +136,9 @@
             { group: '下載權限', icon: 'fa-download', items: [
                 { key: 'p01', label: '記賬下載' }, { key: 'p02', label: '費用會計下載' },
                 { key: 'p03', label: '文件下載' }, { key: 'p04', label: '資金專員下載' } ] },
-            { group: '付款權限', icon: 'fa-money-check-dollar', items: [
-                { key: 'p05', label: '確認付款權限' }, { key: 'p07', label: '付款監控' } ] },
-            { group: '審批流程', icon: 'fa-diagram-project', items: [
-                { key: 'p06', label: '實時編輯審批線' }, { key: 'p08', label: '提交申請' } ] },
-            { group: '資產管理', icon: 'fa-box-archive', items: [
-                { key: 'p09', label: '資產管理(檢視)' }, { key: 'p14', label: '資產管理(編輯)' },
-                { key: 'p10', label: '資產盤點內審' }, { key: 'p11', label: '資產盤點財務' },
-                { key: 'p12', label: '資產盤點管理員' }, { key: 'p13', label: '資產盤點行政' } ] },
             { group: '職能角色', icon: 'fa-user-tag', items: [
                 { key: 'p15', label: '費用會計' }, { key: 'p16', label: '資金專員' },
-                { key: 'p17', label: '採購負責人' }, { key: 'p18', label: '查看費用會計' } ] }
+                { key: 'p18', label: '查看費用會計' }, { key: 'p19', label: '加簽清單' } ] }
         ];
         const ALL_KEYS = PERM_GROUPS.flatMap(g => g.items.map(i => i.key));
         const LABEL_OF = {}; PERM_GROUPS.forEach(g => g.items.forEach(i => LABEL_OF[i.key] = i.label));
@@ -193,6 +185,11 @@
         };
         roles.forEach(r => { r.members = (MEMBER_SEED[r.name] || []).map(m => ({ ...m })); });
 
+        // 加簽清單（勾選「加簽清單」後設定）：限縮此角色審批時可加簽的人員（工號）
+        const COUNTERSIGN_SEED = { '申請人直屬主管': ['100344', '101383'], '財務主管': ['50030'] };
+        // csOnly：是否「僅允許加簽清單內人員」（預設勾選）
+        roles.forEach(r => { r.countersign = (COUNTERSIGN_SEED[r.name] || []).slice(); r.csOnly = true; });
+
         let selectedIndex = 0;
         let editIndex = -1;   // -1 = 新增；>=0 = 編輯
 
@@ -206,12 +203,18 @@
             if (!rows.length) { box.innerHTML = '<p class="text-sm text-text-muted text-center py-10">查無符合的審批角色</p>'; return; }
             box.innerHTML = rows.map(({ r, i }) => {
                 const on = i === selectedIndex;
+                const noGroupTag = r.noGroup
+                    ? '<span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-gray-100 text-gray-500 shrink-0">無分組</span>'
+                    : '';
                 return `<button onclick="selectRole(${i})" class="w-full text-left px-3 py-2.5 rounded-lg transition-colors ${on ? 'bg-primary-light border border-primary/30' : 'hover:bg-gray-50 border border-transparent'}">
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-sm font-semibold truncate ${on ? 'text-primary' : 'text-gray-800'}">${r.name}</span>
                         <span class="text-[11px] shrink-0 ${on ? 'text-primary' : 'text-gray-400'}">${grantedCount(r)}/${ALL_KEYS.length}</span>
                     </div>
-                    <div class="text-xs text-text-muted mt-0.5 truncate">${r.desc || '（無說明）'}</div>
+                    <div class="flex items-end justify-between gap-2 mt-0.5">
+                        <span class="text-xs text-text-muted truncate">${r.desc || '（無說明）'}</span>
+                        ${noGroupTag}
+                    </div>
                 </button>`;
             }).join('');
         }
@@ -276,7 +279,119 @@
                     </div>
                 </div>`;
             }).join('');
+            // 勾選「加簽清單」→ 顯示加簽清單設定
+            if (r.perms.p19) html += countersignHtml(r);
             document.getElementById('perm-panel').innerHTML = html;
+        }
+
+        /* ============ 加簽清單設定 ============ */
+        function countersignHtml(r) {
+            const list = r.countersign || [];
+            // 已加入人員：精簡標籤（姓名 + 工號 + 移除）
+            const items = list.length
+                ? `<div class="flex flex-wrap gap-2">${list.map(no => `
+                    <span class="inline-flex items-center gap-1.5 h-8 pl-3 pr-1 bg-white border border-gray-200 rounded-md text-sm text-gray-800">
+                        ${empInfo(no).name}<span class="text-xs font-mono text-gray-400">${no}</span>
+                        <button type="button" onclick="removeCountersign('${no}')" title="移除" class="w-6 h-6 flex items-center justify-center rounded text-gray-400 hover:text-rose-600 hover:bg-rose-50"><i class="fa-solid fa-xmark text-[11px]"></i></button>
+                    </span>`).join('')}</div>`
+                : `<p class="text-xs text-text-muted">${r.csOnly ? '尚未設定加簽人員：此角色審批時無法加簽' : '尚未設定加簽人員'}</p>`;
+            return `<div class="border border-primary/30 bg-primary-light/30 rounded-xl overflow-hidden">
+                <!-- 標題列 -->
+                <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-b border-primary/15 bg-white/60">
+                    <h4 class="text-sm font-bold text-gray-800 flex items-center gap-2"><i class="fa-solid fa-user-plus text-primary"></i>加簽清單設定
+                        <span class="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-semibold">${list.length} 人</span></h4>
+                </div>
+                <div class="p-5 space-y-5">
+                    <!-- 限縮設定 -->
+                    <label class="flex items-start gap-3 p-3.5 bg-white border border-gray-200 rounded-lg cursor-pointer hover:border-primary/40 transition-colors">
+                        <input type="checkbox" class="mt-0.5 w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary cursor-pointer" ${r.csOnly ? 'checked' : ''} onchange="toggleCsOnly(this.checked)">
+                        <div class="min-w-0">
+                            <div class="text-sm font-semibold text-gray-800">僅允許加簽清單內人員</div>
+                            <div class="text-xs text-text-muted mt-1 leading-relaxed">${r.csOnly
+                                ? '已限縮：此審批角色加簽時僅能從下方名單中選擇。'
+                                : '未限縮：此審批角色加簽時可選擇任何人員，下方名單僅作為常用加簽人員。'}</div>
+                        </div>
+                    </label>
+                    <!-- 新增人員 -->
+                    <div>
+                        <div class="text-xs font-semibold text-text-muted mb-2">新增人員</div>
+                        <div class="flex items-center gap-2">
+                            <div class="relative flex-1 max-w-sm">
+                                <input type="text" id="cs-empno" placeholder="輸入姓名或工號" autocomplete="off" class="ui-input w-full"
+                                    oninput="csFilter()" onfocus="csFilter()" onblur="setTimeout(csHide, 150)" onkeydown="csKey(event)">
+                                <div id="cs-suggest" class="hidden absolute z-30 left-0 right-0 mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-56 overflow-y-auto text-sm"></div>
+                            </div>
+                            <button type="button" onclick="addCountersign()" class="ui-btn ui-btn-primary ui-btn-sm shrink-0"><i class="fa-solid fa-plus"></i> 加入</button>
+                        </div>
+                    </div>
+                    <!-- 已加入名單 -->
+                    <div>
+                        <div class="text-xs font-semibold text-text-muted mb-2">加簽名單</div>
+                        ${items}
+                    </div>
+                </div>
+            </div>`;
+        }
+        // 快速選單：依姓名或工號模糊比對（排除已在清單中的人員）
+        let csActive = 0;
+        function csMatches() {
+            const r = roles[selectedIndex];
+            const kw = (document.getElementById('cs-empno').value || '').trim().toLowerCase();
+            return Object.entries(EMP_DIRECTORY)
+                .filter(([no]) => !(r.countersign || []).includes(no))
+                .filter(([no, e]) => !kw || no.includes(kw) || e.name.toLowerCase().includes(kw))
+                .map(([no, e]) => ({ no, name: e.name }));
+        }
+        function csFilter() {
+            const box = document.getElementById('cs-suggest'); if (!box) return;
+            const list = csMatches();
+            csActive = Math.min(csActive, Math.max(list.length - 1, 0));
+            box.innerHTML = list.length
+                ? list.map((p, i) => `<div onmousedown="event.preventDefault();addCountersign('${p.no}')" onmouseenter="csActive=${i};csFilter()"
+                        class="px-3 py-2 cursor-pointer flex justify-between gap-3 ${i === csActive ? 'bg-primary-light text-primary' : 'hover:bg-gray-50'}">
+                        <span>${p.name}</span><span class="font-mono text-xs text-gray-400">${p.no}</span></div>`).join('')
+                : '<div class="px-3 py-2 text-xs text-gray-400">查無符合的人員</div>';
+            box.classList.remove('hidden');
+        }
+        function csHide() { const box = document.getElementById('cs-suggest'); if (box) box.classList.add('hidden'); }
+        function csKey(e) {
+            const list = csMatches();
+            if (e.key === 'ArrowDown') { e.preventDefault(); csActive = Math.min(csActive + 1, list.length - 1); csFilter(); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); csActive = Math.max(csActive - 1, 0); csFilter(); }
+            else if (e.key === 'Escape') csHide();
+            else if (e.key === 'Enter') { e.preventDefault(); addCountersign(list[csActive] ? list[csActive].no : undefined); }
+            else csActive = 0;
+        }
+        // 加入：可傳入工號（快速選單）；否則以輸入內容比對工號或姓名
+        function addCountersign(pick) {
+            const r = roles[selectedIndex]; if (!r) return;
+            const input = document.getElementById('cs-empno');
+            const kw = (input.value || '').trim();
+            let no = pick;
+            if (!no) {
+                if (!kw) { showToast('error', '請輸入姓名或工號'); return; }
+                if (EMP_DIRECTORY[kw]) no = kw;
+                else {
+                    const hits = Object.keys(EMP_DIRECTORY).filter(k => EMP_DIRECTORY[k].name.toLowerCase() === kw.toLowerCase());
+                    if (hits.length === 1) no = hits[0];
+                    else if (hits.length > 1) { showToast('error', `姓名「${kw}」有多位人員，請從選單中選擇`); return; }
+                    else { showToast('error', `查無「${kw}」的人員`); return; }
+                }
+            }
+            if (r.countersign.includes(no)) { showToast('error', `${empInfo(no).name}（${no}）已在加簽清單中`); return; }
+            r.countersign.push(no);
+            renderPanel();
+            document.getElementById('cs-empno').focus();
+        }
+        function toggleCsOnly(val) {
+            const r = roles[selectedIndex]; if (!r) return;
+            r.csOnly = val;
+            renderPanel();
+        }
+        function removeCountersign(no) {
+            const r = roles[selectedIndex]; if (!r) return;
+            r.countersign = r.countersign.filter(x => x !== no);
+            renderPanel();
         }
 
         function togglePerm(key, val) { roles[selectedIndex].perms[key] = val; renderPanel(); renderRoleList(); }
@@ -319,7 +434,7 @@
 
             if (editIndex === -1) {
                 const perms = {}; ALL_KEYS.forEach(k => perms[k] = false);
-                roles.push({ name, desc, noGroup, perms });
+                roles.push({ name, desc, noGroup, perms, members: [], countersign: [], csOnly: true });
                 selectedIndex = roles.length - 1;
                 showToast('success', `已新增審批角色「${name}」`);
             } else {
