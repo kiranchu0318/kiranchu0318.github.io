@@ -38,55 +38,50 @@
 
                 <!-- 統計卡 -->
                 <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
-                    <div class="bg-white border border-gray-200 rounded-xl shadow-card p-4 flex items-start gap-3">
-                        <span class="shrink-0 w-9 h-9 rounded-lg bg-blue-50 text-primary flex items-center justify-center"><i class="fa-regular fa-file-lines"></i></span>
+                    <div class="bg-white border border-gray-200 rounded-xl shadow-card p-4">
                         <div class="min-w-0">
-                            <div class="text-xs text-text-muted">合同總數</div>
+                            <div class="text-sm font-medium text-gray-900">合同總數</div>
                             <div id="st-total" class="text-2xl font-bold text-gray-900 leading-tight">0</div>
                             <div class="text-[11px] text-text-light mt-0.5">全部合同數量</div>
                         </div>
                     </div>
-                    <div class="bg-white border border-gray-200 rounded-xl shadow-card p-4 flex items-start gap-3">
-                        <span class="shrink-0 w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-regular fa-circle-check"></i></span>
+                    <div class="bg-white border border-gray-200 rounded-xl shadow-card p-4">
                         <div class="min-w-0">
-                            <div class="text-xs text-text-muted">生效中</div>
+                            <div class="text-sm font-medium text-gray-900">生效中</div>
                             <div id="st-active" class="text-2xl font-bold text-emerald-600 leading-tight">0</div>
                             <div id="st-active-sub" class="text-[11px] text-text-light mt-0.5">占比 0%</div>
                         </div>
                     </div>
-                    <div class="bg-white border border-gray-200 rounded-xl shadow-card p-4 flex items-start gap-3">
-                        <span class="shrink-0 w-9 h-9 rounded-lg bg-amber-50 text-amber-500 flex items-center justify-center"><i class="fa-regular fa-clock"></i></span>
+                    <div class="bg-white border border-gray-200 rounded-xl shadow-card p-4">
                         <div class="min-w-0">
-                            <div class="text-xs text-text-muted">即將到期</div>
+                            <div class="text-sm font-medium text-gray-900">即將到期</div>
                             <div id="st-soon" class="text-2xl font-bold text-amber-500 leading-tight">0</div>
                             <div class="text-[11px] text-text-light mt-0.5">30 天內到期</div>
                         </div>
                     </div>
-                    <div class="bg-white border border-gray-200 rounded-xl shadow-card p-4 flex items-start gap-3">
-                        <span class="shrink-0 w-9 h-9 rounded-lg bg-rose-50 text-rose-500 flex items-center justify-center"><i class="fa-solid fa-triangle-exclamation"></i></span>
+                    <div class="bg-white border border-gray-200 rounded-xl shadow-card p-4">
                         <div class="min-w-0">
-                            <div class="text-xs text-text-muted">已過期</div>
+                            <div class="text-sm font-medium text-gray-900">已過期</div>
                             <div id="st-expired" class="text-2xl font-bold text-rose-500 leading-tight">0</div>
                             <div class="text-[11px] text-text-light mt-0.5">已超過到期日未續約</div>
                         </div>
                     </div>
-                    <div class="bg-white border border-gray-200 rounded-xl shadow-card p-4 flex items-start gap-3">
-                        <span class="shrink-0 w-9 h-9 rounded-lg bg-gray-100 text-gray-500 flex items-center justify-center"><i class="fa-solid fa-box-archive"></i></span>
+                    <div class="bg-white border border-gray-200 rounded-xl shadow-card p-4">
                         <div class="min-w-0">
-                            <div class="text-xs text-text-muted">已封存</div>
+                            <div class="text-sm font-medium text-gray-900">已封存</div>
                             <div id="st-archived" class="text-2xl font-bold text-gray-900 leading-tight">0</div>
                             <div class="text-[11px] text-text-light mt-0.5">不再續約的合同數</div>
                         </div>
                     </div>
-                    <div class="bg-white border border-gray-200 rounded-xl shadow-card p-4 flex items-start gap-3">
-                        <span class="shrink-0 w-9 h-9 rounded-lg bg-amber-50 text-amber-500 flex items-center justify-center"><i class="fa-solid fa-yen-sign"></i></span>
+                    <div class="bg-white border border-gray-200 rounded-xl shadow-card p-4">
                         <div class="min-w-0">
                             <div class="flex items-center gap-2">
-                                <span class="text-xs text-text-muted">合同總金額</span>
+                                <span class="text-sm font-medium text-gray-900">合同總金額</span>
                                 <select id="st-currency" onchange="renderOverviewStats()" title="顯示幣別" class="text-[11px] font-semibold text-gray-600 border border-gray-200 rounded px-1 py-0.5 bg-white outline-none focus:border-primary cursor-pointer"><option>TWD</option><option>USD</option><option>CNY</option></select>
                             </div>
                             <div id="st-amount" class="text-xl font-bold text-gray-900 leading-tight whitespace-nowrap">TWD 0</div>
-                            <div id="st-amount-sub" class="text-[11px] text-text-light mt-0.5 whitespace-nowrap">已付款 0 ｜ 未付款 0</div>
+                            <div id="st-amount-sub" class="text-[11px] text-text-light mt-0.5 whitespace-pre-line leading-snug">已付款 0
+未付款 0</div>
                         </div>
                     </div>
                 </div>
@@ -419,7 +414,7 @@
             set('st-expired', all.filter(c => c.status === '已過期').length);
             set('st-archived', all.filter(c => c.status === '已封存').length);
             set('st-amount', cur + ' ' + money(sum));
-            set('st-amount-sub', '已付款 ' + money(paid) + ' ｜ 未付款 ' + money(sum - paid));
+            set('st-amount-sub', '已付款 ' + money(paid) + '\n未付款 ' + money(sum - paid));   // 換行顯示
         }
 
         // 合同編號：原頁不跳頁，以疊加 iframe 開啟 電子表單簽核.html 的內部合同審批單(IC)彈窗
