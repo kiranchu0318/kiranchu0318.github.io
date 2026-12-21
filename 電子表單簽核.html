@@ -219,7 +219,7 @@
       // 關聯單號導覽堆疊：在彈窗內開啟關聯單時記住來源，關閉時可返回原本的單
       const [modalStack, setModalStack] = useState([]);
       // 從列表開啟（全新）詳情彈窗：清空導覽堆疊
-      const openDocModal = (row) => { setModalStack([]); setModalRow(row); setIsModalOpen(true); setCountersigns([]); };
+      const openDocModal = (row) => { setModalStack([]); setModalRow(row); setIsModalOpen(true); setCountersigns([]); setCcAdds([]); };
       // 在彈窗內開啟關聯單：把目前的單推入堆疊
       const openRelatedDoc = (target) => { setModalStack(prev => [...prev, modalRow]); setModalRow(target); };
       // 關閉 / 返回：堆疊有來源則返回上一張，否則整個關閉
@@ -238,13 +238,87 @@
       const [modalRow, setModalRow] = useState(null);
       // 檢視人員當前帳號：疊加於單據彈窗之上，關閉後回到原單據
       const [accountViewer, setAccountViewer] = useState(null);
-      const [showOpinions, setShowOpinions] = useState(false);
-      // 加簽：於自己關卡下方新增審批人（以工號查詢審批人）
-      const [countersigns, setCountersigns] = useState([]);
-      const CS_DIRECTORY = { '100423': 'James', '100962': 'Felix', '100258': 'Oliver', '100479': 'William', '50029': 'Nora', '100344': 'Ethan', '100139': 'Gibson', '101383': 'Matthew' };
-      const addCountersign = () => setCountersigns(prev => [...prev, { id: '', name: '' }]);
-      const updateCountersign = (ci, id) => setCountersigns(prev => prev.map((c, idx) => idx === ci ? { id, name: CS_DIRECTORY[id] || '' } : c));
+      // 加簽：於當前關卡之後新增一關（一次加多人視為同一關）；抄送加簽則加入抄送名單
+      const [countersigns, setCountersigns] = useState([]);   // [{ id, name, stage }]
+      const [ccAdds, setCcAdds] = useState([]);               // [{ id, name }]
+      const CS_DIRECTORY = {
+        '100423': 'James', '100962': 'Felix', '100258': 'Oliver', '100479': 'William', '50029': 'Nora', '100344': 'James',
+        '100139': 'Gibson', '101383': 'Matthew', '50030': 'Ellie Nelson', '50028': 'Poppy Baker', '100207': 'Stella',
+        '100415': 'Cora', '100001': 'Tony'
+      };
+      // 審批角色 → 綁定人員（比照 審批角色權限.html）
+      const CS_ROLE_MEMBERS = {
+        '申請人直屬主管': ['100423', '100479'], '部門主管': ['100344', '100423'], '負責人': ['100962', '101383'],
+        '人事專員': ['50029', '100258'], '人事主管': ['50030'], '財務人員': ['100207', '100415'],
+        '財務主管': ['50030', '50028'], '執行長': ['100139'], '董事長': ['100001']
+      };
+      // 加簽清單（限縮名單）：目前審批人所屬審批角色於 審批角色權限.html「加簽清單設定」中設定的人員（示意：申請人直屬主管）
+      const CS_RESTRICT_ROLE = '申請人直屬主管';
+      const CS_RESTRICT_LIST = ['100344', '101383'];   // 與 審批角色權限.html 申請人直屬主管 的加簽清單一致
       const removeCountersign = (ci) => setCountersigns(prev => prev.filter((_, idx) => idx !== ci));
+      const removeCcAdd = (i) => setCcAdds(prev => prev.filter((_, idx) => idx !== i));
+      // 加簽彈窗
+      const [csOpen, setCsOpen] = useState(false);
+      const [csTab, setCsTab] = useState('list');          // list：加簽清單；role：依角色挑選；search：直接搜尋
+      const [csRole, setCsRole] = useState('');
+      const [csCandidates, setCsCandidates] = useState(null); // null＝尚未查詢
+      const [csPicked, setCsPicked] = useState([]);
+      const [csQuery, setCsQuery] = useState('');
+      const [csDrop, setCsDrop] = useState(false);
+      const [csKind, setCsKind] = useState('approve');      // approve：審批加簽；cc：抄送加簽
+      const addCountersign = () => {
+        setCsTab('list'); setCsRole(''); setCsCandidates(null); setCsPicked([]); setCsQuery(''); setCsDrop(false); setCsKind('approve');
+        setCsOpen(true);
+      };
+      // 限縮加簽的單據：僅能使用「加簽清單」，「依角色挑選」「直接搜尋」上鎖
+      const CS_LOCKED_DOCS = ['AP-THQ-000001'];
+      const csLocked = CS_LOCKED_DOCS.includes(modalRow?.docNo);
+      const switchCsTab = (t) => { if (csLocked && t !== 'list') return; setCsTab(t); setCsPicked([]); setCsQuery(''); setCsDrop(false); };
+      const queryCsCandidates = () => {
+        if (!csRole) { flashToast('請先選擇審批角色'); return; }
+        setCsCandidates(CS_ROLE_MEMBERS[csRole] || []);
+        setCsPicked([]); setCsDrop(true);
+      };
+      const csOptions = () => {
+        const pool = csTab === 'list' ? CS_RESTRICT_LIST : csTab === 'role' ? (csCandidates || []) : Object.keys(CS_DIRECTORY);
+        const kw = csQuery.trim().toLowerCase();
+        return pool.filter(id => !kw || id.includes(kw) || (CS_DIRECTORY[id] || '').toLowerCase().includes(kw));
+      };
+      const toggleCsPick = (id) => setCsPicked(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
+      const confirmCountersign = () => {
+        if (!csPicked.length) { flashToast('請選擇加簽人員'); return; }
+        const people = csPicked.map(id => ({ id, name: CS_DIRECTORY[id] || id }));
+        if (csKind === 'approve') {
+          setCountersigns(prev => {
+            const stage = prev.reduce((m, c) => Math.max(m, c.stage), 0) + 1;
+            return [...prev, ...people.map(p => ({ ...p, stage }))];
+          });
+          flashToast(`已加簽 ${people.length} 位審批人`);
+        } else {
+          setCcAdds(prev => [...prev, ...people.filter(p => !prev.some(x => x.id === p.id))]);
+          flashToast(`已加入 ${people.length} 位抄送人員`);
+        }
+        setCsOpen(false);
+      };
+      // 將加簽列插入「審批中」關卡之後（無審批中關卡則接在最後）
+      const insertCountersigns = (steps) => {
+        if (!countersigns.length) return steps;
+        const idx = steps.findIndex(x => x.status === '審批中');
+        const at = idx >= 0 ? idx + 1 : steps.length;
+        const csRows = countersigns.map((c, ci) => ({ _cs: true, ci, sign: c.name, id: c.id, multi: countersigns.filter(x => x.stage === c.stage).length > 1 }));
+        return [...steps.slice(0, at), ...csRows, ...steps.slice(at)];
+      };
+      const renderCsRow = (s) => (
+        <tr key={'cs-' + s.ci} className="bg-amber-50/50">
+          <td className="px-3 py-1.5 text-center text-amber-500 font-bold">＋</td>
+          <td className="px-3 py-1.5 text-center"><span className="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-100 text-amber-700">加簽</span></td>
+          <td className="px-3 py-1.5 text-center text-gray-500">{s.multi ? '並聯' : '串聯'}</td>
+          <td className="px-3 py-1.5 text-gray-800">加簽審批人 <button onClick={() => removeCountersign(s.ci)} className="ml-1 text-[11px] text-rose-400 hover:text-rose-600">移除</button></td>
+          <td className="px-3 py-1.5 text-gray-800">{s.sign || <span className="text-gray-300">-</span>}</td>
+          <td className="px-3 py-1.5 text-gray-600 font-mono">{s.id}</td>
+          <td className="px-3 py-1.5 text-gray-400">-</td>
+        </tr>
+      );
       // 審批動作彈窗（審批 / 駁回 / 補件 + 意見 + 附件）
       const [approveActionOpen, setApproveActionOpen] = useState(false);
       const [approveDecision, setApproveDecision] = useState('審批');
@@ -2440,18 +2514,9 @@
                       <div className="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
                         <div className="bg-[#EEF2F6] px-6 py-3.5 flex items-center justify-between border-b border-gray-200">
                           <span className="font-bold text-[#1A237E] text-[15px]">審批進度追蹤</span>
-                          <div className="flex items-center gap-3">
-                            <span className="text-xs font-semibold text-[#1A237E]">顯示審批意見與附件</span>
-                            <button
-                              onClick={() => setShowOpinions(!showOpinions)}
-                              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${showOpinions ? 'bg-[#3F51B5]' : 'bg-gray-300'}`}
-                            >
-                              <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${showOpinions ? 'translate-x-6' : 'translate-x-1'}`} />
-                            </button>
-                            {((modalRow?.label || '').includes('招聘需求單') || (modalRow?.label || '').includes('員工帳號申請')) && (
-                              <button onClick={addCountersign} className="ui-btn ui-btn-sm bg-white text-[#3F51B5] border border-[#3F51B5]/40 hover:bg-[#3F51B5]/5">＋ 加簽</button>
-                            )}
-                          </div>
+                          {!EMBED_DONE && (
+                            <button onClick={addCountersign} className="ui-btn ui-btn-sm bg-white text-[#3F51B5] border border-[#3F51B5]/40 hover:bg-[#3F51B5]/5">＋ 加簽</button>
+                          )}
                         </div>
 
                         <div className="p-6 space-y-6">
@@ -2471,7 +2536,7 @@
                                   </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-100 font-medium">
-                                  {(EMBED_DONE ? markAllSigned(getProgressSteps(modalRow?.docNo)) : getProgressSteps(modalRow?.docNo)).map((s) => (
+                                  {insertCountersigns(EMBED_DONE ? markAllSigned(getProgressSteps(modalRow?.docNo)) : getProgressSteps(modalRow?.docNo)).map((s) => s._cs ? renderCsRow(s) : (
                                     <tr key={s.seq}>
                                       <td className="px-3 py-1.5 text-center font-bold text-gray-800">{s.seq}</td>
                                       <td className="px-3 py-1.5 text-center">
@@ -2518,24 +2583,8 @@
                                     { seq: '2', status: '審批中', cond: '串聯', title: '部門主管',   sign: 'James', id: '100423', time: '' },
                                     { seq: '3', status: '待審批', cond: '串聯', title: '項目負責人', sign: 'Felix', id: '100962', time: '' },
                                   ]);
-                                  let steps = EMBED_DONE ? markAllSigned(base) : base;
-                                  if ((modalRow?.label || '').includes('招聘需求單') && countersigns.length) {
-                                    const idx = base.findIndex(x => x.status === '審批中');
-                                    const at = idx >= 0 ? idx + 1 : base.length;
-                                    const csRows = countersigns.map((c, ci) => ({ _cs: true, ci, sign: c.name, id: c.id }));
-                                    steps = [...base.slice(0, at), ...csRows, ...base.slice(at)];
-                                  }
-                                  return steps.map((s) => s._cs ? (
-                                    <tr key={'cs-' + s.ci} className="bg-amber-50/50">
-                                      <td className="px-3 py-1.5 text-center text-amber-500 font-bold">＋</td>
-                                      <td className="px-3 py-1.5 text-center"><span className="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-100 text-amber-700">加簽</span></td>
-                                      <td className="px-3 py-1.5 text-center text-gray-500">串聯</td>
-                                      <td className="px-3 py-1.5 text-gray-800">加簽審批人 <button onClick={() => removeCountersign(s.ci)} className="ml-1 text-[11px] text-rose-400 hover:text-rose-600">移除</button></td>
-                                      <td className="px-3 py-1.5 text-gray-800">{s.sign || <span className="text-gray-300">-</span>}</td>
-                                      <td className="px-3 py-1.5"><input value={s.id} onChange={(e) => updateCountersign(s.ci, e.target.value)} placeholder="輸入工號查詢" className="w-32 border border-gray-300 rounded px-2 py-1 text-xs font-mono outline-none focus:border-[#3F51B5]" /></td>
-                                      <td className="px-3 py-1.5 text-gray-400">-</td>
-                                    </tr>
-                                  ) : (
+                                  const steps = insertCountersigns(EMBED_DONE ? markAllSigned(base) : base);
+                                  return steps.map((s) => s._cs ? renderCsRow(s) : (
                                     <tr key={s.seq}>
                                       <td className="px-3 py-1.5 text-center font-bold text-gray-800">{s.seq}</td>
                                       <td className="px-3 py-1.5 text-center">
@@ -2552,28 +2601,6 @@
                               </tbody>
                             </table>
                           </div>
-                          )}
-
-                          {/* 審批意見與附件（toggle 控制） */}
-                          {showOpinions && (
-                            <div className="space-y-2.5 border-t border-gray-100 pt-4">
-                              <div className="text-xs font-semibold text-gray-500">審批意見與附件</div>
-                              <div className="flex items-start gap-3">
-                                <div className="w-20 shrink-0 text-xs font-bold text-gray-700">提交申請<div className="font-normal text-gray-400 mt-0.5">{modalRow?.applicant || 'Oliver'}</div></div>
-                                <div className="flex-1 text-sm text-gray-700 bg-gray-50 border border-gray-100 rounded-lg p-3">
-                                  依費用申請需求提出申請。
-                                  <div className="mt-2 max-w-xs"><AttachmentPreview files={[{ name: '費用申請單.pdf' }]} /></div>
-                                </div>
-                              </div>
-                              <div className="flex items-start gap-3">
-                                <div className="w-20 shrink-0 text-xs font-bold text-gray-700">部門主管<div className="font-normal text-gray-400 mt-0.5">James</div></div>
-                                <div className="flex-1 text-sm text-gray-700 bg-gray-50 border border-gray-100 rounded-lg p-3">已確認費用明細，待後續審批。</div>
-                              </div>
-                              <div className="flex items-start gap-3">
-                                <div className="w-20 shrink-0 text-xs font-bold text-gray-700">項目負責人<div className="font-normal text-gray-400 mt-0.5">Felix</div></div>
-                                <div className="flex-1 text-sm text-gray-400 italic bg-gray-50 border border-gray-100 rounded-lg p-3">尚未審批</div>
-                              </div>
-                            </div>
                           )}
 
                           {/* 抄送表格 */}
@@ -2594,6 +2621,13 @@
                                       <tr key={i}>
                                         <td className="px-3 py-1.5 text-gray-800">{c.title}</td>
                                         <td className="px-3 py-1.5 text-gray-800">{c.sign}</td>
+                                        <td className="px-3 py-1.5 text-gray-600 font-mono">{c.id}</td>
+                                      </tr>
+                                    ))}
+                                    {ccAdds.map((c, i) => (
+                                      <tr key={'cc-' + i} className="bg-amber-50/50">
+                                        <td className="px-3 py-1.5 text-gray-800"><span className="px-1.5 py-0.5 mr-1 rounded text-[11px] font-bold bg-amber-100 text-amber-700">加簽</span>抄送 <button onClick={() => removeCcAdd(i)} className="ml-1 text-[11px] text-rose-400 hover:text-rose-600">移除</button></td>
+                                        <td className="px-3 py-1.5 text-gray-800">{c.name}</td>
                                         <td className="px-3 py-1.5 text-gray-600 font-mono">{c.id}</td>
                                       </tr>
                                     ))}
@@ -2619,6 +2653,13 @@
                                       <td className="px-4 py-1.5 text-gray-800">Cora</td>
                                       <td className="px-4 py-1.5 text-gray-600 font-mono">100415</td>
                                     </tr>
+                                    {ccAdds.map((c, i) => (
+                                      <tr key={'cc-' + i} className="bg-amber-50/50">
+                                        <td className="px-4 py-1.5 text-gray-800"><span className="px-1.5 py-0.5 mr-1 rounded text-[11px] font-bold bg-amber-100 text-amber-700">加簽</span>抄送 <button onClick={() => removeCcAdd(i)} className="ml-1 text-[11px] text-rose-400 hover:text-rose-600">移除</button></td>
+                                        <td className="px-4 py-1.5 text-gray-800">{c.name}</td>
+                                        <td className="px-4 py-1.5 text-gray-600 font-mono">{c.id}</td>
+                                      </tr>
+                                    ))}
                                   </tbody>
                                 </table>
                               )}
@@ -2726,6 +2767,102 @@
                 <button onClick={() => setAccountViewer(null)} title="關閉" className="absolute top-4 right-5 z-10 w-8 h-8 flex items-center justify-center rounded-lg bg-white/90 text-gray-400 hover:text-gray-700 hover:bg-gray-100 border border-gray-200 shadow-sm transition-colors">
                   <X size={18} />
                 </button>
+              </div>
+            </div>
+          )}
+
+          {/* ========== 加簽彈窗（依角色挑選 / 直接搜尋；審批加簽 / 抄送加簽）========== */}
+          {csOpen && (
+            <div className="fixed inset-0 bg-black bg-opacity-50 z-[70] flex items-center justify-center p-4" onClick={() => setCsOpen(false)}>
+              <div className="bg-white rounded-2xl shadow-xl w-full max-w-[560px] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200 text-left" onClick={e => e.stopPropagation()}>
+                {/* 標題 */}
+                <div className="flex items-center justify-between px-6 py-5 border-b border-gray-200">
+                  <span className="font-bold text-gray-800 text-lg">加簽</span>
+                  <button onClick={() => setCsOpen(false)} className="text-gray-400 hover:text-gray-600"><X size={22} /></button>
+                </div>
+
+                <div className="px-6 py-6 space-y-4">
+                  {/* 模式切換 */}
+                  <div className="inline-flex rounded-lg border border-gray-200 overflow-hidden">
+                    {[['list', '加簽清單'], ['role', '依角色挑選'], ['search', '直接搜尋']].map(([k, lb]) => (
+                      <button key={k} onClick={() => switchCsTab(k)} disabled={csLocked && k !== 'list'}
+                        title={csLocked && k !== 'list' ? '此單據僅能從加簽清單中選擇' : ''}
+                        className={`px-4 py-2 text-[15px] font-medium transition-colors inline-flex items-center gap-1.5 ${csTab === k ? 'bg-[#2F6FE4] text-white' : csLocked && k !== 'list' ? 'bg-gray-50 text-gray-300 cursor-not-allowed' : 'bg-white text-gray-700 hover:bg-gray-50'}`}>
+                        {csLocked && k !== 'list' && <i className="fas fa-lock text-[11px]"></i>}{lb}</button>
+                    ))}
+                  </div>
+
+                  {/* 依角色挑選：選擇審批角色 + 查詢候選人 */}
+                  {csTab === 'role' && (
+                    <>
+                      <div className="relative">
+                        <select value={csRole} onChange={e => { setCsRole(e.target.value); setCsCandidates(null); setCsPicked([]); }}
+                          className={`w-full h-11 appearance-none border border-gray-200 rounded-lg pl-3 pr-10 text-[15px] outline-none focus:border-[#2F6FE4] bg-white ${csRole ? 'text-gray-800' : 'text-gray-400'}`}>
+                          <option value="" disabled>選擇審批角色</option>
+                          {Object.keys(CS_ROLE_MEMBERS).map(r => <option key={r} value={r} className="text-gray-800">{r}</option>)}
+                        </select>
+                        <ChevronDown size={18} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                      </div>
+                      <button onClick={queryCsCandidates}
+                        className="w-full h-11 border border-dashed border-gray-300 rounded-lg text-[15px] text-gray-700 hover:border-[#2F6FE4] hover:text-[#2F6FE4] transition-colors">
+                        查詢候選人{csCandidates && <span className="ml-1 text-xs text-gray-400">（{csCandidates.length} 位）</span>}
+                      </button>
+                    </>
+                  )}
+
+                  {/* 選擇加簽人員（可多選，輸入姓名或工號篩選） */}
+                  <div className="relative">
+                    <div onClick={() => setCsDrop(true)}
+                      className={`min-h-[44px] w-full border rounded-lg px-3 py-1.5 flex flex-wrap items-center gap-1.5 cursor-text bg-white ${csDrop ? 'border-[#2F6FE4]' : 'border-gray-200'}`}>
+                      {csPicked.map(id => (
+                        <span key={id} className="inline-flex items-center gap-1 pl-2 pr-1 py-0.5 rounded bg-blue-50 text-[#2F6FE4] text-sm">
+                          {CS_DIRECTORY[id] || id}<span className="text-[11px] font-mono text-blue-300">{id}</span>
+                          <button onMouseDown={e => { e.preventDefault(); toggleCsPick(id); }} className="w-4 h-4 flex items-center justify-center rounded hover:bg-blue-100"><X size={12} /></button>
+                        </span>
+                      ))}
+                      <input value={csQuery} onChange={e => { setCsQuery(e.target.value); setCsDrop(true); }}
+                        onFocus={() => setCsDrop(true)} onBlur={() => setTimeout(() => setCsDrop(false), 150)}
+                        placeholder={csPicked.length ? '' : '選擇加簽人員'}
+                        className="flex-1 min-w-[120px] h-8 text-[15px] outline-none placeholder:text-gray-400" />
+                    </div>
+                    {csDrop && (
+                      <div className="absolute z-10 left-0 right-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-56 overflow-y-auto text-sm">
+                        {csTab === 'role' && csCandidates === null ? (
+                          <div className="px-3 py-2.5 text-xs text-gray-400">請先選擇審批角色並查詢候選人</div>
+                        ) : csOptions().length ? csOptions().map(id => {
+                          const on = csPicked.includes(id);
+                          return (
+                            <div key={id} onMouseDown={e => { e.preventDefault(); toggleCsPick(id); }}
+                              className={`px-3 py-2 flex items-center justify-between gap-3 cursor-pointer ${on ? 'bg-blue-50 text-[#2F6FE4]' : 'hover:bg-gray-50 text-gray-700'}`}>
+                              <span>{CS_DIRECTORY[id] || id}</span>
+                              <span className="flex items-center gap-2"><span className="font-mono text-xs text-gray-400">{id}</span>{on && <i className="fas fa-check text-xs"></i>}</span>
+                            </div>
+                          );
+                        }) : (
+                          <div className="px-3 py-2.5 text-xs text-gray-400">查無符合的人員</div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* 說明 */}
+                  <p className="text-sm text-gray-500 leading-relaxed">被加簽人會成為「當前關卡之後」的新一關，必須簽核過才會繼續往下走。一次加多人視為同一關，全部簽完才放行；插入位置由系統決定，不需要選擇。</p>
+
+                  {/* 加簽類型 */}
+                  <div className="flex items-center gap-6">
+                    {[['approve', '審批加簽'], ['cc', '抄送加簽']].map(([k, lb]) => (
+                      <label key={k} className="inline-flex items-center gap-2 cursor-pointer text-[15px] text-gray-800">
+                        <input type="radio" name="cs-kind" checked={csKind === k} onChange={() => setCsKind(k)} className="w-5 h-5 accent-[#2F6FE4] cursor-pointer" />{lb}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                {/* 底部按鈕 */}
+                <div className="flex justify-end gap-3 px-6 py-4 border-t border-gray-200">
+                  <button onClick={() => setCsOpen(false)} className="px-6 py-2 rounded-lg border border-gray-300 text-[15px] text-gray-700 hover:bg-gray-50">取消</button>
+                  <button onClick={confirmCountersign} className="px-6 py-2 rounded-lg bg-[#2F6FE4] text-white text-[15px] hover:bg-blue-700">確定</button>
+                </div>
               </div>
             </div>
           )}
