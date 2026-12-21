@@ -21,9 +21,6 @@
         ::-webkit-scrollbar { width: 8px; height: 8px; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-        .tab-btn { padding: 0.5rem 1rem; font-size: 0.875rem; font-weight: 600; color: #6B7280; border-bottom: 2px solid transparent; cursor: pointer; white-space: nowrap; }
-        .tab-btn:hover { color: #4A90E2; }
-        .tab-btn.is-active { color: #4A90E2; border-bottom-color: #4A90E2; }
     </style>
     <link rel="stylesheet" href="shared-ui.css">
 </head>
@@ -36,13 +33,7 @@
 
         <section class="ui-card flex flex-col p-4 sm:p-6 space-y-4">
 
-            <!-- 頁籤 -->
-            <div class="flex items-center gap-1 border-b border-gray-200">
-                <button id="tab-btn-mgmt" onclick="switchTab('mgmt')" class="tab-btn is-active">合同總覽</button>
-                <button id="tab-btn-files" onclick="switchTab('files')" class="tab-btn">合同檔案清單</button>
-            </div>
-
-            <!-- ===== 頁籤 1：合同總覽 ===== -->
+            <!-- ===== 合同總覽 ===== -->
             <div id="panel-mgmt" class="flex flex-col space-y-4">
 
                 <!-- 統計卡 -->
@@ -76,21 +67,24 @@
                         <div class="min-w-0">
                             <div class="text-xs text-text-muted">已過期</div>
                             <div id="st-expired" class="text-2xl font-bold text-rose-500 leading-tight">0</div>
-                            <div class="text-[11px] text-text-light mt-0.5">已超過到期日</div>
+                            <div class="text-[11px] text-text-light mt-0.5">已超過到期日未續約</div>
                         </div>
                     </div>
                     <div class="bg-white border border-gray-200 rounded-xl shadow-card p-4 flex items-start gap-3">
-                        <span class="shrink-0 w-9 h-9 rounded-lg bg-sky-50 text-sky-500 flex items-center justify-center"><i class="fa-solid fa-rotate"></i></span>
+                        <span class="shrink-0 w-9 h-9 rounded-lg bg-gray-100 text-gray-500 flex items-center justify-center"><i class="fa-solid fa-box-archive"></i></span>
                         <div class="min-w-0">
-                            <div class="text-xs text-text-muted">需續約</div>
-                            <div id="st-renew" class="text-2xl font-bold text-gray-900 leading-tight">0</div>
-                            <div class="text-[11px] text-text-light mt-0.5">待續約的評估</div>
+                            <div class="text-xs text-text-muted">已封存</div>
+                            <div id="st-archived" class="text-2xl font-bold text-gray-900 leading-tight">0</div>
+                            <div class="text-[11px] text-text-light mt-0.5">不再續約的合同數</div>
                         </div>
                     </div>
                     <div class="bg-white border border-gray-200 rounded-xl shadow-card p-4 flex items-start gap-3">
                         <span class="shrink-0 w-9 h-9 rounded-lg bg-amber-50 text-amber-500 flex items-center justify-center"><i class="fa-solid fa-yen-sign"></i></span>
                         <div class="min-w-0">
-                            <div class="text-xs text-text-muted">合同總金額</div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs text-text-muted">合同總金額</span>
+                                <select id="st-currency" onchange="renderOverviewStats()" title="顯示幣別" class="text-[11px] font-semibold text-gray-600 border border-gray-200 rounded px-1 py-0.5 bg-white outline-none focus:border-primary cursor-pointer"><option>TWD</option><option>USD</option><option>CNY</option></select>
+                            </div>
                             <div id="st-amount" class="text-xl font-bold text-gray-900 leading-tight whitespace-nowrap">TWD 0</div>
                             <div id="st-amount-sub" class="text-[11px] text-text-light mt-0.5 whitespace-nowrap">已付款 0 ｜ 未付款 0</div>
                         </div>
@@ -104,8 +98,18 @@
                         <input type="text" id="m-search" oninput="renderMgmt()" placeholder="搜尋合同編號、名稱、供應商" class="ui-input ui-search-input">
                     </div>
                     <div class="flex items-center gap-2">
+                        <span class="text-xs font-semibold text-text-muted whitespace-nowrap">生效時間區間</span>
+                        <input type="date" id="m-from" onchange="renderMgmt()" class="ui-input w-36" title="起">
+                        <span class="text-xs text-gray-400">~</span>
+                        <input type="date" id="m-to" onchange="renderMgmt()" class="ui-input w-36" title="訖">
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-semibold text-text-muted whitespace-nowrap">區域</span>
+                        <div class="w-28"><select id="m-region" onchange="renderMgmt()" class="ui-select"><option value="">全部</option><option>T1</option><option>TGW</option><option>ME</option><option>J</option><option>MH</option><option>D</option><option>U</option><option>T</option><option>其他</option></select></div>
+                    </div>
+                    <div class="flex items-center gap-2">
                         <span class="text-xs font-semibold text-text-muted whitespace-nowrap">合同狀態</span>
-                        <div class="w-32"><select id="m-status" onchange="renderMgmt()" class="ui-select"><option value="">全部</option><option>生效中</option><option>即將到期</option><option>已過期</option><option>需續約</option></select></div>
+                        <div class="w-32"><select id="m-status" onchange="renderMgmt()" class="ui-select"><option value="">全部</option><option>生效中</option><option>即將到期</option><option>已過期</option><option>已續約</option><option>已封存</option></select></div>
                     </div>
                     <div class="flex items-center gap-2">
                         <span class="text-xs font-semibold text-text-muted whitespace-nowrap">繳付周期</span>
@@ -114,10 +118,6 @@
                     <div class="flex items-center gap-2">
                         <span class="text-xs font-semibold text-text-muted whitespace-nowrap">到期時間</span>
                         <div class="w-36"><select id="m-due" onchange="renderMgmt()" class="ui-select"><option value="">全部</option><option value="30">30 天內到期</option><option value="90">90 天內到期</option><option value="expired">已過期</option><option value="none">無到期日</option></select></div>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <span class="text-xs font-semibold text-text-muted whitespace-nowrap">續約提醒</span>
-                        <div class="w-32"><select id="m-renew" onchange="renderMgmt()" class="ui-select"><option value="">全部</option><option value="on">已設定</option><option value="alert">提醒中</option><option value="off">未設定</option></select></div>
                     </div>
                     <button onclick="exportOverview()" class="ui-btn ui-btn-secondary ui-btn-sm ml-auto"><i class="fa-solid fa-download"></i> 匯出</button>
                 </div>
@@ -128,6 +128,7 @@
                         <thead>
                             <tr>
                                 <th class="text-left w-56">合同編號</th>
+                                <th class="text-center w-20">區域</th>
                                 <th class="text-left w-48">合同文件名稱</th>
                                 <th class="text-left w-44">供應商 / 對方主體</th>
                                 <th class="text-right w-36">合同總金額</th>
@@ -139,8 +140,6 @@
                                 <th class="text-left w-52">生效期間</th>
                                 <th class="text-left w-36">到期提醒</th>
                                 <th class="text-center w-24">合同狀態</th>
-                                <th class="text-left w-36">續約提醒</th>
-                                <th class="text-left w-28">下次付款日</th>
                                 <th class="text-center w-16">操作</th>
                             </tr>
                         </thead>
@@ -163,120 +162,44 @@
                 </div>
             </div>
 
-            <!-- ===== 頁籤 2：合同檔案清單 ===== -->
-            <div id="panel-files" class="hidden flex flex-col space-y-4">
-            <!-- 工具列 -->
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-                <div class="flex flex-wrap items-center gap-2">
-                    <div class="ui-search w-full sm:w-72">
-                        <i class="fa-solid fa-magnifying-glass"></i>
-                        <input type="text" id="f-search" oninput="renderTable()" placeholder="搜尋單號 / 合同檔案名稱" class="ui-input ui-search-input">
-                    </div>
-                </div>
-            </div>
-
-            <div class="flex items-center gap-2">
-                <h2 class="text-lg font-bold text-gray-900 whitespace-nowrap">合同檔案清單</h2>
-                <span id="count-badge" class="bg-blue-50 text-primary text-xs px-2.5 py-1 rounded-md font-bold">0 筆</span>
-            </div>
-
-            <div class="overflow-x-auto rounded-lg border border-gray-100">
-                <table class="ui-table whitespace-nowrap">
-                    <thead>
-                        <tr>
-                            <th class="text-left w-40">單號</th>
-                            <th class="text-left">合同檔案</th>
-                            <th class="text-left w-56">合約文件名稱</th>
-                            <th class="text-left w-44">對方主體</th>
-                            <th class="text-left w-52">生效期間</th>
-                            <th class="text-left w-44">到期提醒</th>
-                            <th class="text-center w-[460px]">操作</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tbody"></tbody>
-                </table>
-            </div>
-
-            <div id="no-data" class="hidden py-16 text-center space-y-3">
-                <div class="inline-flex p-4 bg-gray-50 text-gray-400 rounded-full"><i class="fa-solid fa-file-contract text-3xl"></i></div>
-                <p class="text-sm text-text-muted font-medium">查無符合條件的合同</p>
-            </div>
-            </div>
         </section>
     </div>
 
-    <!-- 合同審批單 (IC) 檢視彈窗（UI 比照 申請.html IC 表單，唯讀）-->
-    <div id="viewModal" class="fixed inset-0 bg-black/40 z-50 flex justify-center items-center hidden p-4" onclick="if(event.target===this) closeView()">
-        <div class="bg-white w-[98vw] max-w-[1400px] h-[95vh] rounded-md shadow-2xl flex flex-col relative overflow-hidden">
-            <div class="bg-[#EAF2FC] flex justify-between items-center px-4 py-3 border-b border-blue-100">
-                <h2 class="text-[#2b3b84] font-bold text-[16px]">合同審批單 (IC) <span id="v-ic" class="text-[#4A90E2] font-mono ml-1"></span></h2>
-                <button onclick="closeView()" class="bg-blue-500 hover:bg-blue-600 text-white rounded p-1 transition-colors"><i class="fa-solid fa-xmark"></i></button>
+    <!-- 合同總覽 › 操作選單（三個點） -->
+    <div id="op-menu" class="hidden fixed z-[60] w-44 bg-white border border-gray-200 rounded-lg shadow-lg py-1 text-sm">
+        <button type="button" onclick="opMenuAction('view')" class="w-full flex items-center gap-2.5 px-3.5 py-2 text-left text-gray-700 hover:bg-primary-light hover:text-primary"><i class="fa-solid fa-file-contract w-4 text-center text-gray-400"></i>查看合同</button>
+        <button type="button" onclick="opMenuAction('terms')" class="w-full flex items-center gap-2.5 px-3.5 py-2 text-left text-gray-700 hover:bg-primary-light hover:text-primary"><i class="fa-solid fa-list-ol w-4 text-center text-gray-400"></i>各期B/C單號</button>
+        <button type="button" onclick="opMenuAction('remind')" class="w-full flex items-center gap-2.5 px-3.5 py-2 text-left text-gray-700 hover:bg-primary-light hover:text-primary"><i class="fa-solid fa-bell w-4 text-center text-gray-400"></i>修改提醒時間</button>
+        <button type="button" onclick="opMenuAction('period')" class="w-full flex items-center gap-2.5 px-3.5 py-2 text-left text-gray-700 hover:bg-primary-light hover:text-primary"><i class="fa-solid fa-calendar-days w-4 text-center text-gray-400"></i>修改生效時間</button>
+        <div class="my-1 border-t border-gray-100"></div>
+        <button type="button" onclick="opMenuAction('download')" class="w-full flex items-center gap-2.5 px-3.5 py-2 text-left text-gray-700 hover:bg-primary-light hover:text-primary"><i class="fa-solid fa-download w-4 text-center text-gray-400"></i>下載合同檔案</button>
+    </div>
+
+    <!-- 各期 B/C 單號 彈窗 -->
+    <div id="termsModal" class="fixed inset-0 bg-black/40 z-50 flex justify-center items-center hidden p-4" onclick="if(event.target===this)closeTerms()">
+        <div class="bg-white rounded-2xl shadow-modal w-full max-w-[62.4rem] overflow-hidden flex flex-col max-h-[85vh]">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+                <h3 class="text-base font-bold text-gray-900">各期 B/C 單號 <span id="terms-ic" class="text-primary font-mono text-sm ml-1"></span><span id="terms-name" class="text-gray-600 text-sm font-medium ml-2"></span></h3>
+                <button onclick="closeTerms()" class="text-gray-400 hover:text-gray-600 w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <div class="flex flex-1 overflow-hidden bg-[#f4f5f8]">
-                <div class="flex-1 flex flex-col overflow-hidden">
-                    <div class="flex-1 overflow-y-auto p-5 pb-8">
-
-                        <!-- 是否緊急 -->
-                        <label class="flex items-center gap-2 select-none mb-4 bg-amber-50 border border-amber-200 rounded-md px-4 py-2.5">
-                            <span class="text-[13px] font-medium text-gray-700">是否緊急：</span><span id="v-urgent" class="text-[13px] text-gray-800"></span>
-                        </label>
-
-                        <!-- 基本資訊 -->
-                        <div class="bg-white border border-gray-300 rounded-md shadow-sm mb-5">
-                            <div class="px-4 py-2.5 border-b border-gray-200"><h3 class="text-[#2b3b84] font-bold text-[15px]">基本資訊</h3></div>
-                            <div class="px-4 pt-4 grid grid-cols-5 gap-x-5 gap-y-5 mb-4">
-                                <div class="col-span-2"><label class="block mb-1.5 text-[13px] text-gray-700">文件編號</label><input type="text" id="v-ic2" disabled class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none bg-[#e9ecef] text-gray-500 cursor-not-allowed"></div>
-                                <div><label class="block mb-1.5 text-[13px] text-gray-700">申請日期</label><div class="border border-gray-300 rounded px-3 py-1.5 bg-[#e9ecef] flex items-center"><i class="fa-regular fa-calendar text-gray-400"></i><input type="text" id="v-date" disabled class="w-full ml-2 text-[13px] outline-none bg-transparent text-gray-500 cursor-not-allowed"></div></div>
-                                <div><label class="block mb-1.5 text-[13px] text-gray-700">主旨</label><input type="text" id="v-name" disabled class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none bg-[#e9ecef] text-gray-500 cursor-not-allowed"></div>
-                                <div class="col-start-1"><label class="block mb-1.5 text-[13px] text-gray-700">使用人</label><input type="text" id="v-applicant" disabled class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none bg-[#e9ecef] text-gray-500 cursor-not-allowed"></div>
-                                <div><label class="block mb-1.5 text-[13px] text-gray-700">區域</label><input type="text" id="v-region" disabled class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none bg-[#e9ecef] text-gray-500 cursor-not-allowed"></div>
-                                <div><label class="block mb-1.5 text-[13px] text-gray-700">部門</label><input type="text" id="v-dept" disabled class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none bg-[#e9ecef] text-gray-500 cursor-not-allowed"></div>
-                                <div><label class="block mb-1.5 text-[13px] text-gray-700">組別</label><input type="text" id="v-team" disabled class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none bg-[#e9ecef] text-gray-500 cursor-not-allowed"></div>
-                                <div><label class="block mb-1.5 text-[13px] text-gray-700">是否為遊戲供應商帳單</label><input type="text" id="v-game" disabled class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none bg-[#e9ecef] text-gray-500 cursor-not-allowed"></div>
-                                <div><label class="block mb-1.5 text-[13px] text-gray-700">是否用印</label><input type="text" id="v-seal" disabled class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none bg-[#e9ecef] text-gray-500 cursor-not-allowed"></div>
-                            </div>
-                        </div>
-
-                        <!-- 合同資訊 -->
-                        <div class="bg-white border border-gray-300 rounded-md shadow-sm mb-5">
-                            <div class="px-4 py-2.5 border-b border-gray-200"><h3 class="text-[#2b3b84] font-bold text-[15px]">合同資訊</h3></div>
-                            <div class="p-4 grid grid-cols-2 sm:grid-cols-4 gap-x-5 gap-y-5">
-                                <div><label class="block mb-1.5 text-[13px] text-gray-700">簽約主體</label><input type="text" id="v-our" disabled class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none bg-[#e9ecef] text-gray-500 cursor-not-allowed"></div>
-                                <div><label class="block mb-1.5 text-[13px] text-gray-700">對方主體</label><input type="text" id="v-party" disabled class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none bg-[#e9ecef] text-gray-500 cursor-not-allowed"></div>
-                                <div><label class="block mb-1.5 text-[13px] text-gray-700">幣種</label><input type="text" id="v-currency" disabled class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none bg-[#e9ecef] text-gray-500 cursor-not-allowed"></div>
-                                <div><label class="block mb-1.5 text-[13px] text-gray-700">金額</label><input type="text" id="v-amount" disabled class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none bg-[#e9ecef] text-gray-500 cursor-not-allowed"></div>
-                                <div><label class="block mb-1.5 text-[13px] text-gray-700">關聯PU單</label><input type="text" id="v-hasrelpu" disabled class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none bg-[#e9ecef] text-gray-500 cursor-not-allowed"></div>
-                                <div><label class="block mb-1.5 text-[13px] text-gray-700">PU單號</label><input type="text" id="v-relpu" disabled class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none bg-[#e9ecef] text-gray-500 cursor-not-allowed"></div>
-                                <div class="col-span-2 col-start-1"><label class="block mb-1.5 text-[13px] text-gray-700">對方簽字人郵箱地址</label><input type="text" id="v-email" disabled class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none bg-[#e9ecef] text-gray-500 cursor-not-allowed"></div>
-                            </div>
-                        </div>
-
-                        <!-- 備註 -->
-                        <div class="bg-white border border-gray-300 rounded-md shadow-sm mb-5">
-                            <div class="px-4 py-2.5 border-b border-gray-200"><h3 class="text-[#2b3b84] font-bold text-[15px]">備註</h3></div>
-                            <div class="p-4"><textarea id="v-note" disabled class="w-full min-h-[120px] outline-none resize-y text-[13px] border border-gray-300 rounded p-3 bg-[#e9ecef] text-gray-500 cursor-not-allowed"></textarea></div>
-                        </div>
-
-                        <!-- 附件 -->
-                        <div class="mb-5">
-                            <label class="block mb-2 text-[14px] text-gray-700">附件</label>
-                            <ul class="space-y-1"><li class="flex items-center justify-between gap-3 px-3 py-2 bg-white border border-gray-200 rounded-lg text-[13px]"><span class="flex items-center gap-2 min-w-0 text-gray-700"><i class="fa-solid fa-file-pdf text-rose-500 shrink-0"></i><span id="v-file" class="truncate"></span></span><button onclick="downloadCurrent()" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-blue-600 border border-blue-200 rounded-md hover:bg-blue-50 transition-colors"><i class="fa-solid fa-download"></i> 下載</button></li></ul>
-                        </div>
-
-                        <!-- 區塊：審批進度追蹤 -->
-                        <div class="bg-white border border-gray-300 rounded-md shadow-sm mb-5">
-                            <div class="px-4 py-2.5 border-b border-gray-200"><h3 class="text-[#2b3b84] font-bold text-[15px]">審批進度追蹤</h3></div>
-                            <div class="p-4">
-                                <div class="py-10 text-center text-gray-400 text-[13px] leading-relaxed"><i class="fa-solid fa-code-merge text-2xl mb-2 text-gray-300"></i><br>合同已簽署完成，審批流程已結束</div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="bg-[#f4f5f8] border-t border-gray-200 py-4 flex justify-center shadow-sm"><button onclick="closeView()" class="ui-btn ui-btn-secondary px-8">關閉</button></div>
+            <div class="px-6 py-4 overflow-y-auto">
+                <div id="terms-summary" class="text-xs text-text-muted mb-3"></div>
+                <div class="overflow-x-auto rounded-lg border border-gray-100">
+                    <table class="ui-table whitespace-nowrap">
+                        <thead>
+                            <tr>
+                                <th class="text-center w-16">期數</th>
+                                <th class="text-left">B 單號（費用申請）</th>
+                                <th class="text-left">C 單號（費用報銷）</th>
+                                <th class="text-center">單據進度</th>
+                            </tr>
+                        </thead>
+                        <tbody id="terms-tbody"></tbody>
+                    </table>
                 </div>
-                <div class="w-[300px] border-l border-gray-300 bg-white hidden md:block overflow-y-auto">
-                    <div class="bg-[#17a2b8] text-white px-4 py-2 text-[14px] font-bold sticky top-0">審批流程</div>
-                    <div class="px-4 py-12 text-center text-gray-400 text-[12px] leading-relaxed"><i class="fa-solid fa-code-merge text-2xl mb-2 text-gray-300"></i><br>合同已簽署完成，<br>審批流程已結束</div>
-                </div>
+            </div>
+            <div class="flex justify-end px-6 py-4 bg-gray-50 border-t border-gray-100">
+                <button onclick="closeTerms()" class="ui-btn ui-btn-secondary">關閉</button>
             </div>
         </div>
     </div>
@@ -325,76 +248,56 @@
     </div>
 
     <script>
-        // 合同資料（IC 單號 / 合同名稱 / 對方單位 / 簽署日期 / 狀態 / 檔案 / 金額 / 期間）
-        const contracts = [
-            { ic: 'IC-THQ-000001', name: '雲端主機服務採購合約', party: 'AWS 亞太', date: '2026-01-15', status: '生效中', file: 'IC-THQ-000001_雲端主機服務.pdf', amount: 'CNY 480,000', period: '2026-01-15 ~ 2027-01-14',
-              applicant: 'Nick（100064）', region: 'THQ', dept: 'RD', team: 'API', game: '否', seal: '是', ourParty: 'GT 科技股份有限公司', currency: 'CNY', amtRaw: '480,000', relPU: 'PU-THQ-000021', email: 'contract@aws-ap.com', note: '年度雲端主機服務採購，含技術支援與 SLA 保證。' },
-            { ic: 'IC-THQ-000002', name: '辦公室租賃合約', party: '信義房屋管理', date: '2026-02-01', status: '生效中', file: 'IC-THQ-000002_辦公室租賃.pdf', amount: 'CNY 2,400,000', period: '2026-02-01 ~ 2028-01-31',
-              applicant: 'Stella（100120）', region: 'T1', dept: 'AD', team: 'GA1', game: '否', seal: '是', ourParty: 'GT 科技股份有限公司', currency: 'CNY', amtRaw: '2,400,000', relPU: '—', email: 'lease@sinyi.com.tw', note: '總部辦公室兩年期租賃合約，含公共設施與車位。' },
-            { ic: 'IC-THQ-000003', name: '軟體授權年度合約', party: 'Atlassian', date: '2026-03-10', status: '生效中', file: 'IC-THQ-000003_軟體授權.pdf', amount: 'CNY 156,000', period: '2026-03-10 ~ 2027-03-09',
-              applicant: 'Dev（101366）', region: 'THQ', dept: 'RD', team: 'MIS', game: '否', seal: '否', ourParty: 'GT 科技股份有限公司', currency: 'CNY', amtRaw: '156,000', relPU: 'PU-THQ-000033', email: 'sales@atlassian.com', note: 'Jira / Confluence 年度授權續約。' },
-            { ic: 'IC-THQ-000004', name: '行銷代理服務合約', party: '藍海行銷顧問', date: '2026-04-05', status: '待簽署', file: 'IC-THQ-000004_行銷代理.pdf', amount: 'CNY 300,000', period: '2026-05-01 ~ 2026-12-31',
-              applicant: 'Cora（101081）', region: 'T2', dept: 'MKT', team: 'MKT', game: '否', seal: '是', ourParty: 'GT 科技股份有限公司', currency: 'CNY', amtRaw: '300,000', relPU: '—', email: 'service@blueocean.com', note: '第三季行銷代理與活動執行服務。' },
-            { ic: 'IC-THQ-000005', name: '設備維護保養合約', party: '宏達設備維護', date: '2025-06-01', status: '已到期', file: 'IC-THQ-000005_設備維護.pdf', amount: 'CNY 88,000', period: '2025-06-01 ~ 2026-05-31',
-              applicant: 'Henry（100016）', region: 'T1', dept: 'AD', team: 'GA2', game: '否', seal: '否', ourParty: 'GT 科技股份有限公司', currency: 'CNY', amtRaw: '88,000', relPU: 'PU-THQ-000008', email: 'support@hongda.com', note: '辦公設備年度維護保養（已到期，評估續約）。' },
-            { ic: 'IC-THQ-000006', name: '保密協議（NDA）', party: 'Boldplay Ltd.', date: '2026-05-20', status: '生效中', file: 'IC-THQ-000006_NDA.pdf', amount: '—', period: '2026-05-20 ~ 長期',
-              applicant: 'James（101517）', region: 'THQ', dept: 'LGL', team: 'LGL', game: '是', seal: '是', ourParty: 'GT 科技股份有限公司', currency: '—', amtRaw: '0', relPU: '—', email: 'legal@boldplay.com', note: '與 Boldplay 合作前簽署之雙向保密協議。' }
-        ];
-
-        // 各合同的「到期提醒」月數（可複選，示意預設）
-        const DEFAULT_REMIND = {
-            'IC-THQ-000001': [1, 3], 'IC-THQ-000002': [1, 2, 3], 'IC-THQ-000003': [1],
-            'IC-THQ-000004': [2, 4], 'IC-THQ-000005': [], 'IC-THQ-000006': [6]
-        };
-        contracts.forEach(c => { if (!c.remind) c.remind = (DEFAULT_REMIND[c.ic] || []).slice(); });
-        const remindText = (arr) => (arr && arr.length) ? '到期前 ' + arr.join('、') + ' 個月' : '—';
-
         const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-        const statusBadge = (st) => {
-            const map = { '生效中': 'ui-badge-success', '待簽署': 'ui-badge-warning', '已到期': 'ui-badge-gray' };
-            return `<span class="ui-badge ${map[st] || 'ui-badge-gray'}">${st}</span>`;
-        };
-        let current = null;
-
-        /* ====== 頁籤切換 ====== */
-        function switchTab(tab) {
-            const map = { mgmt: 'panel-mgmt', files: 'panel-files' };
-            Object.keys(map).forEach(k => {
-                document.getElementById(map[k]).classList.toggle('hidden', k !== tab);
-                document.getElementById('tab-btn-' + k).classList.toggle('is-active', k === tab);
-            });
-        }
-
-        /* ====== 頁籤 1：合同總覽 ======
+        /* ====== 合同總覽 ======
            資料欄位：合同編號 / 文件名稱 / 供應商 / 總金額 / 已付 / 未付 / 期數 / 繳付周期 /
-                     生效期間 / 到期提醒 / 合同狀態 / 續約提醒 / 下次付款日 */
+                     生效期間 / 到期提醒 / 合同狀態 */
         const TODAY = '2026-11-01';   // 原型基準日（配合示意資料；正式版改用當日日期）
         const overviewDb = [
-            { ic: 'T2-IC-Young D-261014-01', docName: 'Test 合約', vendor: 'Test', currency: 'TWD',
+            { ic: 'T2-IC-Young D-261014-01', srcIc: 'IC-THQ-000002', region: 'T', docName: 'Test 合約', vendor: 'Test',
               total: 2400000, paid: 1200000, paidTerms: 3, totalTerms: 12, cycle: '分期',
               start: '2026-10-01', end: '2027-09-30', remind: '到期前 3、6 個月', remindAlert: false,
               status: '生效中', renewDate: '2027-07-01', renewAlert: true, nextPay: '2026-11-01' },
-            { ic: 'T2-IC-Young D-261007-01', docName: '', vendor: '1', currency: 'TWD',
+            { ic: 'T2-IC-Young D-261007-01', srcIc: 'IC-THQ-000002', region: 'TGW', docName: '', vendor: '1',
               total: 500000, paid: 500000, paidTerms: 1, totalTerms: 1, cycle: '一次性',
               start: '', end: '', remind: '', remindAlert: false,
               status: '生效中', renewDate: '', renewAlert: false, nextPay: '' },
-            { ic: 'T2-IC-Simonlee GT-261026-01', docName: '客戶伴手禮一批採購合約', vendor: '樺桃諮詢', currency: 'TWD',
+            { ic: 'T2-IC-Simonlee GT-261026-01', srcIc: 'IC-THQ-000002', region: 'ME', docName: '客戶伴手禮一批採購合約', vendor: '樺桃諮詢',
               total: 1200000, paid: 600000, paidTerms: 2, totalTerms: 4, cycle: '分期',
               start: '2026-10-28', end: '2026-11-02', remind: '到期前 30 天', remindAlert: true,
               status: '即將到期', renewDate: '2026-11-15', renewAlert: true, nextPay: '2026-11-15' },
-            { ic: 'T2-IC-Lily L-260924-01', docName: '', vendor: 'NUEIP 系統商', currency: 'TWD',
+            { ic: 'T2-IC-Lily L-260924-01', srcIc: 'IC-THQ-000002', region: 'J', docName: '', vendor: 'NUEIP 系統商',
               total: 2860000, paid: 1430000, paidTerms: 5, totalTerms: 12, cycle: '分期',
               start: '2026-08-01', end: '2027-07-31', remind: '', remindAlert: false,
               status: '生效中', renewDate: '2027-06-01', renewAlert: false, nextPay: '2026-12-01' },
-            { ic: 'T1-IC-Simonlee GT-261022-01', docName: 'ABCD辦公室租屋合約', vendor: 'XXOO銀行（股）公司', currency: 'TWD',
+            { ic: 'T1-IC-Simonlee GT-261022-01', srcIc: 'IC-THQ-000002', region: 'T1', docName: 'ABCD辦公室租屋合約', vendor: 'XXOO銀行（股）公司',
               total: 5000000, paid: 2500000, paidTerms: 12, totalTerms: 24, cycle: '分期',
               start: '2026-10-22', end: '2026-10-31', remind: '到期前 1 個月', remindAlert: true,
               status: '已過期', renewDate: '', renewAlert: false, nextPay: '2026-11-01' },
-            { ic: 'T1-IC-admin-261026-01', docName: 'TestTest', vendor: 'Test2', currency: 'TWD',
-              total: 900000, paid: 320000, paidTerms: 8, totalTerms: 12, cycle: '分期',
+            { ic: 'T1-IC-admin-261026-01', srcIc: 'IC-THQ-000003', region: 'MH', docName: 'TestTest', vendor: 'Test2',
+              total: 36000, paid: 24000, paidTerms: 8, totalTerms: 12, cycle: '分期',
               start: '2026-11-26', end: '長期', remind: '', remindAlert: false,
-              status: '需續約', renewDate: '2026-12-01', renewAlert: true, nextPay: '2026-12-01' }
+              status: '已封存', renewDate: '2026-12-01', renewAlert: true, nextPay: '2026-12-01' },
+            { ic: 'D-IC-Kevin W-260915-01', srcIc: 'IC-THQ-000002', region: 'D', docName: '倉儲物流服務合約', vendor: '迅捷物流',
+              total: 1800000, paid: 900000, paidTerms: 6, totalTerms: 12, cycle: '分期',
+              start: '2026-06-01', end: '2027-05-31', remind: '到期前 3 個月', remindAlert: false,
+              status: '已續約', renewDate: '2027-03-01', renewAlert: false, nextPay: '2026-12-01' },
+            { ic: 'U-IC-Amy C-261003-01', srcIc: 'IC-THQ-000003', region: 'U', docName: '海外行銷顧問合約', vendor: 'Brightway Consulting',
+              total: 25000, paid: 25000, paidTerms: 1, totalTerms: 1, cycle: '一次性',
+              start: '2026-10-05', end: '2026-11-20', remind: '到期前 30 天', remindAlert: true,
+              status: '即將到期', renewDate: '', renewAlert: false, nextPay: '' },
+            { ic: 'IC-Ryan H-260830-01', srcIc: 'IC-THQ-000002', region: '其他', docName: '教育訓練課程合約', vendor: '知行學院',
+              total: 320000, paid: 160000, paidTerms: 1, totalTerms: 2, cycle: '分期',
+              start: '2026-09-01', end: '2027-02-28', remind: '', remindAlert: false,
+              status: '生效中', renewDate: '', renewAlert: false, nextPay: '2027-01-15' }
         ];
+        // 原單 IC（電子表單簽核.html 內部合同審批單）的幣別：合同總金額依原單幣別顯示
+        const IC_SOURCE_CURRENCY = { 'IC-THQ-000002': 'TWD', 'IC-THQ-000003': 'USD' };
+        overviewDb.forEach(c => { c.currency = IC_SOURCE_CURRENCY[c.srcIc] || 'TWD'; });
+        // 統計卡加總用：示意匯率（1 單位外幣 = x TWD），依所選幣別換算
+        const TO_TWD = { TWD: 1, USD: 32, CNY: 4.68 };
+        const toTwd = (n, cur) => (n || 0) * (TO_TWD[cur] || 1);
+        const convert = (n, from, to) => toTwd(n, from) / (TO_TWD[to] || 1);
         const money = (n) => Number(n || 0).toLocaleString('en-US');
         const unpaid = (c) => Math.max(0, (c.total || 0) - (c.paid || 0));
         // 付款進度以「已付期數 / 總期數」計算
@@ -402,7 +305,7 @@
         const periodText = (c) => c.start ? `${c.start} ~ ${c.end || '長期'}` : '';
         const ovStatusBadge = (st) => {
             const map = { '生效中': 'bg-emerald-50 text-emerald-600', '即將到期': 'bg-amber-50 text-amber-600',
-                          '已過期': 'bg-rose-50 text-rose-600', '需續約': 'bg-sky-50 text-sky-600' };
+                          '已過期': 'bg-rose-50 text-rose-600', '已續約': 'bg-sky-50 text-sky-600', '已封存': 'bg-gray-100 text-gray-500' };
             return `<span class="inline-block px-2.5 py-1 rounded-md text-xs font-semibold ${map[st] || 'bg-gray-100 text-gray-600'}">${esc(st)}</span>`;
         };
         // 距到期日天數；無迄日或長期回傳 null
@@ -417,10 +320,20 @@
             const st = document.getElementById('m-status').value;
             const cycle = document.getElementById('m-cycle').value;
             const due = document.getElementById('m-due').value;
-            const renew = document.getElementById('m-renew').value;
+            const region = document.getElementById('m-region').value;
+            const from = document.getElementById('m-from').value;
+            const to = document.getElementById('m-to').value;
 
             const list = overviewDb.filter(c => {
                 if (kw && ![c.ic, c.docName, c.vendor].join(' ').toLowerCase().includes(kw)) return false;
+                if (region && c.region !== region) return false;
+                // 生效時間區間：合同生效期間與所選區間有重疊即符合（無生效期間者排除；「長期」視為無訖日）
+                if (from || to) {
+                    if (!c.start) return false;
+                    const cEnd = (!c.end || c.end === '長期') ? '9999-12-31' : c.end;
+                    if (from && cEnd < from) return false;
+                    if (to && c.start > to) return false;
+                }
                 if (st && c.status !== st) return false;
                 if (cycle && c.cycle !== cycle) return false;
                 if (due) {
@@ -430,21 +343,16 @@
                     if (due === '30' && !(d !== null && d >= 0 && d <= 30)) return false;
                     if (due === '90' && !(d !== null && d >= 0 && d <= 90)) return false;
                 }
-                if (renew === 'on' && !c.renewDate) return false;
-                if (renew === 'off' && c.renewDate) return false;
-                if (renew === 'alert' && !(c.renewDate && c.renewAlert)) return false;
                 return true;
             });
 
             document.getElementById('m-tbody').innerHTML = list.map(c => {
                 const pct = payPct(c);
                 const bar = pct >= 100 ? 'bg-emerald-500' : 'bg-primary';
-                const renewCell = c.renewDate
-                    ? `<span class="inline-flex items-center gap-1.5 text-[13px] ${c.renewAlert ? 'text-rose-500 font-semibold' : 'text-gray-400'}"><i class="fa-regular fa-bell"></i>${esc(c.renewDate)}</span>`
-                    : '<span class="text-gray-300">—</span>';
                 return `
                 <tr class="hover:bg-gray-50/70 transition-colors">
-                    <td class="text-left"><button onclick="openOverview('${esc(c.ic)}')" class="font-semibold text-primary hover:underline">${esc(c.ic)}</button></td>
+                    <td class="text-left"><button onclick="openContractForm('${esc(c.ic)}')" class="font-semibold text-primary hover:underline">${esc(c.ic)}</button></td>
+                    <td class="text-center"><span class="px-2 py-0.5 bg-teal-50 text-teal-600 rounded text-xs font-semibold">${esc(c.region || '其他')}</span></td>
                     <td class="text-left text-gray-800 text-[13px]">${c.docName ? esc(c.docName) : '<span class="text-gray-300">—</span>'}</td>
                     <td class="text-left text-gray-600 text-[13px]">${c.vendor ? esc(c.vendor) : '<span class="text-gray-300">—</span>'}</td>
                     <td class="text-right text-gray-800 text-[13px] font-medium tabular-nums">${esc(c.currency)} ${money(c.total)}</td>
@@ -461,9 +369,7 @@
                     <td class="text-left text-gray-600 text-[13px]">${periodText(c) ? esc(periodText(c)) : '<span class="text-gray-300">—</span>'}</td>
                     <td class="text-left text-[13px] ${c.remindAlert ? 'text-amber-600 font-semibold' : 'text-gray-600'}">${c.remind ? esc(c.remind) : '<span class="text-gray-300">—</span>'}</td>
                     <td class="text-center">${ovStatusBadge(c.status)}</td>
-                    <td class="text-left">${renewCell}</td>
-                    <td class="text-left text-gray-600 text-[13px]">${c.nextPay ? esc(c.nextPay) : '<span class="text-gray-300">—</span>'}</td>
-                    <td class="text-center"><button onclick="openOverview('${esc(c.ic)}')" title="更多" class="w-8 h-8 rounded-md border border-gray-200 text-gray-500 hover:bg-gray-50 transition-colors"><i class="fa-solid fa-ellipsis"></i></button></td>
+                    <td class="text-center"><button onclick="openOpMenu(event, '${esc(c.ic)}')" title="更多" class="w-8 h-8 rounded-md border border-gray-200 text-gray-500 hover:bg-gray-50 transition-colors"><i class="fa-solid fa-ellipsis"></i></button></td>
                 </tr>`;
             }).join('');
 
@@ -479,138 +385,181 @@
             const all = overviewDb;
             const total = all.length;
             const active = all.filter(c => c.status === '生效中').length;
-            const sum = all.reduce((a, c) => a + (c.total || 0), 0);
-            const paid = all.reduce((a, c) => a + (c.paid || 0), 0);
+            // 不同幣別合同以示意匯率換算為 TWD 後加總
+            const cur = (document.getElementById('st-currency') || {}).value || 'TWD';
+            const sum = Math.round(all.reduce((a, c) => a + convert(c.total, c.currency, cur), 0));
+            const paid = Math.round(all.reduce((a, c) => a + convert(c.paid, c.currency, cur), 0));
             const set = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
             set('st-total', total);
             set('st-active', active);
             set('st-active-sub', '占比 ' + (total ? Math.round(active / total * 100) : 0) + '%');
             set('st-soon', all.filter(c => c.status === '即將到期').length);
             set('st-expired', all.filter(c => c.status === '已過期').length);
-            set('st-renew', all.filter(c => c.status === '需續約').length);
-            set('st-amount', 'TWD ' + money(sum));
+            set('st-archived', all.filter(c => c.status === '已封存').length);
+            set('st-amount', cur + ' ' + money(sum));
             set('st-amount-sub', '已付款 ' + money(paid) + ' ｜ 未付款 ' + money(sum - paid));
         }
 
-        // 合同編號／操作：優先開啟既有合同審批單彈窗，查無對應單據則提示
-        function openOverview(ic) {
-            if (findC(ic)) { openView(ic); return; }
-            showToast('success', '檢視合同「' + ic + '」（示意）');
+        // 合同編號：原頁不跳頁，以疊加 iframe 開啟 電子表單簽核.html 的內部合同審批單(IC)彈窗
+        // direct=true：直接以此單號開啟（各期 B/C 單號）；否則以合同對應的原單 IC 開啟
+        function openContractForm(ic, direct) {
+            closeContractForm();
+            const f = document.createElement('iframe');
+            f.id = 'eform-frame';
+            f.title = direct ? '單據詳情' : '內部合同審批單';
+            const o = overviewDb.find(c => c.ic === ic);
+            f.src = '電子表單簽核.html?embed=1&doc=' + encodeURIComponent(direct ? ic : ((o && o.srcIc) || ic));
+            f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:70;background:transparent;';
+            f.setAttribute('allowtransparency', 'true');
+            document.body.appendChild(f);
+            document.body.style.overflow = 'hidden';
         }
+        function closeContractForm() {
+            const f = document.getElementById('eform-frame');
+            if (f) f.remove();
+            document.body.style.overflow = '';
+        }
+        // 內嵌的單據彈窗關閉時（按 X 或點遮罩），移除 iframe
+        window.addEventListener('message', e => {
+            if (e.data && e.data.type === 'eform-modal-closed') closeContractForm();
+        });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeContractForm(); });
+
+        /* ====== 合同總覽 › 操作選單（查看合同 / 各期B/C單號 / 修改提醒時間 / 修改生效時間）====== */
+        const findOv = (ic) => overviewDb.find(c => c.ic === ic);
+        let opMenuIc = null;
+        function openOpMenu(e, ic) {
+            e.stopPropagation();
+            const menu = document.getElementById('op-menu');
+            if (!menu.classList.contains('hidden') && opMenuIc === ic) { closeOpMenu(); return; }
+            opMenuIc = ic;
+            menu.classList.remove('hidden');
+            const r = e.currentTarget.getBoundingClientRect();
+            const mw = menu.offsetWidth, mh = menu.offsetHeight;
+            let top = r.bottom + 4;
+            if (top + mh > window.innerHeight - 8) top = r.top - mh - 4;   // 下方空間不足改往上開
+            menu.style.top = top + 'px';
+            menu.style.left = Math.max(8, r.right - mw) + 'px';
+        }
+        function closeOpMenu() { document.getElementById('op-menu').classList.add('hidden'); }
+        document.addEventListener('click', e => { if (!e.target.closest('#op-menu')) closeOpMenu(); });
+        window.addEventListener('scroll', closeOpMenu, true);
+        window.addEventListener('resize', closeOpMenu);
+        function opMenuAction(act) {
+            const ic = opMenuIc;
+            closeOpMenu();
+            if (act === 'view') openContractForm(ic);
+            else if (act === 'terms') openTerms(ic);
+            else if (act === 'remind') openOvRemind(ic);
+            else if (act === 'period') openOvPeriod(ic);
+            else if (act === 'download') downloadContract(ic);
+        }
+        // 修改提醒時間（合同總覽資料：remind 為「到期前 3、6 個月」字串）
+        function openOvRemind(ic) {
+            const o = findOv(ic); if (!o) return;
+            editIc = ic;
+            document.getElementById('remind-ic').textContent = ic;
+            const months = /個月/.test(o.remind || '') ? (o.remind.match(/\d+/g) || []).map(Number) : [];
+            renderRemindOpts(months);
+            document.getElementById('remindModal').classList.remove('hidden');
+        }
+        // 修改生效時間（合同總覽資料：start / end）
+        function openOvPeriod(ic) {
+            const o = findOv(ic); if (!o) return;
+            editIc = ic;
+            document.getElementById('period-ic').textContent = ic;
+            const ok = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '');
+            document.getElementById('period-start').value = ok(o.start) ? o.start : '';
+            document.getElementById('period-end').value = ok(o.end) ? o.end : '';
+            document.getElementById('periodModal').classList.remove('hidden');
+        }
+        // 各期 B/C 單號與單據進度（示意）：
+        //   已報銷：B、C 單皆完成｜報銷中：C 單簽核中｜待報銷：B 單已核准、尚未提 C 單
+        //   申請中：B 單簽核中｜已駁回：B 單遭駁回｜未申請：尚未產生 B 單
+        const TERM_PROGRESS_STYLE = {
+            '已報銷': 'ui-badge-success',
+            '報銷中': 'ui-badge-info',
+            '待報銷': 'ui-badge-warning',
+            '申請中': 'bg-indigo-50 text-indigo-600',
+            '已駁回': 'ui-badge-danger',
+            '未申請': 'bg-gray-100 text-gray-500'
+        };
+        function openTerms(ic) {
+            const o = findOv(ic); if (!o) return;
+            document.getElementById('terms-ic').textContent = ic;
+            document.getElementById('terms-name').textContent = o.docName || '（未命名合同）';
+            const n = Math.max(1, o.totalTerms || 1);
+            const seed = Math.abs([...ic].reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7)) % 900 + 100;
+            const no = (t, k) => `${t}-THQ-${String(seed * 10 + k).padStart(6, '0')}`;
+            // 單號可點擊：原頁疊加開啟 電子表單簽核.html 的單據彈窗
+            const docLink = (no) => `<button type="button" onclick="openContractForm('${esc(no)}', true)" class="font-semibold text-primary hover:underline">${esc(no)}</button>`;
+            const rows = [];
+            for (let i = 1; i <= n; i++) {
+                const p = o.paidTerms;
+                let st;
+                if (i < p || (i === p && p < 2)) st = '已報銷';
+                else if (i === p) st = '報銷中';
+                else if (i === p + 1) st = '待報銷';
+                else if (i === p + 2) st = '申請中';
+                else if (i === p + 3) st = '已駁回';
+                else st = '未申請';
+                const b = st !== '未申請' ? no('B', i) : '';
+                const c = (st === '已報銷' || st === '報銷中') ? no('C', i) : '';
+                const badge = `<span class="ui-badge ${TERM_PROGRESS_STYLE[st]}">${st}</span>`;
+                const dash = '<span class="text-gray-300">—</span>';
+                rows.push(`<tr>
+                    <td class="text-center font-semibold text-gray-700">第 ${i} 期</td>
+                    <td class="text-left font-mono text-[13px]">${b ? docLink(b) : dash}</td>
+                    <td class="text-left font-mono text-[13px]">${c ? docLink(c) : dash}</td>
+                    <td class="text-center">${badge}</td>
+                </tr>`);
+            }
+            document.getElementById('terms-tbody').innerHTML = rows.join('');
+            document.getElementById('terms-summary').textContent =
+                `${o.cycle} ｜ 已付 ${o.paidTerms} / ${o.totalTerms} 期 ｜ 合同總金額 ${o.currency} ${money(o.total)}`;
+            document.getElementById('termsModal').classList.remove('hidden');
+        }
+        // 下載合同檔案（示意：檔名為「合同編號_合同文件名稱.pdf」）
+        function downloadContract(ic) {
+            const o = findOv(ic); if (!o) return;
+            showToast('success', '開始下載：' + ic + '_' + (o.docName || '合同') + '.pdf');
+        }
+        function closeTerms() { document.getElementById('termsModal').classList.add('hidden'); }
+
         function exportOverview() {
             // 無勾選功能，改以目前篩選結果為匯出範圍
             const n = document.querySelectorAll('#m-tbody tr').length;
             showToast('success', '合同總覽已開始匯出（共 ' + n + ' 筆），請稍候下載。');
         }
 
-        /* ====== 頁籤 2：合同檔案清單 ====== */
-        function renderTable() {
-            const kw = (document.getElementById('f-search').value || '').trim().toLowerCase();
-            const list = contracts.filter(c =>
-                !kw || [c.ic, c.name, c.party, c.file].join(' ').toLowerCase().includes(kw));
-            const tbody = document.getElementById('tbody');
-            tbody.innerHTML = list.map(c => `
-                <tr class="hover:bg-gray-50/70 transition-colors">
-                    <td class="text-left"><button onclick="openView('${c.ic}')" class="font-mono font-semibold text-primary hover:underline">${esc(c.ic)}</button></td>
-                    <td class="text-left"><span class="inline-flex items-center gap-1.5 text-gray-600 text-[13px]"><i class="fa-solid fa-file-pdf text-rose-500"></i><span>${esc(c.file)}</span></span></td>
-                    <td class="text-left text-gray-800 text-[13px] font-medium">${esc(c.name || '—')}</td>
-                    <td class="text-left text-gray-600 text-[13px]">${esc(c.party || '—')}</td>
-                    <td class="text-left text-gray-600 text-[13px]">${esc(c.period || '—')}</td>
-                    <td class="text-left text-gray-600 text-[13px]">${esc(remindText(c.remind))}</td>
-                    <td class="text-center">
-                        <div class="flex items-center justify-center flex-nowrap gap-2 whitespace-nowrap">
-                            <button onclick="openEditPeriod('${c.ic}')" class="ui-btn ui-btn-secondary ui-btn-sm shrink-0"><i class="fa-solid fa-calendar-days"></i> 異動生效期間</button>
-                            <button onclick="openEditRemind('${c.ic}')" class="ui-btn ui-btn-secondary ui-btn-sm shrink-0"><i class="fa-solid fa-bell"></i> 異動到期提醒</button>
-                            <button onclick="downloadFile('${c.ic}')" class="ui-btn ui-btn-primary ui-btn-sm shrink-0"><i class="fa-solid fa-download"></i> 下載</button>
-                        </div>
-                    </td>
-                </tr>`).join('');
-            document.getElementById('count-badge').innerText = list.length + ' 筆';
-            const empty = list.length === 0;
-            document.getElementById('no-data').classList.toggle('hidden', !empty);
-            tbody.parentElement.classList.toggle('hidden', empty);
-        }
-
-        function findC(ic) { return contracts.find(c => c.ic === ic); }
-        function openView(ic) {
-            const c = findC(ic); if (!c) return;
-            current = c;
-            const set = (id, v) => {
-                const el = document.getElementById(id);
-                if (!el) return;
-                if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') el.value = v;
-                else el.textContent = v;
-            };
-            set('v-ic', c.ic);
-            set('v-ic2', c.ic);
-            set('v-date', c.date);
-            set('v-name', c.name);
-            set('v-applicant', c.applicant);
-            set('v-region', c.region);
-            set('v-dept', c.dept);
-            set('v-team', c.team);
-            set('v-game', c.game);
-            set('v-seal', c.seal);
-            set('v-our', c.ourParty);
-            set('v-party', c.party);
-            set('v-currency', c.currency);
-            set('v-amount', c.amount);
-            set('v-urgent', c.urgent || '否');
-            set('v-hasrelpu', (c.relPU && c.relPU !== '—') ? '是' : '否');
-            set('v-relpu', c.relPU);
-            set('v-email', c.email);
-            set('v-note', c.note);
-            set('v-file', c.file);
-            document.getElementById('viewModal').classList.remove('hidden');
-        }
-        function closeView() { document.getElementById('viewModal').classList.add('hidden'); }
-        function downloadFile(ic) { const c = findC(ic); if (c) showToast('success', '開始下載：' + c.file); }
-        function downloadCurrent() { if (current) downloadFile(current.ic); }
-
         /* ====== 異動生效期間 ====== */
         let editIc = null;
-        function openEditPeriod(ic) {
-            const c = findC(ic); if (!c) return;
-            editIc = ic;
-            document.getElementById('period-ic').textContent = ic;
-            const parts = (c.period || '').split('~').map(s => s.trim());
-            const start = parts[0] || '';
-            const end = parts[1] || '';
-            document.getElementById('period-start').value = /^\d{4}-\d{2}-\d{2}$/.test(start) ? start : '';
-            document.getElementById('period-end').value = /^\d{4}-\d{2}-\d{2}$/.test(end) ? end : '';
-            document.getElementById('periodModal').classList.remove('hidden');
-        }
         function closeEditPeriod() { document.getElementById('periodModal').classList.add('hidden'); }
         function saveEditPeriod() {
-            const c = findC(editIc); if (!c) return;
             const start = document.getElementById('period-start').value;
             const end = document.getElementById('period-end').value;
             if (!start) { showToast('error', '請填寫生效起日'); return; }
             if (!end) { showToast('error', '請填寫生效迄日'); return; }
             if (start > end) { showToast('error', '生效起日不可晚於迄日'); return; }
-            c.period = start + ' ~ ' + end;
+            const o = findOv(editIc); if (!o) return;
+            o.start = start; o.end = end;
             closeEditPeriod();
-            renderTable();
             renderMgmt();
             showToast('success', '已更新「' + editIc + '」的生效期間');
         }
 
         /* ====== 異動到期提醒 ====== */
-        function openEditRemind(ic) {
-            const c = findC(ic); if (!c) return;
-            editIc = ic;
-            document.getElementById('remind-ic').textContent = ic;
-            const chosen = new Set(c.remind || []);
+        function renderRemindOpts(months) {
+            const chosen = new Set(months);
             document.getElementById('remind-opts').innerHTML = [1, 2, 3, 4, 5, 6].map(m =>
                 `<label class="inline-flex items-center gap-1.5 text-sm text-gray-700 cursor-pointer"><input type="checkbox" class="remind-chk w-4 h-4 rounded border-gray-300" value="${m}" ${chosen.has(m) ? 'checked' : ''}> 到期前 ${m} 個月</label>`).join('');
-            document.getElementById('remindModal').classList.remove('hidden');
         }
         function closeEditRemind() { document.getElementById('remindModal').classList.add('hidden'); }
         function saveEditRemind() {
-            const c = findC(editIc); if (!c) return;
-            c.remind = Array.from(document.querySelectorAll('#remind-opts .remind-chk:checked')).map(x => parseInt(x.value, 10)).sort((a, b) => a - b);
+            const months = Array.from(document.querySelectorAll('#remind-opts .remind-chk:checked')).map(x => parseInt(x.value, 10)).sort((a, b) => a - b);
+            const o = findOv(editIc); if (!o) return;
+            o.remind = months.length ? '到期前 ' + months.join('、') + ' 個月' : '';
             closeEditRemind();
-            renderTable();
             renderMgmt();
             showToast('success', '已更新「' + editIc + '」的到期提醒');
         }
@@ -627,7 +576,6 @@
         }
 
         renderMgmt();
-        renderTable();
     </script>
 </body>
 </html>

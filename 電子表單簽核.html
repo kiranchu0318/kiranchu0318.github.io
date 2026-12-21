@@ -22,13 +22,25 @@
         color: #9CA3AF;
         pointer-events: none;
       }
+      /* iframe 內嵌模式（網址帶 embed=1&doc=單號）：只顯示單據詳情彈窗，頁面本體隱藏、背景透明 */
+      html.is-embed, html.is-embed body, html.is-embed #root > div { background: transparent !important; }
+      html.is-embed #root > div > h1, html.is-embed #root > div > main { display: none !important; }
     </style>
+    <script>if (new URLSearchParams(location.search).get('embed') === '1') document.documentElement.classList.add('is-embed');</script>
 </head>
 <body class="">
   <div id="root"></div>
 
   <script type="text/babel">
     const { useState, useEffect } = React;
+    // 內嵌模式（由 合同專區.html 等頁面以 ?embed=1 開啟）：單據示意為「簽核完成」，審批流程全部壓為已簽過
+    const EMBED_DONE = new URLSearchParams(location.search).get('embed') === '1';
+    // 將審批節點全部轉為「已審批」：未簽者補上示意簽名人與遞增的審批時間
+    const markAllSigned = (steps) => steps.map((s, i) => s.status === '已審批' ? s : {
+      ...s, status: '已審批',
+      sign: (s.sign && s.sign !== '-') ? s.sign : ['James', 'Felix', 'Henry', 'William', 'Emma', 'Daniel'][(Number(s.seq) || i + 1) % 6],
+      time: s.time || `2026-06-${String(Math.min(2 + i, 28)).padStart(2, '0')} 10:${String((i * 7) % 60).padStart(2, '0')}:00`,
+    });
 
     // --- 圖示 SVG 元件 ---
     const IconBase = ({ size = 24, strokeWidth = 2, children, className = '', ...props }) => (
@@ -215,6 +227,8 @@
         setModalStack(prev => {
           if (prev.length > 0) { setModalRow(prev[prev.length - 1]); return prev.slice(0, -1); }
           setIsModalOpen(false);
+          // 內嵌模式：關閉彈窗即通知外層頁面移除 iframe
+          if (window.parent !== window && new URLSearchParams(location.search).get('embed') === '1') window.parent.postMessage({ type: 'eform-modal-closed' }, '*');
           return [];
         });
       };
@@ -998,6 +1012,19 @@
         }
         return <span className="ui-badge ui-badge-gray">{status}</span>;
       };
+
+      // 由其他頁面（如 合同專區.html）以 ?embed=1&doc=單號 內嵌開啟：直接開啟該單據彈窗
+      // 查無對應單號時，依單據類型以範例單示意：IC → IC-THQ-000002、B → B-THQ-000003、C → C-THQ-000001
+      useEffect(() => {
+        const q = new URLSearchParams(location.search);
+        const doc = q.get('doc');
+        if (!doc) return;
+        const fallback = /IC/.test(doc) ? 'IC-THQ-000002' : /^B-/.test(doc) ? 'B-THQ-000003' : /^C-/.test(doc) ? 'C-THQ-000001' : null;
+        const row = mockData.find(r => r.docNo === doc)
+          || (fallback ? mockData.find(r => r.docNo === fallback) : null);
+        if (row) openDocModal(row);
+        else if (window.parent !== window) window.parent.postMessage({ type: 'eform-modal-closed' }, '*');
+      }, []);
 
       return (
         <div className="min-h-screen bg-[#F5F6F8] font-sans text-gray-800 flex flex-col p-6" onClick={() => setOpenDropdown(null)}>
@@ -2444,7 +2471,7 @@
                                   </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-100 font-medium">
-                                  {getProgressSteps(modalRow?.docNo).map((s) => (
+                                  {(EMBED_DONE ? markAllSigned(getProgressSteps(modalRow?.docNo)) : getProgressSteps(modalRow?.docNo)).map((s) => (
                                     <tr key={s.seq}>
                                       <td className="px-3 py-1.5 text-center font-bold text-gray-800">{s.seq}</td>
                                       <td className="px-3 py-1.5 text-center">
@@ -2491,7 +2518,7 @@
                                     { seq: '2', status: '審批中', cond: '串聯', title: '部門主管',   sign: 'James', id: '100423', time: '' },
                                     { seq: '3', status: '待審批', cond: '串聯', title: '項目負責人', sign: 'Felix', id: '100962', time: '' },
                                   ]);
-                                  let steps = base;
+                                  let steps = EMBED_DONE ? markAllSigned(base) : base;
                                   if ((modalRow?.label || '').includes('招聘需求單') && countersigns.length) {
                                     const idx = base.findIndex(x => x.status === '審批中');
                                     const at = idx >= 0 ? idx + 1 : base.length;
@@ -2623,12 +2650,16 @@
                         {(modalRow?.label === 'C-THQ-000001_辦公室用品費用報銷(費用會計+資金支付)' || modalRow?.label === 'C-THQ-000001_辦公室用品費用報銷(有B單)' || modalRow?.docNo === 'B-THQ-000003') && (
                           <button onClick={() => { if (modalRow?.label === 'C-THQ-000001_辦公室用品費用報銷(有B單)') setPayRows([{ ...emptyPayRow, method: '無需支付', amount: '0' }]); setPayOpen(true); }} className="ui-btn ui-btn-secondary ui-btn-lg">資金支付</button>
                         )}
+                        {EMBED_DONE ? (
+                          <span className="ui-badge ui-badge-success">簽核完成</span>
+                        ) : (
                         <button
                           onClick={openApproveAction}
                           className="ui-btn ui-btn-primary ui-btn-lg"
                         >
                           審批
                         </button>
+                        )}
                       </div>
                     </div>
 
@@ -2654,7 +2685,7 @@
                         : ['C-THQ-000001', 'C-THQ-000002'].includes(modalRow?.docNo)
                           ? getProgressSteps(modalRow?.docNo)
                           : [{ seq: '1', title: '部門主管' }, { seq: '2', title: '項目負責人' }, { seq: '3', title: '費用會計' }, { seq: '4', title: '財務負責人' }, { seq: '5', title: '資金專員' }]
-                      ).map((s, i, arr) => {
+                      ).map((s, i, arr) => EMBED_DONE ? markAllSigned([s])[0] : s).map((s, i, arr) => {
                         const done = s.status === '已審批';
                         const active = s.status === '審批中';
                         return (
