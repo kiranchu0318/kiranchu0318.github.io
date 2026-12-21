@@ -173,6 +173,28 @@
         <button type="button" onclick="opMenuAction('period')" class="w-full flex items-center gap-2.5 px-3.5 py-2 text-left text-gray-700 hover:bg-primary-light hover:text-primary"><i class="fa-solid fa-calendar-days w-4 text-center text-gray-400"></i>修改生效時間</button>
         <div class="my-1 border-t border-gray-100"></div>
         <button type="button" onclick="opMenuAction('download')" class="w-full flex items-center gap-2.5 px-3.5 py-2 text-left text-gray-700 hover:bg-primary-light hover:text-primary"><i class="fa-solid fa-download w-4 text-center text-gray-400"></i>下載合同檔案</button>
+        <button type="button" onclick="opMenuAction('archive')" class="w-full flex items-center gap-2.5 px-3.5 py-2 text-left text-gray-700 hover:bg-primary-light hover:text-primary"><i class="fa-solid fa-box-archive w-4 text-center text-gray-400"></i>封存合同</button>
+    </div>
+
+    <!-- 封存合同 確認彈窗 -->
+    <div id="archiveModal" class="fixed inset-0 bg-black/40 z-50 flex justify-center items-center hidden p-4" onclick="if(event.target===this)closeArchive()">
+        <div class="bg-white rounded-2xl shadow-modal w-full max-w-md overflow-hidden">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+                <h3 class="text-base font-bold text-gray-900">封存合同 <span id="archive-ic" class="text-primary font-mono text-sm ml-1"></span></h3>
+                <button onclick="closeArchive()" class="text-gray-400 hover:text-gray-600 w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="px-6 py-5 flex gap-3">
+                <span class="shrink-0 w-9 h-9 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center"><i class="fa-solid fa-box-archive"></i></span>
+                <div class="text-sm text-gray-700 leading-relaxed">
+                    確定要封存「<span id="archive-name" class="font-semibold"></span>」嗎？<br>
+                    <span class="text-xs text-text-muted">封存後合同狀態將改為「已封存」，表示此合同不再續約。</span>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2.5 px-6 py-4 bg-gray-50 border-t border-gray-100">
+                <button onclick="closeArchive()" class="ui-btn ui-btn-secondary">取消</button>
+                <button onclick="confirmArchive()" class="ui-btn ui-btn-primary">確認封存</button>
+            </div>
+        </div>
     </div>
 
     <!-- 各期 B/C 單號 彈窗 -->
@@ -453,6 +475,7 @@
             else if (act === 'remind') openOvRemind(ic);
             else if (act === 'period') openOvPeriod(ic);
             else if (act === 'download') downloadContract(ic);
+            else if (act === 'archive') openArchive(ic);
         }
         // 修改提醒時間（合同總覽資料：remind 為「到期前 3、6 個月」字串）
         function openOvRemind(ic) {
@@ -518,6 +541,24 @@
             document.getElementById('terms-summary').textContent =
                 `${o.cycle} ｜ 已付 ${o.paidTerms} / ${o.totalTerms} 期 ｜ 合同總金額 ${o.currency} ${money(o.total)}`;
             document.getElementById('termsModal').classList.remove('hidden');
+        }
+        // 封存合同：確認後將合同狀態改為「已封存」
+        let archiveIc = null;
+        function openArchive(ic) {
+            const o = findOv(ic); if (!o) return;
+            if (o.status === '已封存') { showToast('error', '「' + ic + '」已是封存狀態'); return; }
+            archiveIc = ic;
+            document.getElementById('archive-ic').textContent = ic;
+            document.getElementById('archive-name').textContent = o.docName || ic;
+            document.getElementById('archiveModal').classList.remove('hidden');
+        }
+        function closeArchive() { document.getElementById('archiveModal').classList.add('hidden'); }
+        function confirmArchive() {
+            const o = findOv(archiveIc); if (!o) return;
+            o.status = '已封存';
+            closeArchive();
+            renderMgmt();
+            showToast('success', '已封存合同「' + archiveIc + '」');
         }
         // 下載合同檔案（示意：檔名為「合同編號_合同文件名稱.pdf」）
         function downloadContract(ic) {
