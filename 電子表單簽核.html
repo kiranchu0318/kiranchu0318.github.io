@@ -487,15 +487,16 @@
       const [activeExportModal, setActiveExportModal] = useState(null);
       const [selectedBookkeeping, setSelectedBookkeeping] = useState([]);
       const [pendingApprovalOnly, setPendingApprovalOnly] = useState(false);
-      // 匯出彈窗的篩選維度（地區 / 事業部・中心 / 部門 / 組別 / 公司），各維度可複選
+      // 匯出彈窗的篩選維度（地區 / 事業部・中心 / 部門 / 組別 / 公司 / 費用歸屬），各維度可複選
       const EXPORT_DIMENSIONS = [
         { key: 'region',  label: '地區',      options: ['D', 'F', 'IM', 'J', 'K', 'M', 'S', 'T1', 'T2', 'T3', 'T4'] },
         { key: 'bu',      label: '事業部/中心', options: ['BU1', 'BU2', 'BU4', 'GT', 'RDC', 'NOC', 'CSC', 'FAC', 'HRC', 'ADC'] },
         { key: 'dept',    label: '部門',      options: ['BOSS', 'GMO', 'CO', '私帳項目', 'BU1', 'BU1-OP1', 'BU1-BUZ', 'BU1-HR', 'BU1-AD', 'BU2-OP', 'BU2-BUZ', 'BU4', 'CTR', 'RDC', 'NOC', 'PMO', 'FAC', 'HRC', 'LGL', 'IA', 'Boldplay'] },
         { key: 'team',    label: '組別',      options: ['API', 'YL', 'LY', 'KX', 'SP', 'BUZ', 'BST', 'MIS'] },
         { key: 'company', label: '公司',      options: ['RG', 'LKG', 'KX', 'BOSS'] },
+        { key: 'costAttr', label: '費用歸屬', options: COST_ATTR },
       ];
-      const [exportDims, setExportDims] = useState({ region: [], bu: [], dept: [], team: [], company: [] });
+      const [exportDims, setExportDims] = useState({ region: [], bu: [], dept: [], team: [], company: [], costAttr: [] });
       const [exportIncludeAttachment, setExportIncludeAttachment] = useState(false);
       const toggleExportDim = (dimKey, opt) => setExportDims(prev => {
         const cur = prev[dimKey] || [];
@@ -547,6 +548,11 @@
         const day = String(d.getDate()).padStart(2, '0');
         return `${y}-${m}-${day}`;
       };
+      // 記帳匯出：簽核完成日期區間（預設近 31 天）
+      const [bkDoneFrom, setBkDoneFrom] = useState(getFormattedDate(-31));
+      const [bkDoneTo, setBkDoneTo] = useState(getFormattedDate(0));
+      // 拋轉傳票完成結果（null = 不顯示）
+      const [voucherResult, setVoucherResult] = useState(null);
 
       // --- 發起申請資料 ---
       const [startDate, setStartDate] = useState('');
@@ -1260,7 +1266,7 @@
 
                     {/* 匯出按鈕 */}
                     <div className="flex flex-wrap gap-2 justify-end">
-                      {['記帳匯出', '資金支付匯出', '費用會計匯出', '匯出 Excel'].map((btn, i) => (
+                      {['記帳匯出', '資金支付匯出', '費用會計匯出', '匯出 Excel', '拋轉傳票'].map((btn, i) => (
                         <button 
                           key={i} 
                           onClick={() => {
@@ -1269,6 +1275,7 @@
                             if (btn === '費用會計匯出') setActiveExportModal('accounting');
                             if (btn === '匯出 Excel') setActiveExportModal('excel');
                             if (btn === '匯出資料') setActiveExportModal('data');
+                            if (btn === '拋轉傳票') setActiveExportModal('voucher');
                           }}
                           className="ui-btn ui-btn-secondary"
                         >
@@ -3561,6 +3568,7 @@
                 <div className="px-6 py-4 flex items-center justify-between border-b border-gray-200 bg-white">
                   <span className="font-bold text-gray-800 text-[15px]">
                     {activeExportModal === 'bookkeeping' && '記帳匯出'}
+                    {activeExportModal === 'voucher' && '拋轉傳票'}
                     {activeExportModal === 'payment' && '資金支付匯出'}
                     {activeExportModal === 'accounting' && '費用會計匯出'}
                     {activeExportModal === 'excel' && '匯出 Excel'}
@@ -3576,7 +3584,29 @@
 
                 {/* 內容區：僅「記帳匯出」顯示五個篩選維度；其餘僅保留「待我審核」*/}
                 <div className="p-6 bg-white max-h-[420px] overflow-y-auto space-y-4">
-                  {activeExportModal === 'bookkeeping' && EXPORT_DIMENSIONS.map(dim => {
+                  {['bookkeeping', 'voucher'].includes(activeExportModal) && (
+                    <div>
+                      <label className="block text-gray-700 text-sm font-medium mb-2">簽核完成日期區間</label>
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="date"
+                          value={bkDoneFrom}
+                          max={bkDoneTo || undefined}
+                          onChange={e => setBkDoneFrom(e.target.value)}
+                          className="ui-input flex-1 min-w-0 border border-gray-300 rounded px-3 py-1.5 text-[13px] text-gray-700"
+                        />
+                        <span className="text-gray-400 text-sm">～</span>
+                        <input
+                          type="date"
+                          value={bkDoneTo}
+                          min={bkDoneFrom || undefined}
+                          onChange={e => setBkDoneTo(e.target.value)}
+                          className="ui-input flex-1 min-w-0 border border-gray-300 rounded px-3 py-1.5 text-[13px] text-gray-700"
+                        />
+                      </div>
+                    </div>
+                  )}
+                  {['bookkeeping', 'voucher'].includes(activeExportModal) && EXPORT_DIMENSIONS.map(dim => {
                     const sel = exportDims[dim.key] || [];
                     const allOn = sel.length === dim.options.length;
                     return (
@@ -3608,7 +3638,7 @@
                       </div>
                     );
                   })}
-                  <label className={`flex items-center gap-3 py-2 px-1 hover:bg-gray-50 rounded cursor-pointer transition-colors ${activeExportModal === 'bookkeeping' ? 'border-t border-gray-100 mt-2 pt-3' : ''}`}>
+                  <label className={`flex items-center gap-3 py-2 px-1 hover:bg-gray-50 rounded cursor-pointer transition-colors ${['bookkeeping', 'voucher'].includes(activeExportModal) ? 'border-t border-gray-100 mt-2 pt-3' : ''}`}>
                     <input
                       type="checkbox"
                       checked={pendingApprovalOnly}
@@ -3635,12 +3665,70 @@
                   <button 
                     onClick={() => {
                       // 模擬匯出完成，關閉彈窗
+                      if (activeExportModal === 'voucher') setVoucherResult({ count: 17, from: bkDoneFrom, to: bkDoneTo, failed: [{ no: 'C-THQ-000117', reason: '會計科目對應未設定' }] });
                       setActiveExportModal(null);
                     }}
                     className="ui-btn ui-btn-primary"
                   >
-                    匯出
+                    {activeExportModal === 'voucher' ? '拋轉' : '匯出'}
                   </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ================= 拋轉傳票完成彈窗 ================= */}
+          {voucherResult && (
+            <div className="fixed inset-0 bg-black bg-opacity-45 z-[60] flex items-center justify-center p-4" onClick={() => setVoucherResult(null)}>
+              <div
+                className="bg-white rounded-md shadow-xl w-full max-w-[400px] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200 text-center"
+                onClick={e => e.stopPropagation()}
+              >
+                <div className="px-8 pt-8 pb-6">
+                  {(() => { const hasFail = (voucherResult.failed || []).length > 0; return (
+                  <div className={`w-12 h-12 mx-auto mb-4 rounded-full flex items-center justify-center ${hasFail ? 'bg-amber-50' : 'bg-green-50'}`}>
+                    {hasFail ? (
+                      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#d97706" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                    ) : (
+                      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#16a34a" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    )}
+                  </div>
+                  ); })()}
+                  <div className="text-gray-800 text-[15px] font-bold mb-2">拋轉完成</div>
+                  <div className="text-gray-600 text-sm">
+                    已完成拋轉 <span className="text-[#2F6FE4] text-lg font-bold mx-0.5">{voucherResult.count}</span> 張傳票
+                    {(voucherResult.failed || []).length > 0 && (
+                      <>，拋轉失敗 <span className="text-red-600 text-lg font-bold mx-0.5">{voucherResult.failed.length}</span> 張</>
+                    )}
+                  </div>
+                  <div className="text-gray-400 text-xs mt-2">簽核完成日期：{voucherResult.from} ～ {voucherResult.to}</div>
+                  {(voucherResult.failed || []).length > 0 && (
+                    <div className="mt-4 text-left border border-red-200 bg-red-50 rounded-md">
+                      <div className="px-3 py-2 text-xs font-bold text-red-700 border-b border-red-200">拋轉失敗單號</div>
+                      <ul className="max-h-40 overflow-y-auto divide-y divide-red-100">
+                        {voucherResult.failed.map(f => (
+                          <li key={f.no} className="px-3 py-2 flex items-center justify-between gap-3 text-[13px]">
+                            <span className="font-medium text-gray-800">{f.no}</span>
+                            <span className="text-red-600 text-xs">{f.reason}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+                <div className="border-t border-gray-200 px-6 py-4 flex justify-center gap-3 bg-white">
+                  <button
+                    onClick={() => {
+                      setVoucherResult(null);
+                      // 在 index.html 框架內：請外層切換頁籤；單獨開啟時直接跳頁
+                      if (window.parent !== window) window.parent.postMessage({ type: 'navigate', href: '傳票清單.html', title: '傳票清單' }, '*');
+                      else window.location.href = '傳票清單.html';
+                    }}
+                    className="ui-btn ui-btn-secondary min-w-[96px]"
+                  >
+                    查看傳票清單
+                  </button>
+                  <button onClick={() => setVoucherResult(null)} className="ui-btn ui-btn-primary min-w-[96px]">確定</button>
                 </div>
               </div>
             </div>

@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>傳票清單</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { primary: '#4A90E2', 'primary-light': '#EAF2FC' } } }
+        }
+    </script>
+    <link rel="stylesheet" href="shared-ui.css">
+    <style>
+        /* 預覽列印：只印傳票明細內容 */
+        @media print {
+            body > *:not(#detail-modal) { display: none !important; }
+            #detail-modal { position: static !important; background: none !important; padding: 0 !important; display: block !important; }
+            #detail-modal > div { max-width: none !important; box-shadow: none !important; border-radius: 0 !important; }
+            #detail-modal .no-print { display: none !important; }
+            #detail-modal .overflow-x-auto { overflow: visible !important; }
+            #detail-modal table { font-size: 10px; }
+        }
+    </style>
+</head>
+<body class="ui-page text-text-main antialiased relative">
+
+    <div class="relative mx-auto w-full space-y-6">
+
+        <!-- 頁面標題區塊 -->
+        <header class="ui-page-header">
+            <h1 class="ui-page-title">傳票清單</h1>
+        </header>
+
+        <!-- 列表卡片 -->
+        <section class="ui-card flex flex-col p-4 sm:p-6 space-y-4">
+
+            <!-- 篩選列 -->
+            <div class="flex flex-wrap items-end gap-3">
+                <div>
+                    <label class="block text-[11px] font-semibold text-text-muted mb-1">入帳日期</label>
+                    <div class="flex items-center gap-2">
+                        <input type="date" id="f-from" onchange="render()" class="ui-input w-40">
+                        <span class="text-gray-400 text-sm">～</span>
+                        <input type="date" id="f-to" onchange="render()" class="ui-input w-40">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-text-muted mb-1">拋轉時間</label>
+                    <div class="flex items-center gap-2">
+                        <input type="date" id="f-tfrom" onchange="render()" class="ui-input w-40">
+                        <span class="text-gray-400 text-sm">～</span>
+                        <input type="date" id="f-tto" onchange="render()" class="ui-input w-40">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-text-muted mb-1">區域</label>
+                    <select id="f-region" onchange="render()" class="ui-select w-32">
+                        <option value="">全部</option>
+                        <option>D</option><option>F</option><option>IM</option><option>J</option><option>K</option><option>M</option><option>S</option><option>T1</option><option>T2</option><option>T3</option><option>T4</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-text-muted mb-1">公司</label>
+                    <select id="f-company" onchange="render()" class="ui-select w-32">
+                        <option value="">全部</option>
+                        <option>RG</option><option>LKG</option><option>KX</option><option>BOSS</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-text-muted mb-1">費用歸屬</label>
+                    <select id="f-cost" onchange="render()" class="ui-select w-32">
+                        <option value="">全部</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-text-muted mb-1">狀態</label>
+                    <select id="f-status" onchange="render()" class="ui-select w-32">
+                        <option value="">全部</option>
+                        <option>已拋轉</option><option>拋轉失敗</option><option>已作廢</option>
+                    </select>
+                </div>
+                <div class="flex-1 min-w-[220px]">
+                    <label class="block text-[11px] font-semibold text-text-muted mb-1">關鍵字</label>
+                    <div class="ui-search">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="f-keyword" oninput="render()" placeholder="搜尋傳票編號、來源單號、標題..." class="ui-input ui-search-input">
+                    </div>
+                </div>
+                <button onclick="resetFilters()" class="ui-btn ui-btn-secondary"><i class="fa-solid fa-rotate-left"></i> 重置</button>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span id="count-badge" class="bg-blue-50 text-primary text-xs px-2.5 py-1 rounded-md font-bold">0 筆</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-xs text-gray-500">已勾選 <b id="sel-count" class="text-primary">0</b> 張<a id="sel-clear" href="javascript:void(0)" onclick="clearSel()" class="hidden ml-2 text-gray-400 hover:text-primary hover:underline">清除</a></span>
+              <button onclick="batchDownload()" class="ui-btn ui-btn-primary ui-btn-sm"><i class="fa-solid fa-file-arrow-down"></i> 批量下載傳票 PDF</button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto rounded-lg border border-gray-100">
+                <table class="ui-table whitespace-nowrap">
+                    <thead>
+                        <tr>
+                            <th class="text-center w-10"><input type="checkbox" id="sel-all" onchange="toggleSelAll(this.checked)" class="w-4 h-4 rounded border-gray-300 cursor-pointer" title="全選本頁"></th>
+                            <th class="text-left">傳票編號</th>
+                            <th class="text-left">入帳日期</th>
+                            <th class="text-left">拋轉批次</th>
+                            <th class="text-left">來源單號</th>
+                            <th class="text-left">區域</th>
+                            <th class="text-left">公司</th>
+                            <th class="text-left">費用歸屬</th>
+                            <th class="text-left">標題</th>
+                            <th class="text-right">金額</th>
+                            <th class="text-left">拋轉人</th>
+                            <th class="text-center">狀態</th>
+                            <th class="text-left">拋轉時間</th>
+                            <th class="text-center">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody"></tbody>
+                </table>
+            </div>
+
+            <!-- 分頁 -->
+            <div id="pager" class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2 text-sm text-text-muted">
+                    <span id="pager-info"></span>
+                    <select id="page-size" onchange="pageSize = +this.value; render()" class="ui-select w-auto py-1">
+                        <option value="10">10 筆/頁</option>
+                        <option value="20" selected>20 筆/頁</option>
+                        <option value="50">50 筆/頁</option>
+                    </select>
+                </div>
+                <div id="pager-btns" class="flex items-center gap-1"></div>
+            </div>
+
+            <div id="no-data" class="hidden py-16 text-center space-y-3">
+                <div class="inline-flex p-4 bg-gray-50 text-gray-400 rounded-full"><i class="fa-solid fa-file-invoice text-3xl"></i></div>
+                <p class="text-sm text-text-muted font-medium">查無符合條件的傳票</p>
+            </div>
+        </section>
+    </div>
+
+    <!-- 傳票明細彈窗 -->
+    <div id="detail-modal" class="fixed inset-0 bg-black/40 z-50 flex justify-center items-center hidden p-4" onclick="if(event.target===this)closeDetail()">
+        <div class="bg-white rounded-2xl shadow-modal w-full max-w-7xl overflow-hidden">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+                <h3 class="text-base font-bold text-gray-900">傳票明細　<span id="d-no" class="text-primary"></span></h3>
+                <div class="no-print flex items-center gap-2">
+                <button onclick="window.print()" class="ui-btn ui-btn-secondary ui-btn-sm"><i class="fa-solid fa-eye"></i> 預覽</button>
+                <button onclick="downloadPdf()" class="ui-btn ui-btn-secondary ui-btn-sm"><i class="fa-solid fa-file-pdf"></i> 下載 PDF</button>
+                <button onclick="closeDetail()" class="no-print text-gray-400 hover:text-gray-600 w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            </div>
+            <div class="p-6 space-y-4">
+                <div id="d-info" class="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-3 text-sm"></div>
+                <div id="d-edit-tip" class="no-print hidden flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[13px] text-amber-800">
+                    <i class="fa-solid fa-pen-to-square"></i> 會計調整中：可直接修改下方表格的科目、貨幣、金額與匯率；修改原幣金額或匯率時 CNY 金額會自動重算。
+                </div>
+                <div class="overflow-x-auto rounded-lg border border-gray-100">
+                    <table class="ui-table whitespace-nowrap">
+                        <thead>
+                            <tr>
+                                <th class="text-left">事業部</th>
+                                <th class="text-left">部門</th>
+                                <th class="text-left">組別</th>
+                                <th class="text-left">科目代號</th>
+                                <th class="text-left">會計科目</th>
+                                <th class="text-left">標題</th>
+                                <th class="text-left">支付貨幣</th>
+                                <th class="text-right">借方金額</th>
+                                <th class="text-right">貸方金額</th>
+                                <th class="text-right">記帳匯率</th>
+                                <th class="text-right">借方金額(CNY)</th>
+                                <th class="text-right">貸方金額(CNY)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="d-lines"></tbody>
+                    </table>
+                </div>
+                <p id="d-balance" class="no-print hidden text-xs text-red-500"><i class="fa-solid fa-triangle-exclamation"></i> <span></span></p>
+                <div>
+                    <div class="text-[11px] font-semibold text-text-muted mb-1">備註</div>
+                    <div id="d-note" class="min-h-[44px] rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700 divide-y divide-gray-200"></div>
+                </div>
+            </div>
+            <div id="d-foot-view" class="no-print border-t border-gray-100 px-6 py-4 flex justify-center gap-3">
+                <button onclick="startAdjust()" class="ui-btn ui-btn-primary"><i class="fa-solid fa-pen-to-square"></i> 會計調整</button>
+                <button onclick="openLog()" class="ui-btn ui-btn-secondary"><i class="fa-solid fa-clock-rotate-left"></i> 異動紀錄</button>
+            </div>
+            <div id="d-foot-edit" class="no-print hidden border-t border-gray-100 px-6 py-4 flex flex-wrap items-center gap-3">
+                <label class="text-sm font-medium text-gray-700 whitespace-nowrap">調整原因 <span class="text-red-500">*</span></label>
+                <input type="text" id="adj-reason" placeholder="請輸入調整原因" class="ui-input flex-1 min-w-[240px]">
+                <span id="adj-err" class="hidden text-xs text-red-500">請輸入調整原因</span>
+                <button onclick="cancelAdjust()" class="ui-btn ui-btn-secondary">取消</button>
+                <button onclick="saveAdjust()" class="ui-btn ui-btn-primary"><i class="fa-solid fa-check"></i> 儲存調整</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 異動紀錄彈窗 -->
+    <div id="log-modal" class="fixed inset-0 bg-black/40 z-[60] flex justify-center items-center hidden p-4" onclick="if(event.target===this)closeLog()">
+        <div class="bg-white rounded-2xl shadow-modal w-full max-w-[54.6rem] overflow-hidden">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+                <h3 class="text-base font-bold text-gray-900">異動紀錄　<span id="log-no" class="text-primary"></span></h3>
+                <button onclick="closeLog()" class="text-gray-400 hover:text-gray-600 w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-6">
+                <div class="overflow-x-auto rounded-lg border border-gray-100 max-h-[360px] overflow-y-auto">
+                    <table class="ui-table">
+                        <thead>
+                            <tr>
+                                <th class="text-left">異動時間</th>
+                                <th class="text-left">異動人</th>
+                                <th class="text-left">異動類型</th>
+                                <th class="text-left">異動內容</th>
+                            </tr>
+                        </thead>
+                        <tbody id="log-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 重新拋轉確認彈窗 -->
+    <div id="re-modal" class="fixed inset-0 bg-black/40 z-[60] flex justify-center items-center hidden p-4" onclick="if(event.target===this)closeRe()">
+        <div class="bg-white rounded-2xl shadow-modal w-full max-w-sm overflow-hidden text-center">
+            <div class="px-6 pt-7 pb-5">
+                <div class="w-12 h-12 mx-auto mb-4 rounded-full bg-blue-50 flex items-center justify-center text-primary text-xl"><i class="fa-solid fa-rotate-right"></i></div>
+                <div class="text-[15px] font-bold text-gray-900 mb-2">確定要重新拋轉嗎？</div>
+                <div class="text-sm text-gray-600">傳票 <span id="re-no" class="font-medium text-gray-900"></span></div>
+                <div class="text-xs text-gray-400 mt-1">來源單號 <span id="re-src"></span></div>
+            </div>
+            <div class="border-t border-gray-100 px-6 py-4 flex justify-center gap-3">
+                <button onclick="closeRe()" class="ui-btn ui-btn-secondary min-w-[96px]">取消</button>
+                <button onclick="confirmRe()" class="ui-btn ui-btn-primary min-w-[96px]">確定</button>
+            </div>
+        </div>
+    </div>
+
+    <datalist id="acct-list"></datalist>
+
+    <div id="toast" class="hidden fixed top-6 left-1/2 -translate-x-1/2 z-[70] bg-gray-900 text-white text-sm px-4 py-2 rounded-lg shadow-lg"></div>
+
+    <script>
+        const COMPANIES = ['RG', 'LKG', 'KX', 'BOSS'];
+        const REGIONS = ['D', 'F', 'IM', 'J', 'K', 'M', 'S', 'T1', 'T2', 'T3', 'T4'];
+        const COST_ATTR = ['API', 'YL', 'LY', 'KX', 'MP', 'VN', 'GT', 'OPS', 'SEO', 'IM'];
+        const SUBJECTS = [
+            ['6111 辦公費用', '辦公室文具採購'], ['6125 差旅費', '出差交通住宿'], ['6133 交際費', '客戶餐敘'],
+            ['6142 郵電費', '網路專線月租'], ['6150 修繕費', '設備維修'], ['6168 廣告費', '線上廣告投放'],
+        ];
+        const USERS = ['James', 'Felix', 'Emma'];
+        // 相關單據上的備註（示意）
+        const SRC_NOTES = [
+            '依合約第 3 期請款，發票已於 12/10 寄達財務。',
+            '出差地點：東京，行程 3 天，住宿依公司差旅標準。',
+            '',
+            '本月網路專線含加購頻寬費用，已取得 IT 主管同意。',
+            '設備保固已過期，維修報價共 2 家，取最低價。',
+            '活動檔期 12/1～12/31，費用由行銷預算支應。',
+        ];
+        const BUS = ['BU1', 'BU2', 'BU4', 'GT', 'RDC', 'HRC', 'ADC'];
+        const DEPTS = ['BU1-OP1', 'BU1-HR', 'BU2-OP', 'BU4', 'RDC', 'NOC', 'HRC', 'FAC'];
+        const TEAMS = ['API', 'YL', 'LY', 'KX', 'SP', 'BST', 'MIS'];
+        // 記帳匯率：1 外幣 = X CNY（同月初匯率管理）
+        const RATE_TO_CNY = { TWD: 0.2257, USD: 7.1200, CNY: 1 };
+        const CURRENCIES = Object.keys(RATE_TO_CNY);
+
+        // 產生示意資料：最新一批 18 張（2026-12-22），另有較早批次
+        const BATCHES = [
+            { id: 'VB-20261222-01', date: '2026-12-22', time: '2026-12-22 10:15', count: 18 },
+            { id: 'VB-20261215-01', date: '2026-12-15', time: '2026-12-15 16:40', count: 9 },
+            { id: 'VB-20261201-01', date: '2026-12-01', time: '2026-12-01 09:05', count: 7 },
+        ];
+        const vouchers = [];
+        let seq = 0;
+        BATCHES.forEach((b, bi) => {
+            for (let i = 0; i < b.count; i++) {
+                seq++;
+                const [subject, summary] = SUBJECTS[seq % SUBJECTS.length];
+                const currency = seq % 5 === 0 ? 'USD' : 'TWD';
+                const amount = currency === 'USD' ? 50 + ((seq * 137) % 1500) : 800 + ((seq * 3571) % 48000);
+                let status = '已拋轉';
+                if (bi === 0 && i === 16) status = '拋轉失敗';
+                if (bi === 1 && i === 4) status = '已作廢';
+                vouchers.push({
+                    no: 'JV-' + b.date.replace(/-/g, '').slice(2) + '-' + String(i + 1).padStart(3, '0'),
+                    date: b.date,
+                    batch: b.id,
+                    src: (seq % 3 === 0 ? 'B-THQ-' : 'C-THQ-') + String(100 + seq).padStart(6, '0'),
+                    region: REGIONS[(seq * 7) % REGIONS.length],
+                    company: COMPANIES[seq % COMPANIES.length],
+                    costAttr: COST_ATTR[seq % COST_ATTR.length],
+                    subject, summary,
+                    bu: BUS[seq % BUS.length],
+                    dept: DEPTS[(seq * 3) % DEPTS.length],
+                    team: TEAMS[(seq * 5) % TEAMS.length],
+                    currency,
+                    amount,
+                    user: USERS[bi % USERS.length],
+                    time: b.time,
+                    status,
+                    // 備註：來源單據各自的備註；C 單另帶出對應 B 單（費用申請）的備註
+                    notes: (() => {
+                        const src = (seq % 3 === 0 ? 'B-THQ-' : 'C-THQ-') + String(100 + seq).padStart(6, '0');
+                        const list = [];
+                        if (src.startsWith('C-')) {
+                            const bNote = SRC_NOTES[(seq + 2) % SRC_NOTES.length];
+                            if (bNote) list.push({ src: 'B-THQ-' + String(100 + seq).padStart(6, '0'), text: bNote });
+                        }
+                        const own = SRC_NOTES[seq % SRC_NOTES.length];
+                        if (own) list.push({ src, text: own });
+                        return list;
+                    })(),
+                    logs: [{ time: b.time, user: USERS[bi % USERS.length], type: '拋轉建立', detail: `由 ${(seq % 3 === 0 ? 'B-THQ-' : 'C-THQ-') + String(100 + seq).padStart(6, '0')} 拋轉產生傳票` }],
+                });
+            }
+        });
+
+        const STATUS_BADGE = {
+            '已拋轉': 'ui-badge-success',
+            '拋轉失敗': 'ui-badge-danger',
+            '已作廢': 'ui-badge-gray',
+        };
+        const fmt = n => n.toLocaleString('en-US');
+        const $ = id => document.getElementById(id);
+
+        function filtered() {
+            const from = $('f-from').value, to = $('f-to').value;
+            const tfrom = $('f-tfrom').value, tto = $('f-tto').value;
+            const region = $('f-region').value, cost = $('f-cost').value;
+            const company = $('f-company').value, status = $('f-status').value;
+            const kw = $('f-keyword').value.trim().toLowerCase();
+            return vouchers.filter(v =>
+                (!from || v.date >= from) && (!to || v.date <= to) &&
+                (!tfrom || v.time.slice(0, 10) >= tfrom) && (!tto || v.time.slice(0, 10) <= tto) &&
+                (!region || v.region === region) && (!cost || v.costAttr === cost) && (!company || v.company === company) && (!status || v.status === status) &&
+                (!kw || [v.no, v.src, v.summary, v.batch].some(s => s.toLowerCase().includes(kw)))
+            );
+        }
+
+        let page = 1, pageSize = 20;
+        // keepPage = true：翻頁時保留頁碼；篩選變動時回到第 1 頁
+        function render(keepPage) {
+            if (!keepPage) page = 1;
+            const all = filtered();
+            const pages = Math.max(1, Math.ceil(all.length / pageSize));
+            page = Math.min(Math.max(1, page), pages);
+            const rows = all.slice((page - 1) * pageSize, page * pageSize);
+            $('count-badge').textContent = all.length + ' 筆';
+            $('no-data').classList.toggle('hidden', all.length > 0);
+            $('pager').classList.toggle('hidden', all.length === 0);
+            const startN = (page - 1) * pageSize + 1, endN = Math.min(page * pageSize, all.length);
+            $('pager-info').textContent = `第 ${startN}–${endN} 筆，共 ${all.length} 筆`;
+            const btn = (label, target, opts = {}) =>
+                `<button class="ui-page-btn ${opts.active ? 'is-active' : ''}" ${opts.disabled ? 'disabled' : ''} onclick="goPage(${target})">${label}</button>`;
+            let html = btn('&laquo;', 1, { disabled: page === 1 }) + btn('&lt;', page - 1, { disabled: page === 1 });
+            for (let i = 1; i <= pages; i++) html += btn(i, i, { active: i === page });
+            html += btn('&gt;', page + 1, { disabled: page === pages }) + btn('&raquo;', pages, { disabled: page === pages });
+            $('pager-btns').innerHTML = html;
+            pageNos = rows.filter(v => v.status !== '拋轉失敗').map(v => v.no);
+            syncSel();
+            $('tbody').innerHTML = rows.map(v => `
+                <tr>
+                    <td class="text-center">${v.status === '拋轉失敗'
+                        ? `<input type="checkbox" disabled title="拋轉失敗的傳票無法下載" class="w-4 h-4 rounded border-gray-300 opacity-40 cursor-not-allowed">`
+                        : `<input type="checkbox" ${selected.has(v.no) ? 'checked' : ''} onchange="toggleSel('${v.no}', this.checked)" class="w-4 h-4 rounded border-gray-300 cursor-pointer">`}</td>
+                    <td><a href="javascript:void(0)" onclick="openDetail('${v.no}')" class="text-primary font-medium hover:underline">${v.no}</a></td>
+                    <td>${v.date}</td>
+                    <td class="text-gray-500">${v.batch}</td>
+                    <td>${v.src}</td>
+                    <td>${v.region}</td>
+                    <td>${v.company}</td>
+                    <td>${v.costAttr}</td>
+                    <td>${v.summary}</td>
+                    <td class="text-right">${v.currency} ${fmt(v.amount)}</td>
+                    <td>${v.user}</td>
+                    <td class="text-center"><span class="ui-badge ${STATUS_BADGE[v.status]}">${v.status}</span></td>
+                    <td class="text-gray-500">${v.time}</td>
+                    <td class="text-center">
+                        ${v.status === '拋轉失敗'
+                            ? `<button onclick="reVoucher('${v.no}')" class="ui-btn ui-btn-primary ui-btn-sm"><i class="fa-solid fa-rotate-right"></i> 重新拋轉</button>`
+                            : `<button onclick="openDetail('${v.no}')" class="ui-btn ui-btn-secondary ui-btn-sm">查看</button>`}
+                    </td>
+                </tr>`).join('');
+        }
+
+        function resetFilters() {
+            ['f-from', 'f-to', 'f-tfrom', 'f-tto', 'f-region', 'f-company', 'f-cost', 'f-status', 'f-keyword'].forEach(id => $(id).value = '');
+            render();
+        }
+
+        function openDetail(no) {
+            const v = vouchers.find(x => x.no === no);
+            if (!v) return;
+            $('d-no').textContent = v.no;
+            const info = [['入帳日期', v.date], ['拋轉批次', v.batch], ['來源單號', v.src], ['區域', v.region], ['公司', v.company],
+                          ['費用歸屬', v.costAttr], ['拋轉人', v.user], ['拋轉時間', v.time]];
+            $('d-info').innerHTML = info.map(([k, val]) =>
+                `<div><div class="text-[11px] font-semibold text-text-muted mb-0.5">${k}</div><div class="text-gray-800">${val}</div></div>`).join('');
+            ensureLines(v);
+            editing = false; draft = null;
+            currentNo = v.no;
+            renderLines();
+            $('d-note').innerHTML = v.notes.length
+                ? v.notes.map(n => `
+                    <div class="flex items-start gap-2 py-1.5">
+                        <span class="ui-badge ${n.src.startsWith('B-') ? 'ui-badge-info' : 'ui-badge-purple'} shrink-0">${n.src}</span>
+                        <span class="pt-0.5">${n.text}</span>
+                    </div>`).join('')
+                : '<div class="py-1.5 text-gray-400">—</div>';
+            $('detail-modal').classList.remove('hidden');
+        }
+        function closeDetail() { editing = false; draft = null; $('detail-modal').classList.add('hidden'); }
+        let currentNo = null;
+        const curV = () => vouchers.find(x => x.no === currentNo);
+        const nowStr = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+        function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.add('hidden'), 2200); }
+
+        // ===== 分錄（可於會計調整時直接編輯）=====
+        let editing = false, draft = null;
+        const r2 = n => Math.round((+n || 0) * 100) / 100;
+        const fmt2 = n => (+n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const ACCOUNTS = Object.fromEntries(SUBJECTS.map(([sub]) => sub.split(' ')).concat([['2171', '應付費用'], ['1113', '銀行存款'], ['2191', '其他應付款']]));
+        const LINE_FIELDS = [['code', '科目代號'], ['name', '會計科目'], ['currency', '支付貨幣'], ['dr', '借方金額'], ['cr', '貸方金額'], ['rate', '記帳匯率'], ['drCny', '借方金額(CNY)'], ['crCny', '貸方金額(CNY)']];
+
+        function ensureLines(v) {
+            if (v.lines) return;
+            const rate = RATE_TO_CNY[v.currency] || 1;
+            const [code, ...nameParts] = v.subject.split(' ');
+            v.lines = [
+                { code, name: nameParts.join(' '), currency: v.currency, dr: v.amount, cr: 0, rate, drCny: r2(v.amount * rate), crCny: 0 },
+                { code: '2171', name: '應付費用', currency: v.currency, dr: 0, cr: v.amount, rate, drCny: 0, crCny: r2(v.amount * rate) },
+            ];
+        }
+
+        function renderLines() {
+            const v = curV(); if (!v) return;
+            const lines = editing ? draft : v.lines;
+            const inp = (i, f, val, cls, type = 'number', step = '0.01') =>
+                `<input id="e-${i}-${f}" type="${type}" ${type === 'number' ? `step="${step}" min="0"` : ''} value="${val}" oninput="editCell(${i}, '${f}', this.value)" class="ui-input py-1 px-2 text-[13px] ${cls}">`;
+            const num = (n, dec = 2) => n ? (dec === 4 ? (+n).toFixed(4) : fmt2(n)) : '';
+            $('d-lines').innerHTML = lines.map((l, i) => editing ? `
+                <tr class="bg-amber-50/40">
+                    <td>${v.bu}</td><td>${v.dept}</td><td>${v.team}</td>
+                    <td>${inp(i, 'code', l.code, 'w-20', 'text').replace('<input ', '<input list="acct-list" ')}</td>
+                    <td>${inp(i, 'name', l.name, 'w-28', 'text')}</td>
+                    <td>${v.summary}</td>
+                    <td><select id="e-${i}-currency" onchange="editCell(${i}, 'currency', this.value)" class="ui-select py-1 px-2 text-[13px] w-20">${CURRENCIES.map(c => `<option ${c === l.currency ? 'selected' : ''}>${c}</option>`).join('')}</select></td>
+                    <td>${inp(i, 'dr', l.dr || '', 'w-28 text-right')}</td>
+                    <td>${inp(i, 'cr', l.cr || '', 'w-28 text-right')}</td>
+                    <td>${inp(i, 'rate', (+l.rate).toFixed(4), 'w-24 text-right', 'number', '0.0001')}</td>
+                    <td>${inp(i, 'drCny', l.drCny || '', 'w-28 text-right')}</td>
+                    <td>${inp(i, 'crCny', l.crCny || '', 'w-28 text-right')}</td>
+                </tr>` : `
+                <tr>
+                    <td>${v.bu}</td><td>${v.dept}</td><td>${v.team}</td>
+                    <td>${l.code}</td><td>${l.name}</td><td>${v.summary}</td><td>${l.currency}</td>
+                    <td class="text-right">${num(l.dr)}</td>
+                    <td class="text-right">${num(l.cr)}</td>
+                    <td class="text-right">${(+l.rate).toFixed(4)}</td>
+                    <td class="text-right">${num(l.drCny)}</td>
+                    <td class="text-right">${num(l.crCny)}</td>
+                </tr>`).join('') + `
+                <tr class="font-bold bg-gray-50">
+                    <td colspan="7" class="text-right">合計</td>
+                    <td id="t-dr" class="text-right"></td>
+                    <td id="t-cr" class="text-right"></td>
+                    <td></td>
+                    <td id="t-drc" class="text-right"></td>
+                    <td id="t-crc" class="text-right"></td>
+                </tr>`;
+            $('d-edit-tip').classList.toggle('hidden', !editing);
+            $('d-foot-view').classList.toggle('hidden', editing);
+            $('d-foot-edit').classList.toggle('hidden', !editing);
+            updateTotals();
+        }
+
+        // 合計與借貸平衡檢查；回傳是否平衡
+        function updateTotals() {
+            const lines = editing ? draft : (curV() || {}).lines || [];
+            const sum = f => r2(lines.reduce((a, l) => a + (+l[f] || 0), 0));
+            const t = { dr: sum('dr'), cr: sum('cr'), drCny: sum('drCny'), crCny: sum('crCny') };
+            $('t-dr').textContent = fmt2(t.dr); $('t-cr').textContent = fmt2(t.cr);
+            $('t-drc').textContent = fmt2(t.drCny); $('t-crc').textContent = fmt2(t.crCny);
+            const msgs = [];
+            if (Math.abs(t.dr - t.cr) > 0.001) msgs.push(`原幣借貸不平衡（差額 ${fmt2(Math.abs(t.dr - t.cr))}）`);
+            if (Math.abs(t.drCny - t.crCny) > 0.001) msgs.push(`CNY 借貸不平衡（差額 ${fmt2(Math.abs(t.drCny - t.crCny))}）`);
+            const bal = $('d-balance');
+            bal.classList.toggle('hidden', !editing || !msgs.length);
+            bal.querySelector('span').textContent = msgs.join('；');
+            ['t-dr', 't-cr'].forEach(id => $(id).classList.toggle('text-red-500', editing && Math.abs(t.dr - t.cr) > 0.001));
+            ['t-drc', 't-crc'].forEach(id => $(id).classList.toggle('text-red-500', editing && Math.abs(t.drCny - t.crCny) > 0.001));
+            return !msgs.length;
+        }
+
+        $('acct-list').innerHTML = Object.entries(ACCOUNTS).map(([c, n]) => `<option value="${c}">${c} ${n}</option>`).join('');
+
+        function startAdjust() {
+            const v = curV(); if (!v) return;
+            editing = true;
+            draft = v.lines.map(l => ({ ...l }));
+            $('adj-reason').value = '';
+            $('adj-err').classList.add('hidden');
+            renderLines();
+        }
+        function cancelAdjust() { editing = false; draft = null; renderLines(); }
+
+        // 單格編輯：只更新受影響的欄位，避免整表重繪造成游標跳走
+        function editCell(i, f, val) {
+            const l = draft[i];
+            const setVal = (field, v) => { const el = $(`e-${i}-${field}`); if (el) el.value = v; };
+            const recalc = () => {
+                l.drCny = r2(l.dr * l.rate); l.crCny = r2(l.cr * l.rate);
+                setVal('drCny', l.drCny || ''); setVal('crCny', l.crCny || '');
+            };
+            if (f === 'code') {
+                l.code = val.trim();
+                if (ACCOUNTS[l.code]) { l.name = ACCOUNTS[l.code]; setVal('name', l.name); }
+            } else if (f === 'name') {
+                l.name = val;
+            } else if (f === 'currency') {
+                l.currency = val;
+                l.rate = RATE_TO_CNY[val] || l.rate;
+                setVal('rate', (+l.rate).toFixed(4));
+                recalc();
+            } else if (f === 'dr' || f === 'cr' || f === 'rate') {
+                l[f] = parseFloat(val) || 0;
+                recalc();
+            } else {
+                l[f] = parseFloat(val) || 0;
+            }
+            updateTotals();
+        }
+
+        function saveAdjust() {
+            const v = curV(); if (!v || !editing) return;
+            const reason = $('adj-reason').value.trim();
+            $('adj-err').classList.toggle('hidden', !!reason);
+            if (!reason) { $('adj-reason').focus(); return; }
+            if (!updateTotals()) { toast('借貸不平衡，請修正後再儲存'); return; }
+            const show = (f, x) => f === 'rate' ? (+x).toFixed(4) : (['dr', 'cr', 'drCny', 'crCny'].includes(f) ? fmt2(x) : (x || '—'));
+            const changes = [];
+            draft.forEach((l, i) => {
+                const o = v.lines[i];
+                LINE_FIELDS.forEach(([f, label]) => {
+                    const same = typeof l[f] === 'number' ? Math.abs(l[f] - o[f]) < 0.00001 : l[f] === o[f];
+                    if (!same) changes.push(`第 ${i + 1} 列 ${label}：${show(f, o[f])} → ${show(f, l[f])}`);
+                });
+            });
+            if (!changes.length) { toast('內容未變更'); return; }
+            v.lines = draft.map(l => ({ ...l }));
+            v.amount = r2(v.lines.reduce((a, l) => a + (+l.dr || 0), 0));
+            v.currency = v.lines[0].currency;
+            v.logs.push({ time: nowStr(), user: 'James', type: '會計調整', detail: changes.join('\n') + '\n原因：' + reason });
+            editing = false; draft = null;
+            renderLines();
+            render(true);
+            toast('會計調整已儲存');
+        }
+
+        // 異動紀錄
+        function openLog() {
+            const v = curV(); if (!v) return;
+            $('log-no').textContent = v.no;
+            $('log-tbody').innerHTML = v.logs.slice().reverse().map(l => `
+                <tr>
+                    <td class="text-gray-500 align-top">${l.time}</td>
+                    <td class="align-top">${l.user}</td>
+                    <td class="align-top"><span class="ui-badge ${l.type === '會計調整' ? 'ui-badge-warning' : l.type === '重新拋轉' ? 'ui-badge-success' : 'ui-badge-info'}">${l.type}</span></td>
+                    <td class="align-top"><div class="whitespace-pre-line">${l.detail}</div></td>
+                </tr>`).join('');
+            $('log-modal').classList.remove('hidden');
+        }
+        function closeLog() { $('log-modal').classList.add('hidden'); }
+
+        document.addEventListener('keydown', e => {
+            if (e.key !== 'Escape') return;
+            if (!$('re-modal').classList.contains('hidden')) closeRe();
+            else if (!$('log-modal').classList.contains('hidden')) closeLog();
+            else if (editing) cancelAdjust();
+            else closeDetail();
+        });
+
+        function goPage(n) { page = n; render(true); }
+
+        // 勾選（跨頁保留）
+        const selected = new Set();
+        let pageNos = [];
+        function syncSel() {
+            $('sel-count').textContent = selected.size;
+            $('sel-clear').classList.toggle('hidden', selected.size === 0);
+            const on = pageNos.filter(n => selected.has(n)).length;
+            $('sel-all').checked = pageNos.length > 0 && on === pageNos.length;
+            $('sel-all').indeterminate = on > 0 && on < pageNos.length;
+        }
+        function toggleSel(no, on) { on ? selected.add(no) : selected.delete(no); syncSel(); }
+        function toggleSelAll(on) { pageNos.forEach(n => on ? selected.add(n) : selected.delete(n)); render(true); }
+        function clearSel() { selected.clear(); render(true); }
+
+        // 下載 PDF（示意）
+        function batchDownload() {
+            if (!selected.size) { toast('請先勾選要下載的傳票'); return; }
+            toast(`已開始下載 ${selected.size} 張傳票 PDF（示意）`);
+        }
+        function downloadPdf() {
+            const v = curV(); if (!v) return;
+            toast(`已下載 ${v.no}.pdf（示意）`);
+        }
+
+        // 拋轉失敗的傳票：重新拋轉（示意：直接成功）
+        let reNo = null;
+        function reVoucher(no) {
+            const v = vouchers.find(x => x.no === no);
+            if (!v) return;
+            reNo = no;
+            $('re-no').textContent = v.no;
+            $('re-src').textContent = v.src;
+            $('re-modal').classList.remove('hidden');
+        }
+        function closeRe() { $('re-modal').classList.add('hidden'); reNo = null; }
+        function confirmRe() {
+            const v = vouchers.find(x => x.no === reNo);
+            closeRe();
+            if (!v) return;
+            v.status = '已拋轉';
+            v.time = nowStr();
+            v.logs.push({ time: v.time, user: 'James', type: '重新拋轉', detail: `重新拋轉成功（來源單號 ${v.src}）` });
+            render(true);
+            toast(`${v.no} 重新拋轉成功`);
+        }
+
+        // 費用歸屬下拉選項
+        $('f-cost').insertAdjacentHTML('beforeend', COST_ATTR.map(c => `<option>${c}</option>`).join(''));
+
+        render();
+    </script>
+</body>
+</html>

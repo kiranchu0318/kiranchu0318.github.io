@@ -36,6 +36,37 @@
             <!-- ===== 合同總覽 ===== -->
             <div id="panel-mgmt" class="flex flex-col space-y-4">
 
+                <!-- 篩選列 -->
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="ui-search w-full sm:w-72">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="m-search" oninput="renderMgmt()" placeholder="搜尋合同編號、名稱、供應商" class="ui-input ui-search-input">
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-semibold text-text-muted whitespace-nowrap">生效時間區間</span>
+                        <input type="date" id="m-from" onchange="renderMgmt()" class="ui-input w-36" title="起">
+                        <span class="text-xs text-gray-400">~</span>
+                        <input type="date" id="m-to" onchange="renderMgmt()" class="ui-input w-36" title="訖">
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-semibold text-text-muted whitespace-nowrap">區域</span>
+                        <div class="w-28"><select id="m-region" onchange="renderMgmt()" class="ui-select"><option value="">全部</option><option>T1</option><option>TGW</option><option>ME</option><option>J</option><option>MH</option><option>D</option><option>U</option><option>T</option><option>其他</option></select></div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-semibold text-text-muted whitespace-nowrap">合同狀態</span>
+                        <div class="w-32"><select id="m-status" onchange="renderMgmt()" class="ui-select"><option value="">全部</option><option>生效中</option><option>即將到期</option><option>已過期</option><option>已封存</option><option>已作廢</option></select></div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-semibold text-text-muted whitespace-nowrap">繳付周期</span>
+                        <div class="w-32"><select id="m-cycle" onchange="renderMgmt()" class="ui-select"><option value="">全部</option><option>分期</option><option>一次性</option></select></div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-semibold text-text-muted whitespace-nowrap">到期時間</span>
+                        <div class="w-36"><select id="m-due" onchange="renderMgmt()" class="ui-select"><option value="">全部</option><option value="30">30 天內到期</option><option value="90">90 天內到期</option><option value="120">120 天內到期</option><option value="expired">已過期</option><option value="none">無到期日</option></select></div>
+                    </div>
+                    <button onclick="exportOverview()" class="ui-btn ui-btn-secondary ui-btn-sm ml-auto"><i class="fa-solid fa-download"></i> 匯出</button>
+                </div>
+
                 <!-- 統計卡 -->
                 <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
                     <div class="bg-white border border-gray-200 rounded-xl shadow-card p-4">
@@ -55,8 +86,10 @@
                     <div class="bg-white border border-gray-200 rounded-xl shadow-card p-4">
                         <div class="min-w-0">
                             <div class="text-sm font-medium text-gray-900">即將到期</div>
-                            <div id="st-soon" class="text-2xl font-bold text-amber-500 leading-tight">0</div>
-                            <div class="text-[11px] text-text-light mt-0.5">30 天內到期</div>
+                            <div class="mt-2 space-y-1 text-[13px] text-gray-600">
+                                <div>30 天內到期 <b id="st-soon" class="text-amber-500 text-base">0</b> 筆</div>
+                                <div>120 天內到期 <b id="st-soon120" class="text-amber-500 text-base">0</b> 筆</div>
+                            </div>
                         </div>
                     </div>
                     <div class="bg-white border border-gray-200 rounded-xl shadow-card p-4">
@@ -84,37 +117,6 @@
 未付款 0</div>
                         </div>
                     </div>
-                </div>
-
-                <!-- 篩選列 -->
-                <div class="flex flex-wrap items-center gap-3">
-                    <div class="ui-search w-full sm:w-72">
-                        <i class="fa-solid fa-magnifying-glass"></i>
-                        <input type="text" id="m-search" oninput="renderMgmt()" placeholder="搜尋合同編號、名稱、供應商" class="ui-input ui-search-input">
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <span class="text-xs font-semibold text-text-muted whitespace-nowrap">生效時間區間</span>
-                        <input type="date" id="m-from" onchange="renderMgmt()" class="ui-input w-36" title="起">
-                        <span class="text-xs text-gray-400">~</span>
-                        <input type="date" id="m-to" onchange="renderMgmt()" class="ui-input w-36" title="訖">
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <span class="text-xs font-semibold text-text-muted whitespace-nowrap">區域</span>
-                        <div class="w-28"><select id="m-region" onchange="renderMgmt()" class="ui-select"><option value="">全部</option><option>T1</option><option>TGW</option><option>ME</option><option>J</option><option>MH</option><option>D</option><option>U</option><option>T</option><option>其他</option></select></div>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <span class="text-xs font-semibold text-text-muted whitespace-nowrap">合同狀態</span>
-                        <div class="w-32"><select id="m-status" onchange="renderMgmt()" class="ui-select"><option value="">全部</option><option>生效中</option><option>即將到期</option><option>已過期</option><option>已續約</option><option>已封存</option></select></div>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <span class="text-xs font-semibold text-text-muted whitespace-nowrap">繳付周期</span>
-                        <div class="w-32"><select id="m-cycle" onchange="renderMgmt()" class="ui-select"><option value="">全部</option><option>分期</option><option>一次性</option></select></div>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <span class="text-xs font-semibold text-text-muted whitespace-nowrap">到期時間</span>
-                        <div class="w-36"><select id="m-due" onchange="renderMgmt()" class="ui-select"><option value="">全部</option><option value="30">30 天內到期</option><option value="90">90 天內到期</option><option value="expired">已過期</option><option value="none">無到期日</option></select></div>
-                    </div>
-                    <button onclick="exportOverview()" class="ui-btn ui-btn-secondary ui-btn-sm ml-auto"><i class="fa-solid fa-download"></i> 匯出</button>
                 </div>
 
                 <!-- 清單 -->
@@ -169,6 +171,7 @@
         <div class="my-1 border-t border-gray-100"></div>
         <button type="button" onclick="opMenuAction('download')" class="w-full flex items-center gap-2.5 px-3.5 py-2 text-left text-gray-700 hover:bg-primary-light hover:text-primary"><i class="fa-solid fa-download w-4 text-center text-gray-400"></i>下載合同檔案</button>
         <button type="button" onclick="opMenuAction('archive')" class="w-full flex items-center gap-2.5 px-3.5 py-2 text-left text-gray-700 hover:bg-primary-light hover:text-primary"><i class="fa-solid fa-box-archive w-4 text-center text-gray-400"></i>封存合同</button>
+        <button type="button" onclick="opMenuAction('void')" class="w-full flex items-center gap-2.5 px-3.5 py-2 text-left text-red-600 hover:bg-red-50"><i class="fa-solid fa-ban w-4 text-center text-red-400"></i>作廢合同</button>
     </div>
 
     <!-- 封存合同 確認彈窗 -->
@@ -188,6 +191,65 @@
             <div class="flex justify-end gap-2.5 px-6 py-4 bg-gray-50 border-t border-gray-100">
                 <button onclick="closeArchive()" class="ui-btn ui-btn-secondary">取消</button>
                 <button onclick="confirmArchive()" class="ui-btn ui-btn-primary">確認封存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 查看合同 › 合同文件檢視 -->
+    <div id="docViewer" class="fixed inset-0 bg-black/50 z-50 flex justify-center items-center hidden p-4" onclick="if(event.target===this)closeDocViewer()">
+        <div class="bg-white rounded-2xl shadow-modal w-full max-w-4xl h-[90vh] flex flex-col overflow-hidden">
+            <div class="flex items-center justify-between gap-3 px-6 py-4 border-b border-gray-100 shrink-0">
+                <div class="min-w-0 flex items-center gap-3">
+                    <span class="shrink-0 w-9 h-9 rounded-lg bg-red-50 text-red-500 flex items-center justify-center"><i class="fa-solid fa-file-pdf"></i></span>
+                    <div class="min-w-0">
+                        <h3 id="dv-file" class="text-base font-bold text-gray-900 truncate"></h3>
+                        <p id="dv-meta" class="text-xs text-text-muted mt-0.5"></p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <div class="flex items-center border border-gray-200 rounded-lg overflow-hidden text-gray-600">
+                        <button onclick="dvZoom(-0.1)" class="w-8 h-8 hover:bg-gray-50" title="縮小"><i class="fa-solid fa-minus text-xs"></i></button>
+                        <span id="dv-zoom" class="w-12 text-center text-xs tabular-nums">100%</span>
+                        <button onclick="dvZoom(0.1)" class="w-8 h-8 hover:bg-gray-50" title="放大"><i class="fa-solid fa-plus text-xs"></i></button>
+                    </div>
+                    <button onclick="downloadContract(dvIc)" class="ui-btn ui-btn-secondary ui-btn-sm"><i class="fa-solid fa-download"></i> 下載</button>
+                    <button onclick="closeDocViewer()" class="text-gray-400 hover:text-gray-600 w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            </div>
+            <div class="flex-1 overflow-auto bg-gray-100 p-6">
+                <div id="dv-pages" class="mx-auto space-y-6 origin-top transition-transform" style="width:640px"></div>
+                <div id="dv-empty" class="hidden h-full flex flex-col items-center justify-center text-center gap-3">
+                    <div class="inline-flex p-4 bg-white text-gray-400 rounded-full"><i class="fa-solid fa-file-circle-xmark text-3xl"></i></div>
+                    <p class="text-sm text-text-muted font-medium">此合同尚未上傳合同文件</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 作廢合同 確認彈窗 -->
+    <div id="voidModal" class="fixed inset-0 bg-black/40 z-50 flex justify-center items-center hidden p-4" onclick="if(event.target===this)closeVoid()">
+        <div class="bg-white rounded-2xl shadow-modal w-full max-w-md overflow-hidden">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+                <h3 class="text-base font-bold text-gray-900">作廢合同 <span id="void-ic" class="text-primary font-mono text-sm ml-1"></span></h3>
+                <button onclick="closeVoid()" class="text-gray-400 hover:text-gray-600 w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="px-6 py-5 space-y-4">
+                <div class="flex gap-3">
+                    <span class="shrink-0 w-9 h-9 rounded-full bg-red-50 text-red-500 flex items-center justify-center"><i class="fa-solid fa-ban"></i></span>
+                    <div class="text-sm text-gray-700 leading-relaxed">
+                        確定要作廢「<span id="void-name" class="font-semibold"></span>」嗎？<br>
+                        <span class="text-xs text-text-muted">作廢後合同狀態將改為「已作廢」，此合同視為無效。</span>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">作廢原因 <span class="text-red-500">*</span></label>
+                    <textarea id="void-reason" rows="3" placeholder="請輸入作廢原因" class="ui-input w-full"></textarea>
+                    <p id="void-err" class="hidden text-xs text-red-500 mt-1">請輸入作廢原因</p>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2.5 px-6 py-4 bg-gray-50 border-t border-gray-100">
+                <button onclick="closeVoid()" class="ui-btn ui-btn-secondary">取消</button>
+                <button onclick="confirmVoid()" class="ui-btn ui-btn-danger">確認作廢</button>
             </div>
         </div>
     </div>
@@ -298,7 +360,7 @@
             { ic: 'D-IC-Kevin W-260915-01', srcIc: 'IC-THQ-000002', region: 'D', docName: '倉儲物流服務合約', vendor: '迅捷物流',
               total: 1800000, paid: 900000, paidTerms: 6, totalTerms: 12, cycle: '分期',
               start: '2026-06-01', end: '2027-05-31', remind: '到期前 3 個月', remindAlert: false,
-              status: '已續約', renewDate: '2027-03-01', renewAlert: false, nextPay: '2026-12-01' },
+              status: '已作廢', renewDate: '2027-03-01', renewAlert: false, nextPay: '2026-12-01' },
             { ic: 'U-IC-Amy C-261003-01', srcIc: 'IC-THQ-000003', region: 'U', docName: '海外行銷顧問合約', vendor: 'Brightway Consulting',
               total: 25000, paid: 25000, paidTerms: 1, totalTerms: 1, cycle: '一次性',
               start: '2026-10-05', end: '2026-11-20', remind: '到期前 30 天', remindAlert: true,
@@ -322,7 +384,7 @@
         const periodText = (c) => c.start ? `${c.start} ~ ${c.end || '長期'}` : '';
         const ovStatusBadge = (st) => {
             const map = { '生效中': 'bg-emerald-50 text-emerald-600', '即將到期': 'bg-amber-50 text-amber-600',
-                          '已過期': 'bg-rose-50 text-rose-600', '已續約': 'bg-sky-50 text-sky-600', '已封存': 'bg-gray-100 text-gray-500' };
+                          '已過期': 'bg-rose-50 text-rose-600', '已封存': 'bg-gray-100 text-gray-500', '已作廢': 'bg-red-50 text-red-500' };
             return `<span class="inline-block px-2.5 py-1 rounded-md text-xs font-semibold ${map[st] || 'bg-gray-100 text-gray-600'}">${esc(st)}</span>`;
         };
         // 距到期日天數；無迄日或長期回傳 null
@@ -359,6 +421,7 @@
                     if (due === 'expired' && !(d !== null && d < 0)) return false;
                     if (due === '30' && !(d !== null && d >= 0 && d <= 30)) return false;
                     if (due === '90' && !(d !== null && d >= 0 && d <= 90)) return false;
+                    if (due === '120' && !(d !== null && d >= 0 && d <= 120)) return false;
                 }
                 return true;
             });
@@ -394,12 +457,14 @@
             const empty = list.length === 0;
             document.getElementById('m-no-data').classList.toggle('hidden', !empty);
             document.getElementById('m-tbody').parentElement.parentElement.classList.toggle('hidden', empty);
+            lastFiltered = list;
             renderOverviewStats();
         }
 
-        // 統計卡：以全部合同計算，不受篩選影響
+        // 統計卡：依目前篩選結果計算
+        let lastFiltered = null;
         function renderOverviewStats() {
-            const all = overviewDb;
+            const all = lastFiltered || overviewDb;
             const total = all.length;
             const active = all.filter(c => c.status === '生效中').length;
             // 不同幣別合同以示意匯率換算為 TWD 後加總
@@ -410,7 +475,8 @@
             set('st-total', total);
             set('st-active', active);
             set('st-active-sub', '占比 ' + (total ? Math.round(active / total * 100) : 0) + '%');
-            set('st-soon', all.filter(c => c.status === '即將到期').length);
+            set('st-soon', all.filter(c => { const d = daysToEnd(c); return d !== null && d >= 0 && d <= 30; }).length);
+            set('st-soon120', all.filter(c => { const d = daysToEnd(c); return d !== null && d >= 0 && d <= 120; }).length);
             set('st-expired', all.filter(c => c.status === '已過期').length);
             set('st-archived', all.filter(c => c.status === '已封存').length);
             set('st-amount', cur + ' ' + money(sum));
@@ -465,12 +531,13 @@
         function opMenuAction(act) {
             const ic = opMenuIc;
             closeOpMenu();
-            if (act === 'view') openContractForm(ic);
+            if (act === 'view') openDocViewer(ic);
             else if (act === 'terms') openTerms(ic);
             else if (act === 'remind') openOvRemind(ic);
             else if (act === 'period') openOvPeriod(ic);
             else if (act === 'download') downloadContract(ic);
             else if (act === 'archive') openArchive(ic);
+            else if (act === 'void') openVoid(ic);
         }
         // 修改提醒時間（合同總覽資料：remind 為「到期前 3、6 個月」字串）
         function openOvRemind(ic) {
@@ -555,10 +622,86 @@
             renderMgmt();
             showToast('success', '已封存合同「' + archiveIc + '」');
         }
+        // 作廢合同：需填寫作廢原因，確認後狀態改為「已作廢」
+        let voidIc = null;
+        function openVoid(ic) {
+            const o = findOv(ic); if (!o) return;
+            if (o.status === '已作廢') { showToast('error', '「' + ic + '」已是作廢狀態'); return; }
+            voidIc = ic;
+            document.getElementById('void-ic').textContent = ic;
+            document.getElementById('void-name').textContent = o.docName || ic;
+            document.getElementById('void-reason').value = '';
+            document.getElementById('void-err').classList.add('hidden');
+            document.getElementById('voidModal').classList.remove('hidden');
+        }
+        function closeVoid() { document.getElementById('voidModal').classList.add('hidden'); }
+        function confirmVoid() {
+            const o = findOv(voidIc); if (!o) return;
+            const reason = document.getElementById('void-reason').value.trim();
+            document.getElementById('void-err').classList.toggle('hidden', !!reason);
+            if (!reason) { document.getElementById('void-reason').focus(); return; }
+            o.status = '已作廢';
+            o.voidReason = reason;
+            closeVoid();
+            renderMgmt();
+            showToast('success', '已作廢合同「' + voidIc + '」');
+        }
         // 下載合同檔案（示意：檔名為「合同編號_合同文件名稱.pdf」）
         function downloadContract(ic) {
             const o = findOv(ic); if (!o) return;
             showToast('success', '開始下載：' + ic + '_' + (o.docName || '合同') + '.pdf');
+        }
+        // 查看合同：以文件檢視器顯示合同文件內容（示意：依合同資料產生 PDF 頁面）
+        let dvIc = null, dvScale = 1;
+        function openDocViewer(ic) {
+            const o = findOv(ic); if (!o) return;
+            dvIc = ic; dvScale = 1; dvZoom(0);
+            const hasDoc = !!o.docName;
+            document.getElementById('dv-file').textContent = hasDoc ? (ic + '_' + o.docName + '.pdf') : ic;
+            document.getElementById('dv-meta').textContent = hasDoc ? ('合同編號 ' + ic + '　·　共 2 頁') : '尚無合同文件';
+            document.getElementById('dv-pages').classList.toggle('hidden', !hasDoc);
+            document.getElementById('dv-empty').classList.toggle('hidden', hasDoc);
+            if (hasDoc) document.getElementById('dv-pages').innerHTML = contractPages(o);
+            document.getElementById('docViewer').classList.remove('hidden');
+        }
+        function closeDocViewer() { document.getElementById('docViewer').classList.add('hidden'); }
+        function dvZoom(d) {
+            dvScale = Math.min(2, Math.max(0.5, Math.round((dvScale + d) * 10) / 10));
+            document.getElementById('dv-pages').style.transform = 'scale(' + dvScale + ')';
+            document.getElementById('dv-zoom').textContent = Math.round(dvScale * 100) + '%';
+        }
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDocViewer(); });
+        function contractPages(o) {
+            const page = (n, body) => `
+                <div class="bg-white shadow-md rounded-sm px-14 py-12 text-[13px] leading-7 text-gray-800 min-h-[860px] relative">
+                    ${body}
+                    <div class="absolute bottom-6 left-0 right-0 text-center text-[11px] text-gray-400">第 ${n} 頁，共 2 頁</div>
+                </div>`;
+            const period = o.start ? (o.start + ' 起至 ' + (o.end === '長期' || !o.end ? '雙方另行書面終止為止' : o.end + ' 止')) : '雙方簽署之日起生效';
+            const pay = o.cycle === '一次性'
+                ? '甲方應於本合同生效後 30 日內一次付清全部款項。'
+                : `本合同款項分 ${o.totalTerms} 期支付，甲方應於每期服務驗收完成後 30 日內支付當期款項。`;
+            const sec = (t, c) => `<h4 class="font-bold text-gray-900 mt-5 mb-1">${t}</h4><p class="text-justify">${c}</p>`;
+            return page(1, `
+                    <h2 class="text-center text-xl font-bold tracking-widest mb-1">${esc(o.docName)}</h2>
+                    <p class="text-center text-xs text-gray-500 mb-8">合同編號：${esc(o.ic)}</p>
+                    <p>甲方：本公司（以下簡稱「甲方」）</p>
+                    <p class="mb-4">乙方：${esc(o.vendor || '—')}（以下簡稱「乙方」）</p>
+                    <p class="text-justify">甲乙雙方本於誠信原則，經協商一致，就「${esc(o.docName)}」相關事宜訂立本合同，以資共同遵守。</p>
+                    ${sec('第一條　合同標的', '乙方同意依本合同及附件所載之規格、範圍與品質要求，向甲方提供相關服務，並應確保服務內容符合相關法令規定。')}
+                    ${sec('第二條　合同期間', '本合同期間自 ' + period + '。')}
+                    ${sec('第三條　合同金額', '本合同總金額為 ' + esc(o.currency) + ' ' + money(o.total) + ' 元整（含稅）。')}
+                    ${sec('第四條　付款方式', pay)}
+                    ${sec('第五條　保密義務', '雙方對於因本合同而知悉之他方營業秘密及一切資料，均負保密義務，未經他方書面同意不得洩漏予第三人；本條於合同終止後仍繼續有效。')}`)
+                + page(2, `
+                    ${sec('第六條　違約責任', '任一方違反本合同約定，經他方書面通知限期改善而未改善者，他方得終止本合同，並請求損害賠償。')}
+                    ${sec('第七條　合同變更與終止', '本合同之變更應經雙方書面同意。任一方欲提前終止本合同者，應於 30 日前以書面通知他方。')}
+                    ${sec('第八條　爭議處理', '因本合同所生之爭議，雙方應先友好協商；協商不成時，以甲方所在地之地方法院為第一審管轄法院。')}
+                    ${sec('第九條　其他', '本合同一式兩份，雙方各執一份為憑，自雙方簽署之日起生效。')}
+                    <div class="grid grid-cols-2 gap-10 mt-14">
+                        <div class="space-y-2"><p class="font-bold">甲方（簽章）</p><div class="h-20 border-b border-gray-300"></div><p class="text-xs text-gray-500">日期：${esc(o.start || '')}</p></div>
+                        <div class="space-y-2"><p class="font-bold">乙方：${esc(o.vendor || '—')}（簽章）</p><div class="h-20 border-b border-gray-300"></div><p class="text-xs text-gray-500">日期：${esc(o.start || '')}</p></div>
+                    </div>`);
         }
         function closeTerms() { document.getElementById('termsModal').classList.add('hidden'); }
 
