@@ -2171,7 +2171,7 @@
                         </div>
                         <div class="px-4 pb-4 grid grid-cols-5 gap-x-5 gap-y-5">
                             <div><label class="block mb-1.5 text-[13px] text-gray-700">是否為遊戲供應商帳單</label><select class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none focus:border-blue-500"><option value="">否</option><option value="1">是</option></select></div>
-                            <div><label class="block mb-1.5 text-[13px] text-gray-700">是否用印</label><select class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none focus:border-blue-500"><option>是</option><option>否</option></select></div>
+                            <div><label class="block mb-1.5 text-[13px] text-gray-700">是否用印</label><select id="ic-need-seal" onchange="icToggleSeal()" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none focus:border-blue-500"><option value="1">是</option><option value="">否</option></select></div>
                         </div>
                     </div>
 
@@ -2186,8 +2186,43 @@
                             <div><label class="block mb-1.5 text-[13px] text-gray-700">關聯PU單</label><select id="ic-has-relpu" onchange="icToggleRelPU()" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none focus:border-blue-500"><option value="">否</option><option value="1">是</option></select></div>
                             <div id="ic-relpu-wrap" class="hidden"><label class="block mb-1.5 text-[13px] text-gray-700">PU單號 <span class="text-red-500">*</span></label><input type="text" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none focus:border-blue-500" placeholder="請輸入PU單號"></div>
                             <div class="col-span-2 col-start-1"><label class="block mb-1.5 text-[13px] text-gray-700">對方簽字人郵箱地址</label><input type="email" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none focus:border-blue-500" placeholder="example@company.com"></div>
+                            <div><label class="block mb-1.5 text-[13px] text-gray-700">生效起日</label><div class="border border-gray-300 rounded px-3 py-1.5 bg-white flex items-center"><i data-lucide="calendar" class="w-4 h-4 text-gray-400"></i><input type="date" onclick="this.showPicker && this.showPicker()" class="w-full ml-2 text-[13px] outline-none bg-transparent cursor-pointer"></div></div>
+                            <div><label class="block mb-1.5 text-[13px] text-gray-700">生效迄日 <span class="font-normal text-gray-400 ml-1">（不填＝長期）</span></label><div class="border border-gray-300 rounded px-3 py-1.5 bg-white flex items-center"><i data-lucide="calendar" class="w-4 h-4 text-gray-400"></i><input type="date" onclick="this.showPicker && this.showPicker()" class="w-full ml-2 text-[13px] outline-none bg-transparent cursor-pointer"></div></div>
                         </div>
                     </div>
+
+                    <!-- 用印資訊（是否用印＝是 才顯示；可多筆，同 用印流程 ST）-->
+                    <div id="ic-seal-list" data-seal-list class="space-y-5 mb-5">
+                    <div class="st-seal-card bg-white border border-gray-300 rounded-md shadow-sm">
+                        <div class="px-4 py-2.5 border-b border-gray-200 flex justify-between items-center gap-2">
+                            <h3 class="text-[#2b3b84] font-bold text-[15px]">用印資訊 <span class="js-seal-seq ml-1 text-[12px] font-semibold text-blue-600 bg-blue-50 border border-blue-100 rounded px-1.5 py-0.5">1</span></h3>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <button type="button" onclick="removeSealInfo(this)" class="js-seal-remove hidden text-[12px] text-gray-500 border border-gray-200 rounded px-2.5 py-1 hover:text-red-500 hover:border-red-200 hover:bg-red-50 flex items-center gap-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i>移除</button>
+                                <button type="button" onclick="addSealInfo(this)" class="text-[12px] text-blue-600 border border-blue-200 rounded px-2.5 py-1 hover:bg-blue-50 flex items-center gap-1"><i data-lucide="plus" class="w-3.5 h-3.5"></i>新增用印資訊</button>
+                            </div>
+                        </div>
+                        <div class="px-4 pt-4 pb-4 grid grid-cols-5 gap-x-5 gap-y-5">
+                            <div><label class="block mb-1.5 text-[13px] text-gray-700">文件類型 <span class="text-red-500">*</span></label><select class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none focus:border-blue-500"><option value="" disabled selected>請選擇</option><option>合同</option><option>授權書</option><option>銀行文件</option><option>政府文件</option><option>人事文件</option><option>採購文件</option><option>財務文件</option><option>客戶文件</option><option>其他</option></select></div>
+                            <div><label class="block mb-1.5 text-[13px] text-gray-700">預計用印日期 <span class="text-red-500">*</span></label><div class="border border-gray-300 rounded px-3 py-1.5 bg-white flex items-center"><i data-lucide="calendar" class="w-4 h-4 text-gray-400"></i><input type="date" onclick="this.showPicker && this.showPicker()" class="w-full ml-2 text-[13px] outline-none bg-transparent cursor-pointer"></div></div>
+                            <div><label class="block mb-1.5 text-[13px] text-gray-700">文件名稱 <span class="text-red-500">*</span></label><input type="text" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none focus:border-blue-500" placeholder="請輸入文件名稱"></div>
+                            <div><label class="block mb-1.5 text-[13px] text-gray-700">用印份數 <span class="text-red-500">*</span></label><input type="number" min="1" step="1" value="1" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none focus:border-blue-500" placeholder="請輸入份數"></div>
+                            <div class="col-span-5"><label class="block mb-1.5 text-[13px] text-gray-700">印章種類 <span class="text-red-500">*</span><span class="font-normal text-gray-400 ml-1">（可複選）</span></label>
+                                <div class="flex flex-wrap gap-x-6 gap-y-2">
+                                    <label class="flex items-center gap-1.5 text-[13px] text-gray-700 cursor-pointer"><input type="checkbox" class="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"> 公司大章</label>
+                                    <label class="flex items-center gap-1.5 text-[13px] text-gray-700 cursor-pointer"><input type="checkbox" class="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"> 公司小章</label>
+                                    <label class="flex items-center gap-1.5 text-[13px] text-gray-700 cursor-pointer"><input type="checkbox" class="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"> 銀行大章</label>
+                                    <label class="flex items-center gap-1.5 text-[13px] text-gray-700 cursor-pointer"><input type="checkbox" class="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"> 銀行小章</label>
+                                    <label class="flex items-center gap-1.5 text-[13px] text-gray-700 cursor-pointer"><input type="checkbox" class="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"> 發票章</label>
+                                    <label class="flex items-center gap-1.5 text-[13px] text-gray-700 cursor-pointer"><input type="checkbox" class="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"> 股東小章</label>
+                                    <label class="flex items-center gap-1.5 text-[13px] text-gray-700 cursor-pointer"><input type="checkbox" class="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"> 甲方簽名</label>
+                                    <label class="flex items-center gap-1.5 text-[13px] text-gray-700 cursor-pointer"><input type="checkbox" class="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"> 乙方簽名</label>
+                                    <label class="flex items-center gap-1.5 text-[13px] text-gray-700 cursor-pointer"><input type="checkbox" class="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"> 其他</label>
+                                </div>
+                            </div>
+                            <div class="col-span-5"><label class="block mb-1.5 text-[13px] text-gray-700">用印用途 <span class="text-red-500">*</span></label><input type="text" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none focus:border-blue-500" placeholder="請具體說明文件用途、用印對象與使用情境（至少 20 字）"></div>
+                        </div>
+                    </div>
+                    </div><!-- /ic-seal-list -->
 
                     <!-- 備註 -->
                     <div class="bg-white border border-gray-300 rounded-md shadow-sm mb-5">
@@ -2370,7 +2405,7 @@
                         </label>
 
                     <!-- 用印資訊（可多筆，由「新增用印資訊」複製本區塊）-->
-                    <div id="st-seal-list" class="space-y-5 mb-5">
+                    <div id="st-seal-list" data-seal-list class="space-y-5 mb-5">
                     <div class="st-seal-card bg-white border border-gray-300 rounded-md shadow-sm">
                         <div class="px-4 py-2.5 border-b border-gray-200 flex justify-between items-center gap-2">
                             <h3 class="text-[#2b3b84] font-bold text-[15px]">用印資訊 <span class="js-seal-seq ml-1 text-[12px] font-semibold text-blue-600 bg-blue-50 border border-blue-100 rounded px-1.5 py-0.5">1</span></h3>
@@ -6569,20 +6604,24 @@
 
         /* ====== 用印流程(ST)：用印資訊可多筆 ====== */
         // 重新編號，並控制「移除」鈕顯示（僅一筆時不可移除）
-        function renumberSealCards() {
-            const list = document.getElementById('st-seal-list');
-            if (!list) return;
-            const cards = [...list.querySelectorAll('.st-seal-card')];
-            cards.forEach((c, i) => {
-                const seq = c.querySelector('.js-seal-seq');
-                if (seq) seq.textContent = i + 1;
-                const rm = c.querySelector('.js-seal-remove');
-                if (rm) rm.classList.toggle('hidden', cards.length <= 1);
+        function _sealListOf(btn) {
+            return (btn && btn.closest('[data-seal-list]')) || document.getElementById('st-seal-list');
+        }
+        function renumberSealCards(list) {
+            const lists = list ? [list] : [...document.querySelectorAll('[data-seal-list]')];
+            lists.forEach(l => {
+                const cards = [...l.querySelectorAll('.st-seal-card')];
+                cards.forEach((c, i) => {
+                    const seq = c.querySelector('.js-seal-seq');
+                    if (seq) seq.textContent = i + 1;
+                    const rm = c.querySelector('.js-seal-remove');
+                    if (rm) rm.classList.toggle('hidden', cards.length <= 1);
+                });
             });
         }
         // 新增一筆：複製第一筆版型後清空內容
         function addSealInfo(btn) {
-            const list = document.getElementById('st-seal-list');
+            const list = _sealListOf(btn);
             if (!list) return;
             const tpl = list.querySelector('.st-seal-card');
             if (!tpl) return;
@@ -6593,18 +6632,18 @@
             });
             clone.querySelectorAll('select').forEach(el => { el.selectedIndex = 0; });
             list.appendChild(clone);
-            renumberSealCards();
+            renumberSealCards(list);
             if (window.lucide) lucide.createIcons();
             clone.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
         // 移除該筆（至少保留一筆）
         function removeSealInfo(btn) {
-            const list = document.getElementById('st-seal-list');
+            const list = _sealListOf(btn);
             const card = btn.closest('.st-seal-card');
             if (!list || !card) return;
             if (list.querySelectorAll('.st-seal-card').length <= 1) return;
             card.remove();
-            renumberSealCards();
+            renumberSealCards(list);
         }
         renumberSealCards();
 
@@ -6821,6 +6860,13 @@
             const shipOn = !!(document.getElementById('am-has-shipping') || {}).value;
             const shipWrap = document.getElementById('am-shipping-wrap');
             if (shipWrap) shipWrap.classList.toggle('hidden', !shipOn);
+        }
+
+        // 合同審批單 (IC)：是否用印＝是 → 顯示「用印資訊」區塊
+        function icToggleSeal() {
+            const on = !!(document.getElementById('ic-need-seal') || {}).value;
+            const wrap = document.getElementById('ic-seal-list');
+            if (wrap) wrap.classList.toggle('hidden', !on);
         }
 
         // 內部合同審批單 (IC)：關聯PU單＝是 → 顯示 PU單號 欄位

@@ -64,7 +64,10 @@
                         <span class="text-xs font-semibold text-text-muted whitespace-nowrap">到期時間</span>
                         <div class="w-36"><select id="m-due" onchange="renderMgmt()" class="ui-select"><option value="">全部</option><option value="30">30 天內到期</option><option value="90">90 天內到期</option><option value="120">120 天內到期</option><option value="expired">已過期</option><option value="none">無到期日</option></select></div>
                     </div>
-                    <button onclick="exportOverview()" class="ui-btn ui-btn-secondary ui-btn-sm ml-auto"><i class="fa-solid fa-download"></i> 匯出</button>
+                    <div class="ml-auto flex items-center gap-2">
+                        <button onclick="exportOverview()" class="ui-btn ui-btn-secondary ui-btn-sm"><i class="fa-solid fa-download"></i> 匯出</button>
+                        <button onclick="openNewContract()" class="ui-btn ui-btn-primary ui-btn-sm"><i class="fa-solid fa-plus"></i> 新增合同</button>
+                    </div>
                 </div>
 
                 <!-- 統計卡 -->
@@ -222,6 +225,92 @@
                     <div class="inline-flex p-4 bg-white text-gray-400 rounded-full"><i class="fa-solid fa-file-circle-xmark text-3xl"></i></div>
                     <p class="text-sm text-text-muted font-medium">此合同尚未上傳合同文件</p>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 新增合同 彈窗（欄位參考 申請.html › 合同審批單 (IC)）-->
+    <div id="newModal" class="fixed inset-0 bg-black/40 z-50 flex justify-center items-center hidden p-4" onclick="if(event.target===this)closeNewContract()">
+        <div class="bg-white w-[96vw] max-w-[1100px] h-[92vh] rounded-md shadow-2xl flex flex-col overflow-hidden">
+            <div class="bg-[#EAF2FC] flex justify-between items-center px-4 py-3 border-b border-blue-100 shrink-0">
+                <h2 class="text-[#2b3b84] font-bold text-[16px]">新增合同</h2>
+                <button onclick="closeNewContract()" class="bg-blue-500 hover:bg-blue-600 text-white rounded w-6 h-6 flex items-center justify-center transition-colors"><i class="fa-solid fa-xmark text-xs"></i></button>
+            </div>
+            <div class="flex-1 overflow-y-auto p-5 pb-8 bg-[#f4f5f8]">
+                    <label class="flex items-center gap-2 cursor-pointer select-none mb-4 bg-amber-50 border border-amber-200 rounded-md px-4 py-2.5">
+                        <input type="checkbox" id="nc-urgent" class="w-4 h-4 rounded border-gray-300">
+                        <span class="text-[13px] font-medium text-gray-700">是否緊急</span>
+                    </label>
+                    <div class="bg-white border border-gray-300 rounded-md shadow-sm mb-5">
+                        <div class="px-4 py-2.5 border-b border-gray-200"><h3 class="text-[#2b3b84] font-bold text-[15px]">基本資訊</h3></div>
+                        <div class="px-4 pt-4 grid grid-cols-2 md:grid-cols-4 gap-x-5 gap-y-5 mb-4">
+                            <div class="col-span-2"><label class="block mb-1.5 text-[13px] text-gray-700">合同編號</label><input type="text" id="nc-ic" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none focus:border-blue-500 bg-[#e9ecef] text-gray-500 cursor-not-allowed" value="自動生成" disabled></div>
+                            <div><label class="block mb-1.5 text-[13px] text-gray-700">申請日期</label><input type="text" id="nc-date" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none focus:border-blue-500 bg-[#e9ecef] text-gray-500 cursor-not-allowed" disabled></div>
+                            <div><label class="block mb-1.5 text-[13px] text-gray-700">主旨 <span class="text-red-500">*</span></label><input type="text" id="nc-name" placeholder="即合同文件名稱" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none focus:border-blue-500"></div>
+                            <div><label class="block mb-1.5 text-[13px] text-gray-700">使用人 <span class="text-red-500">*</span></label><input type="text" id="nc-user" list="nc-user-list" autocomplete="off" placeholder="搜尋人名 / 工號" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none focus:border-blue-500"><datalist id="nc-user-list"><option>Young</option><option>Simonlee</option><option>Kevin</option><option>Amy</option><option>James</option><option>Felix</option><option>Emma</option></datalist></div>
+                            <div><label class="block mb-1.5 text-[13px] text-gray-700">區域 <span class="text-red-500">*</span></label><select id="nc-region" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none focus:border-blue-500"><option value="">請選擇</option><option>T1</option><option>TGW</option><option>ME</option><option>J</option><option>MH</option><option>D</option><option>U</option><option>T</option><option>其他</option></select></div>
+                            <div><label class="block mb-1.5 text-[13px] text-gray-700">部門 <span class="text-red-500">*</span></label><select id="nc-dept" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none focus:border-blue-500"><option value="">請選擇項目</option><option>BOSS</option><option>GMO</option><option>CO</option><option>BU1</option><option>BU1-OP1</option><option>BU2-OP</option><option>BU4</option><option>RDC</option><option>NOC</option><option>PMO</option><option>FAC</option><option>HRC</option><option>LGL</option><option>IA</option></select></div>
+                            <div><label class="block mb-1.5 text-[13px] text-gray-700">組別 <span class="text-red-500">*</span></label><select id="nc-team" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none focus:border-blue-500"><option value="">請選擇</option><option>API</option><option>YL</option><option>LY</option><option>KX</option><option>SP</option><option>BUZ</option><option>BST</option><option>MIS</option></select></div>
+                        </div>
+                        <div class="px-4 pb-4 grid grid-cols-2 md:grid-cols-4 gap-x-5 gap-y-5">
+                            <div><label class="block mb-1.5 text-[13px] text-gray-700">是否為遊戲供應商帳單</label><select id="nc-game" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none focus:border-blue-500"><option value="">否</option><option value="1">是</option></select></div>
+                            <div><label class="block mb-1.5 text-[13px] text-gray-700">是否用印</label><select id="nc-seal" onchange="ncSyncSeal()" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none focus:border-blue-500"><option value="1">是</option><option value="">否</option></select></div>
+                        </div>
+                    </div>
+                    <div class="bg-white border border-gray-300 rounded-md shadow-sm mb-5">
+                        <div class="px-4 py-2.5 border-b border-gray-200"><h3 class="text-[#2b3b84] font-bold text-[15px]">合同資訊</h3></div>
+                        <div class="p-4 grid grid-cols-2 md:grid-cols-4 gap-x-5 gap-y-5">
+                            <div><label class="block mb-1.5 text-[13px] text-gray-700">簽約主體 <span class="text-red-500">*</span></label><input type="text" id="nc-party" placeholder="我方簽約公司" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none focus:border-blue-500"></div>
+                            <div><label class="block mb-1.5 text-[13px] text-gray-700">對方主體 <span class="text-red-500">*</span></label><input type="text" id="nc-vendor" placeholder="對方簽約公司" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none focus:border-blue-500"></div>
+                            <div><label class="block mb-1.5 text-[13px] text-gray-700">幣種</label><select id="nc-currency" onchange="ncSyncCurrency()" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none focus:border-blue-500"><option>CNY</option><option selected>TWD</option><option>USD</option></select></div>
+                            <div><label class="block mb-1.5 text-[13px] text-gray-700">金額 <span class="text-red-500">*</span></label><div class="flex items-center border border-gray-300 rounded px-3 py-1.5 bg-white focus-within:border-blue-500"><span id="nc-cur-sym" class="text-gray-500 text-[13px] mr-2">NT$</span><input type="number" id="nc-total" min="0" step="1" value="0" class="w-full text-[13px] outline-none bg-transparent"></div></div>
+                            <div><label class="block mb-1.5 text-[13px] text-gray-700">關聯PU單</label><select id="nc-relpu" onchange="ncSyncRelPu()" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none focus:border-blue-500"><option value="">否</option><option value="1">是</option></select></div>
+                            <div id="nc-pu-wrap" class="hidden"><label class="block mb-1.5 text-[13px] text-gray-700">PU單號 <span class="text-red-500">*</span></label><input type="text" id="nc-pu" placeholder="請輸入PU單號" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none focus:border-blue-500"></div>
+                            <div class="col-span-2 col-start-1"><label class="block mb-1.5 text-[13px] text-gray-700">對方簽字人郵箱地址</label><input type="email" id="nc-email" placeholder="example@company.com" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none focus:border-blue-500"></div>
+                            <div><label class="block mb-1.5 text-[13px] text-gray-700">生效起日 <span class="text-red-500">*</span></label><input type="date" id="nc-start" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none focus:border-blue-500"></div>
+                            <div><label class="block mb-1.5 text-[13px] text-gray-700">生效迄日 <span class="font-normal text-gray-400 ml-1">（不填＝長期）</span></label><input type="date" id="nc-end" onchange="ncSyncLong()" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none focus:border-blue-500"></div>
+                        </div>
+                    </div>
+                    <div class="bg-white border border-gray-300 rounded-md shadow-sm mb-5">
+                        <div class="px-4 py-2.5 border-b border-gray-200"><h3 class="text-[#2b3b84] font-bold text-[15px]">付款與到期提醒</h3></div>
+                        <div class="p-4 grid grid-cols-2 md:grid-cols-4 gap-x-5 gap-y-5">
+                            <div><label class="block mb-1.5 text-[13px] text-gray-700">繳付周期 <span class="text-red-500">*</span></label><select id="nc-cycle" onchange="ncSyncCycle()" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none focus:border-blue-500"><option>分期</option><option>一次性</option></select></div>
+                            <div><label class="block mb-1.5 text-[13px] text-gray-700">期數 <span class="text-red-500">*</span></label><input type="number" id="nc-terms" min="1" step="1" value="12" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none focus:border-blue-500"></div>
+                            <div class="col-span-2 md:col-span-4"><label class="block mb-1.5 text-[13px] text-gray-700">合同到期提醒 <span class="font-normal text-gray-400 ml-1">（可複選；長期合同不適用）</span></label><div id="nc-remind" class="flex flex-wrap gap-x-6 gap-y-2"></div></div>
+                        </div>
+                    </div>
+                    <div id="nc-seal-card" class="bg-white border border-gray-300 rounded-md shadow-sm mb-5">
+                        <div class="px-4 py-2.5 border-b border-gray-200"><h3 class="text-[#2b3b84] font-bold text-[15px]">用印資訊</h3></div>
+                        <div class="px-4 pt-4 pb-4 grid grid-cols-2 md:grid-cols-4 gap-x-5 gap-y-5">
+                            <div><label class="block mb-1.5 text-[13px] text-gray-700">文件類型 <span class="text-red-500">*</span></label><select id="nc-doctype" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none focus:border-blue-500"><option value="">請選擇</option><option>合同</option><option>授權書</option><option>銀行文件</option><option>政府文件</option><option>人事文件</option><option>採購文件</option><option>財務文件</option><option>其他</option></select></div>
+                            <div><label class="block mb-1.5 text-[13px] text-gray-700">預計用印日期 <span class="text-red-500">*</span></label><input type="date" id="nc-sealdate" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none focus:border-blue-500"></div>
+                            <div><label class="block mb-1.5 text-[13px] text-gray-700">文件名稱 <span class="text-red-500">*</span></label><input type="text" id="nc-sealname" placeholder="請輸入文件名稱" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none focus:border-blue-500"></div>
+                            <div><label class="block mb-1.5 text-[13px] text-gray-700">用印份數 <span class="text-red-500">*</span></label><input type="number" id="nc-sealcopies" min="1" step="1" value="1" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none focus:border-blue-500"></div>
+                            <div class="col-span-2 md:col-span-4"><label class="block mb-1.5 text-[13px] text-gray-700">印章種類 <span class="text-red-500">*</span><span class="font-normal text-gray-400 ml-1">（可複選）</span></label>
+                                <div class="flex flex-wrap gap-x-6 gap-y-2"><label class="flex items-center gap-1.5 text-[13px] text-gray-700 cursor-pointer"><input type="checkbox" class="nc-seal-chk w-4 h-4 rounded border-gray-300" value="公司大章"> 公司大章</label><label class="flex items-center gap-1.5 text-[13px] text-gray-700 cursor-pointer"><input type="checkbox" class="nc-seal-chk w-4 h-4 rounded border-gray-300" value="公司小章"> 公司小章</label><label class="flex items-center gap-1.5 text-[13px] text-gray-700 cursor-pointer"><input type="checkbox" class="nc-seal-chk w-4 h-4 rounded border-gray-300" value="銀行大章"> 銀行大章</label><label class="flex items-center gap-1.5 text-[13px] text-gray-700 cursor-pointer"><input type="checkbox" class="nc-seal-chk w-4 h-4 rounded border-gray-300" value="銀行小章"> 銀行小章</label><label class="flex items-center gap-1.5 text-[13px] text-gray-700 cursor-pointer"><input type="checkbox" class="nc-seal-chk w-4 h-4 rounded border-gray-300" value="發票章"> 發票章</label><label class="flex items-center gap-1.5 text-[13px] text-gray-700 cursor-pointer"><input type="checkbox" class="nc-seal-chk w-4 h-4 rounded border-gray-300" value="股東小章"> 股東小章</label><label class="flex items-center gap-1.5 text-[13px] text-gray-700 cursor-pointer"><input type="checkbox" class="nc-seal-chk w-4 h-4 rounded border-gray-300" value="甲方簽名"> 甲方簽名</label><label class="flex items-center gap-1.5 text-[13px] text-gray-700 cursor-pointer"><input type="checkbox" class="nc-seal-chk w-4 h-4 rounded border-gray-300" value="乙方簽名"> 乙方簽名</label><label class="flex items-center gap-1.5 text-[13px] text-gray-700 cursor-pointer"><input type="checkbox" class="nc-seal-chk w-4 h-4 rounded border-gray-300" value="其他"> 其他</label></div>
+                            </div>
+                            <div class="col-span-2 md:col-span-4"><label class="block mb-1.5 text-[13px] text-gray-700">用印用途 <span class="text-red-500">*</span></label><input type="text" id="nc-sealuse" placeholder="請具體說明文件用途、用印對象與使用情境（至少 20 字）" class="w-full border border-gray-300 rounded px-3 py-1.5 text-[13px] outline-none focus:border-blue-500"></div>
+                        </div>
+                    </div>
+                    <div class="bg-white border border-gray-300 rounded-md shadow-sm mb-5">
+                        <div class="px-4 py-2.5 border-b border-gray-200"><h3 class="text-[#2b3b84] font-bold text-[15px]">備註</h3></div>
+                        <div class="p-4"><textarea id="nc-note" class="w-full min-h-[100px] outline-none resize-y text-[13px] border border-gray-300 rounded p-3 focus:border-blue-500" placeholder="請輸入備註…"></textarea></div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="block mb-2 text-[14px] text-gray-700">附件 <span class="font-normal text-gray-400 text-[12px] ml-1">（請上傳合同檔案）</span></label>
+                        <label class="border-2 border-dashed border-gray-300 rounded-lg py-4 flex flex-col items-center justify-center gap-2 text-gray-400 cursor-pointer hover:border-blue-400 hover:text-blue-500 transition-colors bg-white">
+                            <i class="fa-solid fa-cloud-arrow-up text-2xl"></i>
+                            <div class="text-[13px]"><span class="text-blue-600 font-medium">點擊上傳</span></div>
+                            <div class="text-[12px] text-gray-400">支援多檔上傳</div>
+                            <input type="file" id="nc-file" multiple onchange="ncFileChange()" class="hidden">
+                        </label>
+                        <ul id="nc-file-list" class="mt-2 space-y-1"></ul>
+                    </div>
+                    <p id="nc-err" class="hidden text-[13px] text-red-500 mt-3"></p>
+            </div>
+            <div class="bg-[#f4f5f8] border-t border-gray-200 py-4 flex justify-center gap-3 shrink-0">
+                <button onclick="closeNewContract()" class="ui-btn ui-btn-secondary px-6">取消</button>
+                <button onclick="saveNewContract()" class="ui-btn ui-btn-primary px-6">新增合同</button>
             </div>
         </div>
     </div>
@@ -621,6 +710,112 @@
             closeArchive();
             renderMgmt();
             showToast('success', '已封存合同「' + archiveIc + '」');
+        }
+        // 新增合同（欄位參考 申請.html › 合同審批單 (IC)）
+        let ncFiles = [];
+        const CUR_SYMBOL = { CNY: '¥', TWD: 'NT$', USD: 'US$' };
+        const todayLocal = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
+        function openNewContract() {
+            const $v = (id, val) => document.getElementById(id).value = val;
+            ['nc-name', 'nc-user', 'nc-region', 'nc-dept', 'nc-team', 'nc-game', 'nc-party', 'nc-vendor', 'nc-relpu', 'nc-pu', 'nc-email',
+             'nc-start', 'nc-end', 'nc-doctype', 'nc-sealdate', 'nc-sealname', 'nc-sealuse', 'nc-note'].forEach(id => $v(id, ''));
+            $v('nc-ic', '自動生成'); $v('nc-date', todayLocal()); $v('nc-seal', '1'); $v('nc-currency', 'TWD');
+            $v('nc-total', 0); $v('nc-cycle', '分期'); $v('nc-terms', 12); $v('nc-sealcopies', 1);
+            document.getElementById('nc-urgent').checked = false;
+            document.querySelectorAll('.nc-seal-chk').forEach(x => x.checked = false);
+            document.getElementById('nc-remind').innerHTML = [1, 2, 3, 4, 5, 6].map(m =>
+                `<label class="inline-flex items-center gap-1.5 text-[13px] text-gray-700 cursor-pointer"><input type="checkbox" class="nc-remind-chk w-4 h-4 rounded border-gray-300" value="${m}"> 到期前 ${m} 個月</label>`).join('');
+            document.getElementById('nc-err').classList.add('hidden');
+            ncFiles = []; ncRenderFiles();
+            ncSyncCurrency(); ncSyncCycle(); ncSyncLong(); ncSyncSeal(); ncSyncRelPu();
+            document.getElementById('newModal').classList.remove('hidden');
+        }
+        function closeNewContract() { document.getElementById('newModal').classList.add('hidden'); }
+        function ncSyncCurrency() { document.getElementById('nc-cur-sym').textContent = CUR_SYMBOL[document.getElementById('nc-currency').value] || ''; }
+        function ncSyncSeal() { document.getElementById('nc-seal-card').classList.toggle('hidden', document.getElementById('nc-seal').value !== '1'); }
+        function ncSyncRelPu() { document.getElementById('nc-pu-wrap').classList.toggle('hidden', document.getElementById('nc-relpu').value !== '1'); }
+        function ncSyncCycle() {
+            const once = document.getElementById('nc-cycle').value === '一次性';
+            const t = document.getElementById('nc-terms');
+            if (once) t.value = 1;
+            t.disabled = once;
+            t.classList.toggle('bg-[#e9ecef]', once);
+        }
+        // 生效迄日未填＝長期：到期提醒不適用
+        function ncSyncLong() {
+            const long = !document.getElementById('nc-end').value;
+            document.querySelectorAll('#nc-remind input').forEach(x => { x.disabled = long; if (long) x.checked = false; });
+            document.getElementById('nc-remind').classList.toggle('opacity-50', long);
+        }
+        function ncFileChange() {
+            const inp = document.getElementById('nc-file');
+            ncFiles = ncFiles.concat(Array.from(inp.files).map(f => f.name));
+            inp.value = '';
+            ncRenderFiles();
+        }
+        function ncRemoveFile(i) { ncFiles.splice(i, 1); ncRenderFiles(); }
+        function ncRenderFiles() {
+            document.getElementById('nc-file-list').innerHTML = ncFiles.map((n, i) => `
+                <li class="flex items-center gap-2 text-[13px] text-gray-700 bg-white border border-gray-200 rounded px-3 py-1.5">
+                    <i class="fa-solid fa-paperclip text-gray-400"></i><span class="flex-1 truncate">${esc(n)}</span>
+                    <button onclick="ncRemoveFile(${i})" class="text-gray-400 hover:text-red-500" title="移除"><i class="fa-solid fa-xmark"></i></button>
+                </li>`).join('');
+        }
+        function saveNewContract() {
+            const v = id => document.getElementById(id).value.trim();
+            const err = msg => { const e = document.getElementById('nc-err'); e.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i> ' + msg; e.classList.remove('hidden'); e.scrollIntoView({ block: 'nearest' }); };
+            const name = v('nc-name'), user = v('nc-user'), region = v('nc-region'), dept = v('nc-dept'), team = v('nc-team');
+            const party = v('nc-party'), vendor = v('nc-vendor'), currency = v('nc-currency'), total = parseFloat(v('nc-total'));
+            const start = v('nc-start'), endRaw = v('nc-end'), end = endRaw || '長期';
+            const cycle = v('nc-cycle'), terms = parseInt(v('nc-terms'), 10);
+            const needSeal = v('nc-seal') === '1';
+            if (!name) return err('請輸入主旨');
+            if (!user) return err('請輸入使用人');
+            if (!region) return err('請選擇區域');
+            if (!dept) return err('請選擇部門');
+            if (!team) return err('請選擇組別');
+            if (!party) return err('請輸入簽約主體');
+            if (!vendor) return err('請輸入對方主體');
+            if (!(total > 0)) return err('金額需大於 0');
+            if (v('nc-relpu') === '1' && !v('nc-pu')) return err('請輸入PU單號');
+            const email = v('nc-email');
+            if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err('對方簽字人郵箱格式不正確');
+            if (!start) return err('請選擇生效起日');
+            if (endRaw && endRaw < start) return err('生效迄日不可早於起日');
+            if (!(terms >= 1)) return err('期數需至少 1 期');
+            let seal = null;
+            if (needSeal) {
+                const kinds = Array.from(document.querySelectorAll('.nc-seal-chk:checked')).map(x => x.value);
+                if (!v('nc-doctype')) return err('請選擇用印文件類型');
+                if (!v('nc-sealdate')) return err('請選擇預計用印日期');
+                if (!v('nc-sealname')) return err('請輸入用印文件名稱');
+                if (!(parseInt(v('nc-sealcopies'), 10) >= 1)) return err('用印份數需至少 1 份');
+                if (!kinds.length) return err('請勾選印章種類');
+                if (v('nc-sealuse').length < 20) return err('用印用途請至少輸入 20 字');
+                seal = { docType: v('nc-doctype'), date: v('nc-sealdate'), name: v('nc-sealname'), copies: +v('nc-sealcopies'), kinds, use: v('nc-sealuse') };
+            }
+            // 合同編號自動生成：區域-IC-使用人 部門-申請日(YYMMDD)-流水號
+            const ymd = todayLocal().replace(/-/g, '').slice(2);
+            const prefix = `${region}-IC-${user} ${dept}-${ymd}-`;
+            const seq = overviewDb.filter(c => c.ic.startsWith(prefix)).length + 1;
+            const ic = prefix + String(seq).padStart(2, '0');
+            const months = Array.from(document.querySelectorAll('#nc-remind .nc-remind-chk:checked')).map(x => +x.value);
+            const c = {
+                ic, srcIc: currency === 'USD' ? 'IC-THQ-000003' : 'IC-THQ-000002', region, docName: name, vendor, currency,
+                total, paid: 0, paidTerms: 0, totalTerms: cycle === '一次性' ? 1 : terms, cycle,
+                start, end, remind: months.length ? '到期前 ' + months.join('、') + ' 個月' : '', remindAlert: false,
+                status: '生效中', renewDate: '', renewAlert: false, nextPay: '',
+                urgent: document.getElementById('nc-urgent').checked, applyDate: todayLocal(), user, dept, team,
+                gameVendor: v('nc-game') === '1', party, relPu: v('nc-relpu') === '1' ? v('nc-pu') : '', signerEmail: email,
+                seal, note: v('nc-note'), files: ncFiles.slice(),
+            };
+            const d = daysToEnd(c);
+            if (d !== null && d < 0) c.status = '已過期';
+            else if (d !== null && d <= 30) c.status = '即將到期';
+            overviewDb.unshift(c);
+            closeNewContract();
+            renderMgmt();
+            showToast('success', '已新增合同「' + ic + '」');
         }
         // 作廢合同：需填寫作廢原因，確認後狀態改為「已作廢」
         let voidIc = null;

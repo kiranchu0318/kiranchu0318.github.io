@@ -51,6 +51,14 @@
         <!-- 頁面標題區塊 -->
         <header class="ui-page-header">
             <h1 class="ui-page-title">薪資密碼設定</h1>
+            <!-- 萬用密碼：可解鎖所有地區 / 事業部 / 部門的薪資資料 -->
+            <div class="flex items-center gap-3">
+                <span class="text-sm text-text-muted">萬用密碼</span>
+                <span id="master-status"></span>
+                <button onclick="openSet(MASTER_KEY)" class="ui-btn ui-btn-primary">
+                    <i class="fa-solid fa-key"></i> 設定萬用密碼
+                </button>
+            </div>
         </header>
 
         <!-- 主卡片 -->
@@ -90,7 +98,11 @@
                 </button>
             </div>
             <div class="px-6 py-5 space-y-4">
-                <div>
+                <div id="master-hint" class="hidden flex gap-2 bg-amber-50 border border-amber-200 text-amber-800 text-xs rounded-lg px-3 py-2.5 leading-relaxed">
+                    <i class="fa-solid fa-triangle-exclamation mt-0.5"></i>
+                    <span>萬用密碼可解鎖<b>所有地區、事業部/中心、部門</b>的薪資資料，請妥善保管。</span>
+                </div>
+                <div id="field-name-wrap">
                     <label id="field-name-label" class="block text-xs font-semibold text-text-muted mb-1.5">地區</label>
                     <input type="text" id="field-region" class="ui-input bg-gray-50" readonly>
                 </div>
@@ -167,6 +179,10 @@
             ] }
         ];
 
+        // 萬用密碼（password 為空字串代表未設定）
+        const MASTER_KEY = '__master__';
+        const MASTER = { key: MASTER_KEY, label: '萬用', password: '' };
+
         let activeDim = 'region';
         let editKey = null;      // 目前編輯中的項目 key（限於 activeDim）
 
@@ -215,11 +231,24 @@
         }
 
         /* ============ 設定密碼 彈窗 ============ */
+        // 依 key 取得設定對象（萬用密碼 或 目前維度的項目）
+        const findTarget = key => key === MASTER_KEY ? MASTER : currentDim().items.find(x => x.key === key);
+
+        // 右上「萬用密碼」狀態
+        function renderMaster() {
+            document.getElementById('master-status').innerHTML = MASTER.password
+                ? '<span class="ui-badge ui-badge-success">已設定</span>'
+                : '<span class="ui-badge ui-badge-gray">未設定</span>';
+        }
+
         function openSet(key) {
             editKey = key;
             const dim = currentDim();
-            const r = dim.items.find(x => x.key === key);
-            document.getElementById('modal-title').innerText = `設定 ${r.label} 密碼`;
+            const r = findTarget(key);
+            const isMaster = key === MASTER_KEY;
+            document.getElementById('modal-title').innerText = isMaster ? '設定萬用密碼' : `設定 ${r.label} 密碼`;
+            document.getElementById('master-hint').classList.toggle('hidden', !isMaster);
+            document.getElementById('field-name-wrap').classList.toggle('hidden', isMaster);
             document.getElementById('field-name-label').innerText = dim.label;
             document.getElementById('field-region').value = r.label;
             document.getElementById('field-pwd').value = '';
@@ -266,11 +295,12 @@
                 return;
             }
 
-            const r = currentDim().items.find(x => x.key === editKey);
+            const r = findTarget(editKey);
             r.password = pwd;
-            showToast('success', `已設定 ${r.label} 密碼`);
+            showToast('success', editKey === MASTER_KEY ? '已設定萬用密碼' : `已設定 ${r.label} 密碼`);
             closeModal();
             render();
+            renderMaster();
         }
 
         /* ============ Toast 提示控制 ============ */
@@ -304,7 +334,7 @@
         });
 
         // 初始化
-        window.onload = function () { renderTabs(); render(); };
+        window.onload = function () { renderTabs(); render(); renderMaster(); };
     </script>
 </body>
 </html>
