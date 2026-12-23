@@ -119,6 +119,11 @@
                     <label class="block text-xs font-semibold text-text-muted mb-1.5">單位名稱 <span class="text-rose-500">*</span></label>
                     <input type="text" id="org-name" placeholder="例如：研發事業部" class="ui-input">
                 </div>
+                <div id="org-parent-wrap" class="hidden">
+                    <label class="block text-xs font-semibold text-text-muted mb-1.5">上級單位</label>
+                    <select id="org-parent" class="ui-select"></select>
+                    <p id="org-parent-hint" class="mt-1 text-[11px] text-gray-400">變更後，本單位連同其下所有子單位一併移至新的上級單位</p>
+                </div>
                 <div id="org-type-wrap">
                     <label class="block text-xs font-semibold text-text-muted mb-1.5">單位類型 <span class="text-rose-500">*</span></label>
                     <select id="org-type" class="ui-select">
@@ -377,6 +382,17 @@
             for (const n of nodes) { if (n.id === id) return n; const f = findNode(id, n.children); if (f) return f; }
             return null;
         }
+        // 找出該單位的上級單位（頂層回傳 null）
+        function findParent(id, nodes = orgTree, parent = null) {
+            for (const n of nodes) {
+                if (n.id === id) return parent;
+                const f = findParent(id, n.children, n);
+                if (f !== undefined) return f;
+            }
+            return undefined;
+        }
+        // 子樹高度（葉節點 = 0）
+        const subtreeHeight = n => n.children.length ? 1 + Math.max(...n.children.map(subtreeHeight)) : 0;
         function removeNode(id, nodes = orgTree) {
             const i = nodes.findIndex(n => n.id === id);
             if (i >= 0) { nodes.splice(i, 1); return true; }
@@ -567,6 +583,7 @@
             modalMode = 'add-child'; modalRefId = parentId;
             const p = findNode(parentId);
             document.getElementById('org-modal-title').innerText = '新增子單位';
+            document.getElementById('org-parent-wrap').classList.add('hidden');
             setHint('上層單位：' + (p ? p.name : ''));
             fillForm('', '部門', '', []);
             const pLv = LEVELS[parentId];
@@ -582,11 +599,43 @@
             document.getElementById('org-modal-title').innerText = '編輯組織單位';
             setHint('');
             fillForm(n.name, n.type, n.head, n.subs);
+            fillParentSelect(n);
             document.getElementById('org-type').value = n.badge || levelBadge(n) || '部門';
             toggleSubsField(isLastLevel(n));
             toggleHeadField(!isStructural(n)); // 結構層 / 虛擬節點不可設定主管
             toggleTypeField(!isStructural(n), false); // 編輯唯讀；結構層隱藏
             document.getElementById('org-modal').classList.remove('hidden');
+        }
+        // 單位類型 → 允許的上級單位類型（未列者不限制）
+        const PARENT_RULE = { '部門': '事業部/中心', '組別': '部門' };
+        const unitType = n => isStructural(n) ? '' : (n.badge || levelBadge(n));
+        const parentAllowed = (n, p) => {
+            const need = PARENT_RULE[unitType(n)];
+            return !need || (!!p && unitType(p) === need);
+        };
+        // 上級單位下拉：列出全部單位（依層級縮排），排除自己與自己的下層單位；不符類型規則者隱藏
+        function fillParentSelect(n) {
+            const sel = document.getElementById('org-parent');
+            const self = new Set(allIds([n]));
+            const cur = findParent(n.id);
+            const need = PARENT_RULE[unitType(n)];
+            const topOk = parentAllowed(n, null) || !cur;
+            const opts = topOk ? ['<option value="">（無，設為頂層單位）</option>'] : [];
+            // 不符類型規則者直接隱藏（仍往下尋找其子單位）；縮排依「可見的」上層數計算
+            (function walk(nodes, depth) {
+                nodes.forEach(x => {
+                    if (self.has(x.id)) return;
+                    const ok = parentAllowed(n, x) || (cur && cur.id === x.id); // 目前的上級保留可選
+                    if (ok) opts.push(`<option value="${x.id}">${'　'.repeat(depth)}${depth ? '└ ' : ''}${esc(x.name)}</option>`);
+                    walk(x.children, ok ? depth + 1 : depth);
+                });
+            })(orgTree, 0);
+            sel.innerHTML = opts.join('');
+            sel.value = cur ? String(cur.id) : '';
+            document.getElementById('org-parent-hint').innerText = need
+                ? `單位類型為「${unitType(n)}」，上級單位僅能選擇「${need}」；變更後，本單位連同其下所有子單位一併移動`
+                : '變更後，本單位連同其下所有子單位一併移至新的上級單位';
+            document.getElementById('org-parent-wrap').classList.remove('hidden');
         }
         function closeOrgModal() { document.getElementById('org-modal').classList.add('hidden'); }
 
@@ -599,7 +648,21 @@
 
             if (modalMode === 'edit') {
                 const n = findNode(modalRefId);
-                if (n) { n.name = name; n.head = head; n.subs = subs; n.count = subs.length; } // 類型不可編輯
+                if (!n) return;
+                // 變更上級單位
+                const oldParent = findParent(n.id);
+                const pv = document.getElementById('org-parent').value;
+                const newParent = pv ? findNode(Number(pv)) : null;
+                if ((oldParent ? oldParent.id : null) !== (newParent ? newParent.id : null)) {
+                    if (!parentAllowed(n, newParent)) { showToast(`「${unitType(n)}」的上級單位僅能選擇「${PARENT_RULE[unitType(n)]}」`); return; }
+                    // 移動後不可超過第四層
+                    const newLv = n.start ? 1 : (newParent && LEVELS[newParent.id] != null ? LEVELS[newParent.id] + 1 : null);
+                    if (newLv != null && newLv + subtreeHeight(n) > 4) { showToast('移動後將超過第四層，請改選其他上級單位'); return; }
+                    removeNode(n.id);
+                    (newParent ? newParent.children : orgTree).push(n);
+                    if (newParent) expanded.add(newParent.id);
+                }
+                n.name = name; n.head = head; n.subs = subs; n.count = subs.length; // 類型不可編輯
                 showToast('已更新組織單位');
             } else {
                 const node = { id: ++nextId, name, head, subs, count: subs.length, children: [], badge: type };
