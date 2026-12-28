@@ -300,18 +300,7 @@
                 <div>
                     <div class="flex items-center justify-between mb-2">
                         <h4 class="text-sm font-bold text-gray-900">假期列表</h4>
-                        <div class="flex items-center gap-4">
-                            <!-- 隱藏停用假別 toggle -->
-                            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
-                                <span class="text-xs font-medium text-gray-600">隱藏停用假別</span>
-                                <span class="relative inline-block">
-                                    <input type="checkbox" id="ls-hide-inactive" onchange="renderLeaves()" class="peer sr-only">
-                                    <span class="block w-9 h-5 rounded-full bg-gray-300 peer-checked:bg-primary transition-colors"></span>
-                                    <span class="absolute left-0.5 top-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform peer-checked:translate-x-4"></span>
-                                </span>
-                            </label>
-                            <button onclick="addLeaf()" class="ui-btn ui-btn-primary ui-btn-sm"><i class="fa-solid fa-plus"></i> 新增假期</button>
-                        </div>
+                        <button onclick="addLeaf()" class="ui-btn ui-btn-primary ui-btn-sm"><i class="fa-solid fa-plus"></i> 新增假期</button>
                     </div>
                     <div class="overflow-x-auto rounded-lg border border-gray-100">
                         <table class="ui-table text-center [&_thead_th]:!py-2 [&_tbody_td]:!py-1.5">
@@ -322,8 +311,7 @@
                                     <th scope="col" class="text-left">假期名稱</th>
                                     <th scope="col">假期類型</th>
                                     <th scope="col">假期計算方式</th>
-                                    <th scope="col" class="w-24">狀態</th>
-                                    <th scope="col" class="w-52">操作</th>
+                                    <th scope="col" class="w-40">操作</th>
                                 </tr>
                             </thead>
                             <tbody id="ls-leaves-tbody"><!-- 動態渲染 --></tbody>
@@ -654,14 +642,10 @@
         ];
         // 固定假別：假別分類 = 固定名稱；假期名稱預設同分類，可自行修改
         // 組合假期列表：固定假別（套用已儲存設定）在前，其後接自訂假期
+        // 尚未儲存過的模組：預設帶入全部 16 種假別；已儲存過則依儲存內容（被刪除的假別不再出現，可由「新增假期」加回）
         function buildLeaves(saved) {
-            saved = saved || [];
-            const fixed = FIXED_LEAVES.map(f => {
-                const s = saved.find(l => l.fixed === f.fixed);
-                return { active: true, ...f, ...(s || {}), fixed: f.fixed, category: f.name, name: (s && s.name) || f.name };
-            });
-            const custom = saved.filter(l => !l.fixed).map(l => ({ active: true, ...l }));
-            return [...fixed, ...custom];
+            if (!saved) return FIXED_LEAVES.map(f => ({ active: true, ...f, category: f.name }));
+            return saved.map(l => ({ active: true, ...l }));
         }
 
         function openLeaveSetting(i) {
@@ -681,11 +665,9 @@
             const tbody = document.getElementById('ls-leaves-tbody');
             const empty = document.getElementById('ls-leaves-empty');
             tbody.innerHTML = '';
-            const hideInactive = document.getElementById('ls-hide-inactive').checked;
-            const rows = workingLeaves.map((l, j) => ({ l, j })).filter(({ l }) => !(hideInactive && l.active === false));
+            const rows = workingLeaves.map((l, j) => ({ l, j }));
             if (rows.length === 0) {
                 tbody.parentElement.classList.add('hidden');
-                empty.innerText = workingLeaves.length ? '目前沒有啟用中的假別' : '尚未新增假期，請點「新增假期」';
                 empty.classList.remove('hidden');
                 return;
             }
@@ -700,16 +682,10 @@
                     <td class="text-left text-gray-700">${l.name || '-'}</td>
                     <td>${l.type || '-'}</td>
                     <td>${l.method || '-'}</td>
-                    <td>${l.active !== false
-                        ? '<span class="ui-badge ui-badge-success mx-auto">啟用</span>'
-                        : '<span class="ui-badge mx-auto bg-gray-100 text-gray-500">停用</span>'}</td>
                     <td>
                         <div class="flex items-center justify-center gap-2">
                             <button onclick="editLeaf(${j})" class="ui-btn ui-btn-secondary ui-btn-sm"><i class="fa-solid fa-pen-to-square"></i> 編輯</button>
-                            ${l.active !== false
-                                ? `<button onclick="toggleLeaf(${j})" class="ui-btn ui-btn-sm text-amber-600 border border-amber-200 hover:bg-amber-50"><i class="fa-solid fa-ban"></i> 停用</button>`
-                                : `<button onclick="toggleLeaf(${j})" class="ui-btn ui-btn-sm text-emerald-600 border border-emerald-200 hover:bg-emerald-50"><i class="fa-solid fa-circle-check"></i> 啟用</button>`}
-                            ${l.fixed ? '' : `<button onclick="deleteLeaf(${j})" class="ui-btn ui-btn-sm text-rose-600 border border-rose-200 hover:bg-rose-50"><i class="fa-solid fa-trash-can"></i> 刪除</button>`}
+                            <button onclick="deleteLeaf(${j})" class="ui-btn ui-btn-sm text-rose-600 border border-rose-200 hover:bg-rose-50"><i class="fa-solid fa-trash-can"></i> 刪除</button>
                         </div>
                     </td>
                 `;
@@ -731,7 +707,9 @@
         function fillLeafDetail(l) {
             // 假別分類：固定假別鎖定；自訂假期從分類清單選擇
             const catEl = document.getElementById('lf-category');
-            catEl.innerHTML = '<option value="">請選擇</option>' + FIXED_LEAVES.map(f => `<option>${f.name}</option>`).join('');
+            // 假別分類為 enum：每種分類在列表中只能出現一次 → 排除已被其他假期使用的分類
+            const used = new Set(workingLeaves.filter((x, k) => k !== leafEditIndex).map(x => x.category));
+            catEl.innerHTML = '<option value="">請選擇</option>' + FIXED_LEAVES.filter(f => !used.has(f.name) || f.name === l.category).map(f => `<option>${f.name}</option>`).join('');
             catEl.value = l.category || '';
             catEl.disabled = !!l.fixed;
             catEl.classList.toggle('bg-gray-100', !!l.fixed);
@@ -819,6 +797,8 @@
             document.getElementById('lf-gen-row').classList.toggle('hidden', !gen);
         }
         function addLeaf() {
+            const used = new Set(workingLeaves.map(x => x.category));
+            if (FIXED_LEAVES.every(f => used.has(f.name))) { showToast('error', '所有假別分類皆已在列表中，無法再新增'); return; }
             leafEditIndex = -1;
             document.getElementById('lf-title').innerText = '新增假期';
             fillLeafDetail({});
@@ -828,14 +808,7 @@
             document.getElementById('lf-title').innerText = '編輯假期';
             fillLeafDetail(workingLeaves[j]);
         }
-        // 假期啟用 / 停用（暫存，按「儲存」才生效）
-        function toggleLeaf(j) {
-            const l = workingLeaves[j];
-            l.active = l.active === false;
-            renderLeaves();
-        }
         function deleteLeaf(j) {
-            if (workingLeaves[j].fixed) return; // 固定假別不可刪除
             workingLeaves.splice(j, 1);
             renderLeaves();
         }
@@ -846,6 +819,7 @@
             const name = document.getElementById('lf-name').value.trim();
             const category = document.getElementById('lf-category').value;
             if (!category) { showToast('error', '請選擇假別分類'); return; }
+            if (workingLeaves.some((x, k) => k !== leafEditIndex && x.category === category)) { showToast('error', `「${category}」已在列表中，每種假別分類只能出現一次`); return; }
             if (!name) { showToast('error', '請填寫假期名稱'); return; }
             const data = {
                 category,
