@@ -300,7 +300,18 @@
                 <div>
                     <div class="flex items-center justify-between mb-2">
                         <h4 class="text-sm font-bold text-gray-900">假期列表</h4>
-                        <button onclick="addLeaf()" class="ui-btn ui-btn-primary ui-btn-sm"><i class="fa-solid fa-plus"></i> 新增假期</button>
+                        <div class="flex items-center gap-4">
+                            <!-- 隱藏停用假別 toggle -->
+                            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                                <span class="text-xs font-medium text-gray-600">隱藏停用假別</span>
+                                <span class="relative inline-block">
+                                    <input type="checkbox" id="ls-hide-inactive" onchange="renderLeaves()" class="peer sr-only">
+                                    <span class="block w-9 h-5 rounded-full bg-gray-300 peer-checked:bg-primary transition-colors"></span>
+                                    <span class="absolute left-0.5 top-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform peer-checked:translate-x-4"></span>
+                                </span>
+                            </label>
+                            <button onclick="addLeaf()" class="ui-btn ui-btn-primary ui-btn-sm"><i class="fa-solid fa-plus"></i> 新增假期</button>
+                        </div>
                     </div>
                     <div class="overflow-x-auto rounded-lg border border-gray-100">
                         <table class="ui-table text-center [&_thead_th]:!py-2 [&_tbody_td]:!py-1.5">
@@ -670,18 +681,21 @@
             const tbody = document.getElementById('ls-leaves-tbody');
             const empty = document.getElementById('ls-leaves-empty');
             tbody.innerHTML = '';
-            if (workingLeaves.length === 0) {
+            const hideInactive = document.getElementById('ls-hide-inactive').checked;
+            const rows = workingLeaves.map((l, j) => ({ l, j })).filter(({ l }) => !(hideInactive && l.active === false));
+            if (rows.length === 0) {
                 tbody.parentElement.classList.add('hidden');
+                empty.innerText = workingLeaves.length ? '目前沒有啟用中的假別' : '尚未新增假期，請點「新增假期」';
                 empty.classList.remove('hidden');
                 return;
             }
             tbody.parentElement.classList.remove('hidden');
             empty.classList.add('hidden');
-            workingLeaves.forEach((l, j) => {
+            rows.forEach(({ l, j }, idx) => {
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-gray-50/70 transition-colors';
                 tr.innerHTML = `
-                    <td class="font-medium text-gray-500">${j + 1}</td>
+                    <td class="font-medium text-gray-500">${idx + 1}</td>
                     <td class="text-left font-medium text-gray-800">${l.category || '-'}</td>
                     <td class="text-left text-gray-700">${l.name || '-'}</td>
                     <td>${l.type || '-'}</td>
